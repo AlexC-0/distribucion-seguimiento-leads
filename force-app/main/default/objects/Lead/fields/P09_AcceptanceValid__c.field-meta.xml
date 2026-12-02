@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_AcceptanceValid__c</fullName>
+    <formula>AND(NOT(ISBLANK(P09_AcceptedAt__c)), NOT(ISBLANK(P09_ControlledOwner__c)), CASESAFEID(OwnerId) = P09_ControlledOwner__c, P09_Incident__c &lt;&gt; "OWNER_MISMATCH")</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Aceptación vigente P09</label>
+    <type>Checkbox</type>
+</CustomField>

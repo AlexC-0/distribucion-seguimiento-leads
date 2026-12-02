@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>Habilitación comercial P09</label>
+    <nameField>
+        <displayFormat>P09-{000000}</displayFormat>
+        <label>Referencia</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Habilitaciones comerciales P09</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

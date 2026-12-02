@@ -1,0 +1,46 @@
+P09 - Evidencia local, 2026-12-02 (Europe/Madrid)
+
+Entorno ejecutado:
+- Salesforce CLI: 2.158.7
+- Node.js: 24.13.0
+- Python: 3.12.10
+- Analizador Apex de desarrollo: @apexdevtools/apex-parser 5.3.0
+
+Comando: npm test
+Resultado: exit 0. 16 pruebas Python, todas OK.
+Contratos: XML y namespace, manifiesto acotado y completo, regla inactiva
+ordenada, dominios, validacion, permisos minimos e historial de lectura,
+colas sin notificaciones ni usuarios incrustados, claves unicas, revision
+visible, referencias Flow, orden XML heredado, version API y destino explicito.
+La proteccion del destino rechazo falta de configuracion, alias distinto,
+ID distinto, produccion y ausencia de revision de comunicaciones.
+
+Comando: node scripts/check_apex.cjs
+Resultado: exit 0. 13 archivos Apex analizados, 0 errores sintacticos.
+Incluye clases, triggers y cuatro scripts anonimos.
+No equivale a compilacion ni ejecucion en Salesforce.
+
+Comando: sf project convert source --root-dir force-app
+         --output-dir .local/mdapi-final --manifest manifest/package.xml
+Resultado: status 0, paquete Metadata API generado; warnings del resultado: [].
+La CLI notifico una actualizacion disponible; no se actualizo la herramienta.
+No equivale a validacion ni despliegue en una organizacion.
+
+Comando: python scripts/p09.py inspect --org p06-renovaciones-dev
+Resultado: 0 errores de consulta. Evidencia privada en .local/inspection.json.
+Organizacion de referencia: Developer Edition, API maxima 68.0.
+Salesforce: 4 licencias totales, 4 utilizadas. Salesforce Platform: 6 / 3.
+Regla Standard y regla estandar de duplicados activas; 0 triggers Lead,
+0 validaciones Lead, 1 definicion Flow; permisos objeto/campo recuperados.
+Destino P09: pendiente. No se modificaron metadatos ni datos remotos.
+
+Describe Lead ejecutado con API 65.0:
+FirstName, LastName, Company y Status: permissionable=false.
+Los permission sets P09 no incluyen FLS individual para esos campos.
+
+Git del proyecto nuevo: main sin commits, sin remoto, indice vacio.
+Git del proyecto previo: arbol e indice limpios antes y despues.
+
+Pendiente: compilacion, validacion y despliegue; pruebas Apex, lote 200,
+permisos efectivos reales, demostracion de interfaz, ausencia de efectos
+secundarios y carrera con transacciones independientes en Salesforce P09.

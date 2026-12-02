@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AssignmentRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <assignmentRule>
+        <fullName>P09_Distribution</fullName>
+        <active>false</active>
+        <ruleEntry>
+            <assignedTo>P09_Team_A</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>AND(NOT(ISBLANK(P09_Key__c)), ISPICKVAL(P09_Territory__c, "NORTE"), ISPICKVAL(P09_Specialty__c, "SOFTWARE"))</formula>
+            <notifyCcRecipients>false</notifyCcRecipients>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>P09_Team_B</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>AND(NOT(ISBLANK(P09_Key__c)), ISPICKVAL(P09_Territory__c, "SUR"), ISPICKVAL(P09_Specialty__c, "SERVICIOS"))</formula>
+            <notifyCcRecipients>false</notifyCcRecipients>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>P09_Incidents</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>NOT(ISBLANK(P09_Key__c))</formula>
+            <notifyCcRecipients>false</notifyCcRecipients>
+        </ruleEntry>
+    </assignmentRule>
+</AssignmentRules>

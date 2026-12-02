@@ -1,0 +1,7 @@
+.local
+.local/**
+docs
+tests
+scripts
+**/jsconfig.json
+**/.eslintrc.json

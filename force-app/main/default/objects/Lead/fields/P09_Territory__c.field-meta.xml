@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_Territory__c</fullName>
+    <label>Territorio ficticio P09</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>NORTE</fullName>
+                <default>false</default>
+                <label>NORTE</label>
+            </value>
+            <value>
+                <fullName>SUR</fullName>
+                <default>false</default>
+                <label>SUR</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

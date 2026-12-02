@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>User__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Usuario</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Habilitaciones P09</relationshipLabel>
+    <relationshipName>P09_Commercials</relationshipName>
+    <type>Lookup</type>
+</CustomField>

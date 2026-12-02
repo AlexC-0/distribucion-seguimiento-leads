@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Process</name>
+        <label>Procesar lead</label>
+        <locationX>176</locationX>
+        <locationY>220</locationY>
+        <actionName>P09_DistributeAction</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Outcome</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Problem</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadId</name>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>P09_DistributeAction</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>65.0</apiVersion>
+    <interviewLabel>Procesamiento P09 {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>P09 Procesar lead</label>
+    <processType>Flow</processType>
+    <runInMode>DefaultMode</runInMode>
+    <screens>
+        <name>Confirm</name>
+        <label>Distribuir o revisar P09</label>
+        <locationX>176</locationX>
+        <locationY>100</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Process</targetReference>
+        </connector>
+        <fields>
+            <name>Explanation</name>
+            <fieldText>&lt;p&gt;Se evaluará este lead. Una asignación existente se conservará; las discrepancias quedarán pendientes de revisión.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Outcome</name>
+        <label>Resultado P09</label>
+        <locationX>176</locationX>
+        <locationY>340</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Summary</name>
+            <fieldText>&lt;p&gt;{!Process.summary}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Problem</name>
+        <label>Procesamiento rechazado</label>
+        <locationX>400</locationX>
+        <locationY>340</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Failure</name>
+            <fieldText>&lt;p&gt;No se ha completado el procesamiento. {!$Flow.FaultMessage}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Confirm</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

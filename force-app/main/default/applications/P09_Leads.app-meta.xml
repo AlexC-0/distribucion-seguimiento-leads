@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Clasificación y distribución de leads ficticios P09.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>P09 Distribución de leads</label>
+    <navType>Standard</navType>
+    <tabs>standard-Lead</tabs>
+    <tabs>P09_Decision__c</tabs>
+    <tabs>P09_Commercial__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

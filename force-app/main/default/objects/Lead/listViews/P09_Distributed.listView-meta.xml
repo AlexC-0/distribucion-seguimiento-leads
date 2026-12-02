@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_Distributed</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>LEAD_OWNER</columns>
+    <columns>P09_Situation__c</columns>
+    <columns>P09_Incident__c</columns>
+    <columns>P09_Candidate__c</columns>
+    <columns>P09_Reason__c</columns>
+    <columns>P09_DataChanged__c</columns>
+    <columns>P09_RequiresReview__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>P09_Key__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <filters>
+        <field>P09_Situation__c</field>
+        <operation>equals</operation>
+        <value>QUEUED</value>
+    </filters>
+    <label>P09 Distribuidos</label>
+</ListView>

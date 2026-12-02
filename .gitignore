@@ -1,0 +1,10 @@
+.sf/
+.sfdx/
+.local/
+node_modules/
+__pycache__/
+*.pyc
+coverage/
+.env
+.env.*
+*.log
