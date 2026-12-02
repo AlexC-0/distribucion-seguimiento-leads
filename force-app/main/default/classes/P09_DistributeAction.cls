@@ -8,7 +8,7 @@ public with sharing class P09_DistributeAction {
     }
     @InvocableMethod(label='Procesar leads P09' description='Distribuye o revisa sin reasignar asignaciones existentes.')
     public static List<Result> execute(List<Request> requests) {
-        if (requests == null) { throw new P09_Distribution.Failure('P09: indique leads.'); }
+        if (requests == null) { throw new P09_Distribution.P09Exception('P09: indique leads.'); }
         List<Id> ids = new List<Id>();
         for (Request item : requests) { ids.add(item == null ? null : item.leadId); }
         Map<Id, String> summaries = P09_Distribution.process(ids);

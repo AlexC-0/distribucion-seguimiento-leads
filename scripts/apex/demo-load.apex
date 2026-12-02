@@ -8,8 +8,7 @@ for (String key : keys) {
     if (present.contains(key)) { continue; }
     fresh.add(new Lead(LastName=key, Company='P09 FICTICIO', P09_Key__c=key,
         P09_Territory__c=key=='P09-DEMO-B'?'SUR':'NORTE',
-        P09_Specialty__c=(key=='P09-DEMO-B'||key=='P09-DEMO-NONE')?'SERVICIOS':'SOFTWARE',
-        HasOptedOutOfEmail=true, DoNotCall=true));
+        P09_Specialty__c=(key=='P09-DEMO-B'||key=='P09-DEMO-NONE')?'SERVICIOS':'SOFTWARE'));
 }
 Database.DMLOptions options = new Database.DMLOptions();
 options.emailHeader.triggerUserEmail=false; options.emailHeader.triggerOtherEmail=false;

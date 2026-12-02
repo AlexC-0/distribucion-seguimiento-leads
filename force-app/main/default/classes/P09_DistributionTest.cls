@@ -7,7 +7,7 @@ public class P09_DistributionTest {
         List<User> people = new List<User>();
         for (String role : new List<String>{'op','admin','recv','disabled','inactive','denied'}) {
             people.add(new User(Alias=('p09'+role).left(8), LastName='P09_TEST_'+role,
-                Email='p09-'+role+'@example.invalid', Username='p09-'+role+'-'+UserInfo.getOrganizationId()+'-'+System.now().getTime()+'@example.invalid',
+                Email='p09-'+role+'@example.invalid', Username='p09-'+role+'-'+EncodingUtil.convertToHex(Crypto.generateAesKey(128))+'@example.invalid',
                 TimeZoneSidKey='Europe/Madrid', LocaleSidKey='es_ES', EmailEncodingKey='UTF-8', LanguageLocaleKey='es',
                 ProfileId=profiles[0].Id, IsActive=role != 'inactive'));
         }
@@ -82,7 +82,7 @@ public class P09_DistributionTest {
             System.assertEquals(0,[SELECT COUNT() FROM Task]);
             for (P09_Decision__c event : [SELECT Lead__c, FinalOwner__c, Actor__c, ConfigVersion__c FROM P09_Decision__c]) {
                 System.assertEquals(String.valueOf(state(event.Lead__c).OwnerId),event.FinalOwner__c);
-                System.assertEquals(UserInfo.getUserId(),event.Actor__c); System.assertEquals('1',event.ConfigVersion__c);
+                System.assertEquals(UserInfo.getUserId(),event.Actor__c); System.assertEquals(P09_Policy__mdt.getInstance('Default').Version__c,event.ConfigVersion__c);
             }
         }
     }
@@ -147,7 +147,7 @@ public class P09_DistributionTest {
             Lead other=new Lead(LastName='Ajeno',Company='OTRO'); insert other;
             Lead fresh=lead('ATOMIC','NORTE','SOFTWARE');
             try { P09_Distribution.process(new List<Id>{fresh.Id,other.Id}); System.assert(false,'Debe rechazar el lote mixto.'); }
-            catch(P09_Distribution.Failure expected) { System.assert(expected.getMessage().contains('ajeno')); }
+            catch(P09_Distribution.P09Exception expected) { System.assert(expected.getMessage().contains('ajeno')); }
             System.assertEquals(null,state(fresh.Id).P09_Situation__c);
             System.assertEquals(200,[SELECT COUNT() FROM P09_Decision__c]);
             System.assertEquals(UserInfo.getUserId(),[SELECT OwnerId FROM Lead WHERE Id=:other.Id].OwnerId);
@@ -183,7 +183,7 @@ public class P09_DistributionTest {
         System.runAs(person('op')) {
             Lead a=lead('ROLLBACK','NORTE','SOFTWARE');
             try{P09_Distribution.process(new List<Id>{a.Id});System.assert(false,'Debe rechazar el propietario no previsto.');}
-            catch(P09_Distribution.Failure expected){System.assert(expected.getMessage().contains('ajeno'));}
+            catch(P09_Distribution.P09Exception expected){System.assert(expected.getMessage().contains('ajeno'));}
             System.assertEquals(UserInfo.getUserId(),state(a.Id).OwnerId);
             System.assertEquals(null,state(a.Id).P09_Situation__c);
             System.assertEquals(0,[SELECT COUNT() FROM P09_Decision__c]);
@@ -198,6 +198,12 @@ public class P09_DistributionTest {
             System.assertEquals('P09_Team_B',state(b.Id).P09_Candidate__c);
             System.assertEquals('NO_MATCH',state(none.Id).P09_Incident__c);
             System.assertEquals(false,[SELECT Active FROM AssignmentRule WHERE Name='P09_Distribution' AND SobjectType='Lead' LIMIT 1].Active);
+            Lead unavailable=lead('REAL-EMPTY','NORTE','SOFTWARE');
+            System.runAs(person('admin')){P09_Commercial__c setting=[SELECT Id FROM P09_Commercial__c WHERE User__c=:person('recv').Id];setting.Enabled__c=false;update setting;}
+            P09_Distribution.process(new List<Id>{unavailable.Id});Lead pending=state(unavailable.Id);
+            System.assertEquals('NO_ELIGIBLE',pending.P09_Incident__c);System.assertEquals([SELECT Id FROM Group WHERE DeveloperName='P09_Incidents' LIMIT 1].Id,pending.OwnerId);
+            P09_Distribution.process(new List<Id>{unavailable.Id});System.assertEquals(pending.OwnerId,state(unavailable.Id).OwnerId);System.assertEquals(4,[SELECT COUNT() FROM P09_Decision__c]);
+
         }
     }
     @IsTest static void invalidAndClosed() {

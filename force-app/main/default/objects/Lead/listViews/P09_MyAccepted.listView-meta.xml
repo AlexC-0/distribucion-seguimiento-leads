@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_MyAccepted</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>CORE.USERS.ALIAS</columns>
+    <columns>P09_AcceptanceState__c</columns>
+    <columns>P09_AcceptanceDue__c</columns>
+    <columns>P09_LastFollowupAt__c</columns>
+    <columns>P09_LastResult__c</columns>
+    <columns>P09_NextFollowupAt__c</columns>
+    <columns>P09_FollowupOverdue__c</columns>
+    <filterScope>Mine</filterScope>
+    <filters>
+        <field>P09_AcceptanceState__c</field>
+        <operation>equals</operation>
+        <value>ACCEPTED</value>
+    </filters>
+    <filters>
+        <field>P09_AcceptanceValid__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <filters>
+        <field>P09_Closed__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>P09_Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>P09 Mis leads aceptados</label>
+</ListView>

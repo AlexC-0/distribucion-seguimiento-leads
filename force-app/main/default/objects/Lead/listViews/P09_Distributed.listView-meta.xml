@@ -2,7 +2,7 @@
 <ListView xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_Distributed</fullName>
     <columns>FULL_NAME</columns>
-    <columns>LEAD_OWNER</columns>
+    <columns>CORE.USERS.ALIAS</columns>
     <columns>P09_Situation__c</columns>
     <columns>P09_Incident__c</columns>
     <columns>P09_Candidate__c</columns>

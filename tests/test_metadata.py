@@ -28,7 +28,7 @@ class MetadataContracts(unittest.TestCase):
         self.assertNotIn('Settings',entries)
         for members in entries.values():
             for member in members:self.assertIn('P09',member);self.assertNotIn('*',member)
-        self.assertEqual({'Lead.'+p.name.split('.')[0] for p in (BASE/'objects/Lead/fields').glob('*.xml')},set(entries['CustomField']))
+        self.assertEqual({obj+'.'+p.name.split('.')[0] for obj in ['Lead','Activity'] for p in (BASE/f'objects/{obj}/fields').glob('*.xml')},set(entries['CustomField']))
         self.assertEqual({p.stem for p in (BASE/'classes').glob('*.cls')},set(entries['ApexClass']))
         self.assertEqual({p.stem for p in (BASE/'triggers').glob('*.trigger')},set(entries['ApexTrigger']))
 
@@ -36,14 +36,14 @@ class MetadataContracts(unittest.TestCase):
         rule=read('assignmentRules/Lead.assignmentRules-meta.xml').find('m:assignmentRule',NS)
         self.assertEqual('false',value(rule,'active'))
         rows=rule.findall('m:ruleEntry',NS)
-        self.assertEqual(['P09_Team_A','P09_Team_B','P09_Incidents'],[value(e,'assignedTo') for e in rows])
+        self.assertEqual(['P09_Incidents','P09_Team_A','P09_Team_B','P09_Incidents'],[value(e,'assignedTo') for e in rows])
         for entry in rows:
             self.assertIn('NOT(ISBLANK(P09_Key__c))',value(entry,'formula'))
             self.assertEqual('Queue',value(entry,'assignedToType'))
-            self.assertEqual('false',value(entry,'notifyCcRecipients'))
-        self.assertIn('"NORTE"',value(rows[0],'formula'));self.assertIn('"SOFTWARE"',value(rows[0],'formula'))
-        self.assertIn('"SUR"',value(rows[1],'formula'));self.assertIn('"SERVICIOS"',value(rows[1],'formula'))
-        self.assertEqual('NOT(ISBLANK(P09_Key__c))',value(rows[2],'formula'))
+            self.assertIsNone(value(entry,'notifyCcRecipients'))
+        self.assertIn('NO_ELIGIBLE',value(rows[0],'formula'));self.assertIn('"NORTE"',value(rows[1],'formula'));self.assertIn('"SOFTWARE"',value(rows[1],'formula'))
+        self.assertIn('"SUR"',value(rows[2],'formula'));self.assertIn('"SERVICIOS"',value(rows[2],'formula'))
+        self.assertEqual('NOT(ISBLANK(P09_Key__c))',value(rows[3],'formula'))
 
     def test_domains_and_required_validation(self):
         for name,expected in [('P09_Territory__c',{'NORTE','SUR'}),('P09_Specialty__c',{'SOFTWARE','SERVICIOS'})]:
@@ -66,9 +66,10 @@ class MetadataContracts(unittest.TestCase):
                 field=value(item,'field')
                 if field.startswith('Lead.') and field not in inputs:self.assertEqual('false',value(item,'editable'))
                 obj,name=field.split('.')
+                if obj=='Task':obj='Activity'
                 if name.startswith('P09_') or obj.startswith('P09_'):self.assertTrue((BASE/f'objects/{obj}/fields/{name}.field-meta.xml').exists(),field)
         receiver=read('permissionsets/P09_Receiver.permissionset-meta.xml')
-        self.assertEqual(['P09_Receive'],[value(x,'name') for x in receiver.findall('m:customPermissions',NS)])
+        self.assertEqual({'P09_Receive','P09_Followup'},{value(x,'name') for x in receiver.findall('m:customPermissions',NS)})
 
     def test_queues_do_not_enable_notifications_or_embed_users(self):
         for p in (BASE/'queues').glob('*.xml'):
@@ -101,6 +102,26 @@ class MetadataContracts(unittest.TestCase):
             tags=[c.tag.split('}')[-1] for c in node]
             self.assertEqual(['name','label','locationX','locationY'],tags[:4])
         for field in tree.findall('.//m:fields',NS):self.assertEqual('name',field[0].tag.split('}')[-1])
+
+    def test_salesforce_lookup_and_quick_action_constraints(self):
+        for path in BASE.glob('objects/*/fields/*.xml'):
+            tree=ET.parse(path).getroot()
+            if value(tree,'referenceTo') in ['User','Lead']:self.assertNotEqual('Restrict',value(tree,'deleteConstraint'))
+        for path in (BASE/'quickActions').glob('*.xml'):self.assertEqual('false',value(ET.parse(path).getroot(),'optionsCreateFeedItem'))
+        for path in (BASE/'objects/Lead/listViews').glob('*.xml'):self.assertNotIn('LEAD_OWNER',path.read_text())
+
+    def test_followup_and_acceptance_metadata_contracts(self):
+        for path in (BASE/'objects/Activity/fields').glob('*.xml'):
+            tree=ET.parse(path).getroot();self.assertNotEqual('true',value(tree,'unique'));self.assertNotEqual('true',value(tree,'externalId'))
+        for name in ['P09_AcceptLead','P09_RecordFollowup']:
+            tree=read('flows/'+name+'.flow-meta.xml');self.assertEqual('DefaultMode',value(tree,'runInMode'))
+            save=next(node for node in tree.findall('m:actionCalls',NS) if value(node,'name')=='Save')
+            inputs={value(node,'name'):node.findtext('m:value/m:elementReference',namespaces=NS) for node in save.findall('m:inputParameters',NS)}
+            self.assertEqual('Prepare.expectedOwnerId',inputs['expectedOwnerId']);self.assertEqual('Prepare.expectedRevision',inputs['expectedRevision'])
+            if name=='P09_RecordFollowup':self.assertEqual('Prepare.requestKey',inputs['requestKey'])
+        receiver=read('permissionsets/P09_Receiver.permissionset-meta.xml')
+        for node in receiver.findall('m:fieldPermissions',NS):
+            if value(node,'field').startswith('Task.P09_'):self.assertEqual('false',value(node,'editable'))
 
     def test_version_consistency(self):
         version=json.loads((ROOT/'sfdx-project.json').read_text())['sourceApiVersion']

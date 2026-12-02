@@ -1,6 +1,6 @@
 # Instalación en desarrollo
 
-Los comandos se ejecutan desde la raíz de P09 y usan un alias explícito. No hay un remoto ni una organización P09 preconfigurados.
+Los comandos se ejecutan desde la raíz de P09 y usan un alias explícito. El remoto es `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. El desarrollo comprobado usa `p09-leads-dev`, alias propio de la Developer Edition abierta y compartida con proyectos anteriores.
 
 ## 1. Identificar e inspeccionar
 
@@ -31,10 +31,10 @@ El manifiesto de inspección recupera reglas y estructura Lead, workflows, Flows
 - Ausencia de colisiones previas con nombres P09. Si existe P09, recuperar sus componentes antes de actualizarlos y conservar sus membresías.
 - Al menos una identidad operativa de acceso mínimo y una comercial Salesforce compatible. Administración puede ser una identidad separada con capacidad de instalar metadatos. Para demostrar dos equipos, una misma identidad comercial P09 puede pertenecer directamente a ambos; otra configuración temporal puede dejar uno sin elegibles.
 - Ningún perfil operativo tiene escritura sobre los campos protegidos ni administración de metadatos. No usar un administrador como prueba de restricciones.
-- Estados comerciales cerrados identificados. Actualizar solo `P09_Policy.Default.ClosedStatuses__c` con valores API existentes, separados por `;`; alternativamente, usar expresamente `P09_Closed__c` para los ficticios. No modificar Lead.Status global.
+- Estados comerciales cerrados identificados. La política versión 3 incluye `Closed - Not Converted`, comprobado en este destino. En otro destino verificar su valor API antes de instalar. Actualizar solo `P09_Policy.Default.ClosedStatuses__c` con valores API existentes, separados por `;`; alternativamente, usar expresamente `P09_Closed__c` para los ficticios. No modificar Lead.Status global.
 - Ausencia de correos, invitaciones o comunicaciones reales por cualquier automatización aplicable. Los datos no incluyen contactos reales. No cambiar ajustes globales de comunicación para facilitar la prueba.
 
-Si faltan plazas o identidades, completar las verificaciones locales y detener las mutaciones remotas. La intervención mínima es disponer de identidades P09 compatibles, sin reconvertir usuarios ajenos ni sustituir Lead.
+Si faltan plazas o identidades, no crear ni reconvertir usuarios ajenos. El despliegue y los ensayos ficticios con la identidad administrativa expresamente designada pueden comprobar el comportamiento técnico; no acreditan la experiencia comercial restringida. Mantener pendientes esas pruebas hasta disponer de identidades P09 compatibles.
 
 ## 3. Validar y desplegar solo P09
 
@@ -53,12 +53,12 @@ Las pruebas crean identidades ficticias transaccionales con el perfil mínimo Sa
 
 Solo después de comprobar licencias e identidades seleccionadas:
 
-1. Asignar `P09_Operator` a operación, `P09_Administrator` a administración/supervisión y `P09_Receiver` **directamente** a los comerciales elegidos. La administración P09 no sustituye los permisos nativos necesarios para instalar metadatos.
+1. Asignar `P09_Operator` a operación, `P09_Administrator` a administración/supervisión y `P09_Receiver` **directamente** a los comerciales elegidos. Este conjunto incluye aceptación, seguimiento, acceso a las clases/Flows y permisos nativos de Task. La administración P09 no sustituye los permisos nativos necesarios para instalar metadatos.
 2. Añadir miembros directos a `P09_Team_A` y `P09_Team_B`. Añadir a operación/supervisión a las colas necesarias, incluida `P09_Incidents`, para que mantengan acceso al repetir. Un operador miembro de cola no es elegible si carece del permiso receptor y habilitación.
 3. Añadir supervisores al grupo público `P09_Supervisors`. El grupo recibe lectura de historial; sus usuarios también necesitan el conjunto de permisos correspondiente y acceso Lead por las colas existentes.
 4. Crear `P09_Commercial__c` con `User__c`, `UserKey__c` igual al ID de usuario de 18 caracteres y `Enabled__c`. Usar la pestaña propia o una copia local de `scripts/apex/enable-commercial.apex` con una identidad P09 explícita. No ejecutar el ejemplo con el ID nulo.
-5. Abrir la aplicación **P09 Distribución de leads**. Usar sus pestañas Lead, Decisiones P09 y Habilitaciones P09, según rol. Si la organización no asigna automáticamente los layouts nuevos a los objetos propios, asignar los layouts `P09` únicamente para esos dos objetos; no reemplazar layouts de Lead ni perfiles completos.
-6. Ejecutar el Flow con una URL de acción estándar `/flow/P09_ProcessLead?recordId=ID_LEAD`, o incorporar la acción rápida `Lead.P09_Process` exclusivamente en una página Lead destinada a P09. La URL permite demostrar sin modificar una página compartida. Las listas P09 muestran criterios, propietario, estado, incidencias y motivo; las pestañas propias permiten consultar el historial estándar. En Salesforce, la URL del Flow se abre bajo el dominio de la organización autenticada.
+5. Abrir la aplicación **P09 Distribución de leads** y su pestaña **Gestión comercial P09**. La pestaña web nativa contiene selección de Lead y operaciones guiadas; las listas de pendientes/propios se consultan desde Candidatos. Usar sus pestañas Lead, Decisiones P09 y Habilitaciones P09, según rol. Si la organización no asigna automáticamente los layouts nuevos a los objetos propios, asignar los layouts `P09` únicamente para esos dos objetos; no reemplazar layouts de Lead ni perfiles completos.
+6. Ejecutar el Flow con una URL de acción estándar `/flow/P09_ProcessLead?recordId=ID_LEAD`, o incorporar la acción rápida `Lead.P09_Process` exclusivamente en una página Lead destinada a P09. Las acciones de aceptación y seguimiento están accesibles desde la mesa operativa propia, que permite demostrar sin modificar una página compartida. Las listas P09 muestran criterios, propietario, estado, incidencias y motivo; las pestañas propias permiten consultar el historial estándar. En Salesforce, la URL del Flow se abre bajo el dominio de la organización autenticada.
 7. Con cada identidad real, comprobar lectura/edición Lead, lectura de campos, acceso a clase/Flow y registros accesibles e inaccesibles. El servicio no confía en la visibilidad de la acción.
 
 Conservar las identidades y evidencias privadas en `.local`. Los archivos versionados no contienen IDs de organización ni personas reales.
@@ -71,4 +71,17 @@ Seguir [TESTING_AND_DEMO](TESTING_AND_DEMO.md). La retirada de datos se limita a
 python scripts/p09.py cleanup --org ALIAS_P09
 ```
 
-Requiere `P09_Admin`. Elimina esos leads y sus decisiones, incluidos sus permisos de compartición por borrado del registro padre. No elimina usuarios, membresías, habilitaciones, componentes ni otros datos P09. Las pruebas de carreras usan claves distintas y requieren una retirada específica de sus registros ficticios identificados, con revisión de su historial; no quedan incluidas en la limpieza de demo.
+Requiere `P09_Admin`. Elimina sus Tasks P09 completadas, esos leads y sus decisiones, incluidos sus permisos de compartición por borrado del registro padre. No elimina usuarios, membresías, habilitaciones, componentes ni otros datos P09. Las pruebas de carreras usan claves distintas y requieren una retirada específica de sus registros ficticios identificados, con revisión de su historial; no quedan incluidas en la limpieza de demo.
+
+
+## Actualización a la entrega 2
+
+El manifiesto incluye los nuevos campos Lead y Activity, las acciones de aceptación/seguimiento/preparación, los Flows, la pestaña web propia y los permisos actualizados. La validación ejecuta P09_DistributionTest, P09_SecurityTest y P09_EngagementTest. No usar una copia antigua de un permission set: deben conservar sus campos y accesos de ambas entregas.
+
+Actualizar explícitamente la política y conservar su versión. Los plazos iniciales siguen siendo 24 y 72 horas. Un lead distribuido por una versión anterior sin vencimiento de aceptación utiliza su fecha de distribución para calcularlo al aceptar; nunca se usa el momento del reenvío como nuevo inicio.
+
+Para ensayos API con un comercial restringido, asignar además P09_ApiAccess, autenticar su sesión Salesforce CLI sin compartir credenciales y añadir su alias explícito a `commercialAliases` de `.local/target.json`. Esos alias deben resolver al mismo ID de organización. No asignar Author Apex, perfiles administrativos ni permisos globales de datos.
+
+La carga de demo conserva sus cuatro claves y no restablece los leads ya aceptados. La limpieza de demo elimina también sus Tasks P09 completadas, de forma transaccional, antes del Lead y sus decisiones. Los registros P09-RACE de los ensayos quedan identificados por clave e ID en evidencias privadas y no se incluyen en el borrado de las cuatro demos.
+
+La conversión local se debe realizar a una carpeta temporal situada fuera de `.local`: esa carpeta está excluida por forceignore y puede producir un resultado incompleto si se utiliza como destino del convertidor. Comprobar que el paquete contiene componentes además de package.xml; un estado de salida 0 sin contenido no demuestra instalación.

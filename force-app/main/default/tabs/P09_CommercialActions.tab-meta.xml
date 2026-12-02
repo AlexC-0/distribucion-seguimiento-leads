@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata"><description>Aceptación y seguimiento de leads P09</description><frameHeight>900</frameHeight><hasSidebar>false</hasSidebar><label>Gestión comercial P09</label><motif>Custom11: Star</motif><url>/flow/P09_CommercialDesk</url><urlEncodingKey>UTF-8</urlEncodingKey></CustomTab>

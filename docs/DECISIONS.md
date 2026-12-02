@@ -22,17 +22,17 @@ Los triggers anteriores a reglas no se toman como prueba del propietario final. 
 
 El lote es **atómico**: un error técnico o de acceso revierte todas sus escrituras, incluidas las decisiones. No se admite éxito parcial de distribución. La inserción externa de leads puede usar resultados parciales por registro; solo los válidos deben enviarse después al servicio. Los errores se propagan a la acción y al resultado CLI; no se registra una decisión de éxito tras un fallo. Los detalles técnicos de Salesforce se consultan en el resultado fallido y en logs de depuración autorizados, sin guardar secretos.
 
-El bloqueo se mantiene hasta insertar el historial. Cada lead conserva una firma de estado y un contador de revisión; el historial usa la clave única lead/revisión. No se usa un indicador estático de «ya procesado» que descarte registros: la protección estática rechaza recursión y se limpia al salir. El ensayo concurrente usa dos llamadas de ejecución Apex independientes y queda pendiente hasta ejecutarse en Salesforce.
+El bloqueo se mantiene hasta insertar el historial. Cada lead conserva una firma de estado y un contador de revisión; el historial usa la clave única lead/revisión. No se usa un indicador estático de «ya procesado» que descarte registros: la protección estática rechaza recursión y se limpia al salir. Los ensayos concurrentes utilizan transacciones REST independientes; sus resultados y alcance se registran en TESTING_AND_DEMO.
 
 ## Modos de acceso y protección
 
-API fuente 65.0, fijada para las capacidades utilizadas; no se adopta automáticamente la versión máxima del entorno. La organización inspeccionada de referencia ofrece hasta 68.0, pero no es el destino P09.
+API fuente 65.0, fijada para las capacidades utilizadas; no se adopta automáticamente la versión máxima del entorno. La Developer Edition compartida seleccionada expresamente mediante p09-leads-dev ofrece hasta 68.0.
 
 La entrada invocable declara `with sharing`. El servicio interno declara `without sharing` porque necesita consultar membresía, permisos y colas y transferir propiedad. No depende de esa declaración para autorizar: comprueba permiso de negocio, CRUD y acceso a los registros antes de toda distribución. La lectura operativa usa USER_MODE; las escrituras elevadas se limitan a esos leads bloqueados y a campos de control. El cliente solo proporciona identificadores, nunca su propia elegibilidad o un destino de propiedad.
 
 Los triggers rechazan escrituras externas de propietario, claves y campos de auditoría de leads P09, así como edición, borrado o creación libre de historial. La autorización interna compara el valor esperado de cada campo protegido para el registro concreto. La configuración de habilitación exige `P09_Admin`. El historial es privado: su actor tiene acceso y se comparte en lectura al grupo propio de supervisión; ese grupo no concede por sí solo CRUD.
 
-Las reglas que actúan después de triggers pueden superar la protección ordinaria de OwnerId. Las fórmulas detectan esa diferencia y deshabilitan la interpretación de aceptación vigente; el procesamiento de reconciliación conserva el propietario real, marca OWNER_MISMATCH y elimina la aceptación incompatible. No existe aún un trabajo programado de reconciliación: debe invocarse expresamente en esta entrega.
+Las reglas que actúan después de triggers pueden superar la protección ordinaria de OwnerId. Las fórmulas detectan esa diferencia y deshabilitan la interpretación de aceptación vigente; el procesamiento de reconciliación conserva el propietario real, marca OWNER_MISMATCH y elimina la aceptación incompatible. No existe aún un trabajo programado de reconciliación: debe invocarse expresamente.
 
 No se otorga Modify All, View All ni transferencia global para facilitar el recorrido. Los perfiles operativos mínimos se verifican con Describe y DML USER_MODE, además de runAs. El acceso efectivo real y las restricciones por registro requieren pruebas en el destino.
 
@@ -40,7 +40,7 @@ No se otorga Modify All, View All ni transferencia global para facilitar el reco
 
 La carga de demostración consulta cuatro claves externas únicas y solo inserta las ausentes: no restablece asignaciones ni criterios existentes. Dos cargas simultáneas pueden producir un error por clave única; no crean duplicados y la segunda puede repetirse. Esto es independiente de la idempotencia del procesamiento.
 
-No se crean comunicaciones, tareas ni usuarios durante la carga. Los indicadores de no contacto, la ausencia de direcciones reales, las colas sin avisos y EmailHeader reducen efectos propios; no neutralizan Flows, triggers, workflows ni integraciones existentes. Su inspección es obligatoria antes de insertar.
+No se crean comunicaciones, tareas ni usuarios durante la carga. La ausencia de direcciones y teléfonos reales, las colas sin avisos y EmailHeader reducen efectos propios; no neutralizan Flows, triggers, workflows ni integraciones existentes. Su inspección es obligatoria antes de insertar.
 
 La limpieza elevada requiere `P09_Admin` y solo elimina historial y los cuatro leads de claves exactas de demo, además de exigir Company = P09 FICTICIO. No elimina configuraciones, usuarios, otros leads P09 ni datos ajenos. No se ofrece borrado general.
 
@@ -53,3 +53,39 @@ La limpieza elevada requiere `P09_Admin` y solo elimina historial y los cuatro l
 - [Licencias estándar](https://help.salesforce.com/s/articleView?id=users_license_types_available.htm&language=en_US&type=0).
 - [PermissionSetAssignment](https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-permissionsetassignment.html).
 - [LeadStatus y conversión](https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-leadstatus.html).
+
+
+## Aceptación y seguimiento transaccionales
+
+La misma clase que controla distribución mantiene la autoridad de escritura sobre propiedad y campos protegidos. Las nuevas acciones públicas separan aceptación, preparación de pantalla y seguimiento; no hay otro motor de asignación. Cada operación bloquea primero los Leads por ID, relee estado y comprueba acceso después de adquirir el bloqueo. Los valores esperados de propietario/revisión detectan pantallas obsoletas; no constituyen autorización.
+
+La regla estándar produce una actualización de propietario adicional. Durante esa invocación únicamente, el guard permite destinos dentro de las tres colas propias y en los Leads pendientes que el servicio está procesando; mantiene protegidos los demás campos. Ese permiso privado se limpia al salir, incluso si falla. La aceptación no abre esa excepción: solo permite transferir al actor validado. La prueba de regla real es independiente de los fixtures de rutas.
+
+Las fechas se normalizan a segundos antes de persistir, calcular plazos o comparar resultados. Esto evita confundir la precisión de almacenamiento Salesforce con una modificación externa. Las repeticiones no recalculan fechas. El servicio verifica el estado efectivo después del DML y revierte si un automatismo altera propietario, actor, estado o vencimiento.
+
+Se usa Task estándar para la actuación completada. CreatedById conserva al actor, el estado se resuelve desde TaskStatus.IsClosed, WhoId identifica el Lead y los campos propios guardan resultado, momento, siguiente fecha y huella. No se crean estados globales de Task ni de Lead. Una Task nativa ajena al contrato no se promociona automáticamente. No se duplica la misma actuación en P09_Decision__c; ese objeto registra decisiones de propiedad y revisión.
+
+La idempotencia de seguimiento combina actor, Lead y nonce de solicitud, y comprueba una huella del contenido. Activity no necesita una clave externa única: todas las escrituras del circuito se serializan sobre el mismo Lead, y el trigger impide falsificar o editar sus registros controlados. Una nueva pantalla obtiene otra clave; un reenvío conserva la anterior. También se conserva la distribución que precede a la aceptación.
+
+Todos los efectos de un lote de hasta 200 Leads son atómicos. Si falla Task, Lead, historial o compartición, la operación completa vuelve al savepoint. No se devuelve éxito parcial. Los conflictos de bloqueo se devuelven como recuperables, con indicación de actualizar y volver a intentar; no existen bucles de reintento ilimitado.
+
+## Carreras e invocación directa
+
+Los ensayos usan las acciones REST nativas `/services/data/v65.0/actions/custom/apex/CLASE`, disponibles por InvocableMethod. Se respeta el acceso a la clase y todos los controles del servicio. No se añade otro endpoint ni se concede Author Apex a las identidades comerciales. El conjunto opcional P09_ApiAccess solo habilita la API y se combina con sus derechos operativos.
+
+`scripts/engagement_race.py` lanza dos procesos de Salesforce CLI con solicitudes REST independientes y simultáneas con una barrera de arranque. Comprueba solapamiento, propietarios, eventos, Tasks y fechas. Salesforce CLI gestiona la autenticación; los scripts no recuperan tokens y no se escriben credenciales en evidencias. Los alias deben estar identificados para el mismo desarrollo P09, nunca tomados por defecto.
+
+Se distinguen repetición del mismo actor, dos comerciales diferentes, distribución frente a aceptación, y seguimiento frente a un intento administrativo de transferir. Una transferencia ordinaria rechazada también es un resultado de integridad; no se presenta como un cambio administrativo permitido. La detección de una vía que eluda los triggers sigue necesitando reconciliación y prueba específica.
+
+Referencias: [bloqueo FOR UPDATE](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexref/langCon_apex_locking_statements.htm), [acciones Apex REST](https://developer.salesforce.com/docs/platform/api-action/guide/actions-obj-apex.html), [campos compartidos Activity](https://help.salesforce.com/s/articleView?id=How-do-I-create-custom-fields-for-tasks-or-events&language=en_US&type=1).
+
+
+## Regla nativa e interfaz desplegada
+
+La prueba real detectó que el guardado de NO_ELIGIBLE podía volver a aplicar la regla y devolver el Lead al equipo sin elegibles. La primera entrada de la misma regla conserva esa incidencia en P09_Incidents. Al reevaluar un pendiente se retira solo NO_ELIGIBLE antes de invocar la regla, sin borrar NO_MATCH ni reiniciar asignaciones existentes. La corrección se introdujo en la versión 2 y la regresión se prueba invocando la regla desplegada, además de los fixtures.
+
+La aplicación usa una pestaña web nativa P09_CommercialActions con URL relativa /flow/P09_CommercialDesk. El Flow selecciona Lead y operación y llama a los dos Screen Flows. Las listas están en la pestaña Candidatos y el historial en Decisiones P09 y Tareas. No se asignan layouts compartidos ni se incorpora LWC.
+
+Referencia: [distribuir un Flow mediante una pestaña web](https://help.salesforce.com/s/articleView?id=platform.automate_flow_distribute_internal_url_web_tab.htm&language=en_US&type=5).
+
+La política versión 3 configura el estado nativo de cierre no convertido comprobado en el destino. La fórmula P09_Active__c usa esa misma lista delimitada por punto y coma, evitando que la vista ofrezca un Lead que el servicio ya considera cerrado. Una prueba específica comprueba exclusión de distribución y aceptación, bloqueo del seguimiento y ausencia de Task o desplazamiento del vencimiento. No se modifican valores globales de Status.

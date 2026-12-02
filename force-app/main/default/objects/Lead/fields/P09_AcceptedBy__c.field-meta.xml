@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_AcceptedBy__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Aceptado por P09</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Aceptaciones P09</relationshipLabel>
+    <relationshipName>P09_Acceptances</relationshipName>
+    <type>Lookup</type>
+</CustomField>

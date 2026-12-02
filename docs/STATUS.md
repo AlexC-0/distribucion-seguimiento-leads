@@ -1,44 +1,49 @@
-# Estado de la entrega 1
+# Estado de las entregas 1 y 2
 
-Fecha de revisión: 2 de diciembre de 2026.
+Revisión: 2 de diciembre de 2026.
 
-## Implementado localmente
+## Proyecto y destino
 
-- Proyecto Salesforce independiente, API fuente 65.0 y Git inicializado en main, sin remoto ni historial.
-- Lead con campos y dominios P09, validación, colas A/B/incidencias, regla propia inactiva y criterios ordenados.
-- Servicio de distribución, elegibilidad conservadora, conservación de asignaciones, resolución de pendientes y reconciliación explícita.
-- Bloqueo de registros, transacción atómica, claves únicas y decisiones por transición sin duplicar repeticiones.
-- Protecciones de propiedad/auditoría, permisos de negocio, CRUD/FLS, acceso por registro y compartición de historial al grupo P09.
-- Screen Flow, acción rápida, listas operativas y aplicación con pestañas y layouts propios.
-- Carga ficticia con claves estables, limpieza limitada, instalación delimitada y ensayo concurrente preparado.
-- Pruebas Apex funcionales, de configuración desplegada, permisos y lote de 200; todavía no ejecutadas.
+Carpeta independiente `distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. La base publicada es `2f506e4`; los cambios de esta fase permanecen en el árbol de trabajo. El índice y el historial no se han modificado.
 
-## Ejecutado y verificado localmente
+El alias explícito `p09-leads-dev` identifica la Developer Edition abierta en Chrome, compartida con desarrollos anteriores. El ID comprobado y las identidades se conservan únicamente en `.local/target.json` y evidencias privadas. No se usa un destino predeterminado. API fuente 65.0; máxima disponible 68.0.
 
-Contratos de metadatos y protección de destino, análisis sintáctico Apex y conversión a Metadata API. Evidencias y comandos en `docs/evidence/local-checks.txt`. Estos resultados no equivalen a compilación, despliegue ni ejecución Salesforce.
+Las cuatro plazas Salesforce están ocupadas. Salesforce Platform no sustituye la licencia necesaria para Lead. La configuración persistente P09 utiliza solo la identidad administrativa designada, sus permisos propios, membresías y habilitación P09. Los usuarios comerciales de pruebas Apex son aislados y no permanecen después de ejecutarlas. No se han creado, desactivado ni reconvertido usuarios de otros proyectos.
 
-El proyecto previo se inspeccionó en main con árbol limpio y permanece sin cambios. No se reutilizó su configuración ni se incorporaron sus datos.
+## Entrega 1
 
-## Entorno inspeccionado
+Distribución y repetición comprobadas en Salesforce: rutas A/B, NO_MATCH, NO_ELIGIBLE, recuperación de pendientes, propietario final e historial. La regla propia permanece inactiva y se invoca por su ID resuelto por nombre; Standard sigue activa. El lote mixto de 200 y las denegaciones se ejecutaron en pruebas Apex.
 
-Salesforce CLI 2.158.7, Node.js 24.13.0 y Python 3.12.10 disponibles. Se encontraron alias de proyectos anteriores P04, P05 y P06; ninguno identifica P09. P04/P05 no pudieron renovar sesión bajo los permisos disponibles. P06 respondió a consultas de solo lectura y no recibió modificaciones de metadatos o datos de negocio.
+La revisión detectó defectos de compilación/metadatos que las comprobaciones estructurales iniciales no habían acreditado: nombres de excepciones, relaciones lookup, FLS no admitidos, columna de propietario, esquema de campos de Screen Flow y acciones rápidas. Se corrigieron y el despliegue compila los componentes.
 
-`p06-renovaciones-dev`: Developer Edition, sin expiración de prueba declarada, API disponible hasta 68.0. Licencias Salesforce: 4 totales y 4 usadas; Salesforce Platform: 6 totales y 3 usadas, sin equivalencia para Lead en este contrato. Existen identidades de otros proyectos, pero no se designaron como identidades P09 ni se certificaron sus permisos como tales. Esta organización no queda seleccionada para P09.
+La ejecución nativa detectó además una reevaluación de asignación al guardar NO_ELIGIBLE. Se corrigió dentro de la misma regla con una entrada inicial de incidencias y retirada selectiva de esa marca al reintentar. Se conserva NO_MATCH y se verificó la regresión real, además de los fixtures. La corrección se introdujo en la política 2. La versión final 3 configura además el cierre nativo comprobado y alinea listas e indicadores de vencimiento, sin cambiar los plazos 24/72.
 
-La inspección de referencia terminó sin errores de consulta: regla Standard activa, regla estándar de duplicados activa, ningún trigger ni validación Lead y una definición Flow. Se recuperaron permisos de objeto/campo para revisar, sin certificar acceso efectivo de identidades P09. Describe confirmó que FirstName, LastName, Company y Status no admiten permisos FLS individuales; no se incluyen en los permission sets propios.
+Veredicto: núcleo funcional verificado. La aceptación completa conserva pendientes las pruebas de experiencia comercial restringida y denegación por registro inaccesible indicadas abajo; no se declara cerrada sin ellas.
 
-Las reglas/automatizaciones y el acceso efectivo deben inspeccionarse íntegramente en el destino P09. La información de una organización anterior no acredita esa configuración. Las evidencias privadas de inspección se guardan en `.local`, excluida de Git.
+## Entrega 2
 
-## Pendiente en Salesforce
+Implementados aceptación expresa y transferencia al actor, evento de aceptación, fechas protegidas, vencimiento inicial de 72 horas, seguimiento mediante Task estándar completada, resultados controlados, fecha futura limitada por política y excepción de cierre. No se duplica el seguimiento en el historial de decisiones.
 
-No hay alias/ID ni identidades designados expresamente para P09. Falta disponer de un entorno de desarrollo P09 con identidades Salesforce compatibles y plazas suficientes, o confirmar expresamente un entorno compartido y sus identidades propias sin afectar otros proyectos.
+Las acciones verifican permisos de negocio, CRUD/FLS, acceso al registro, propietario, estado y revisión después del bloqueo. La aceptación comprueba además elegibilidad actual. Deshabilitar nuevas asignaciones no retira derechos de gestión de un Lead ya aceptado. Los reenvíos conservan efectos y fechas; una nueva solicitud puede registrar una actuación legítima similar.
 
-Con ese destino: ejecutar inspección y recuperación previa, resolver comunicaciones/automatizaciones y estados cerrados, validar compilación y metadatos, desplegar, configurar permisos/membresías/habilitaciones, ejecutar las pruebas Apex, demostrar la interfaz y el recorrido, probar acceso real y concurrencia independiente.
+La aplicación incorpora una pestaña web nativa con Screen Flow, listas de pendientes/propios, consulta de decisiones y Tasks. Se ha completado aceptación y seguimiento desde el Chrome conectado con la identidad administrativa; también se comprobó resultado obligatorio. Esta demostración complementa las pruebas aisladas y no certifica una interfaz comercial restringida.
 
-No están aceptados aún los criterios que requieren ejecución Salesforce: rutas reales, propietario final, seguridad efectiva, lote de 200, ausencia de efectos secundarios, instalación repetida y demostración. La separación local y las comprobaciones estructurales sí están verificadas. No se declara la entrega validada en una organización.
+## Resultados ejecutados
 
-La aceptación, reasignación supervisada, seguimiento y plazos permanecen como contrato de entregas posteriores; no se implementan temporizadores ni acciones incompletas.
+- Despliegue final correcto: 109 componentes, 28 pruebas Apex, cero errores de componentes o pruebas. Cobertura por componente y resultados en [evidencias](evidence/phase2-results.md).
+- Pruebas locales: 18 contratos Python, 18 archivos Apex analizados sin errores y conversión con 61 archivos reales, incluidas 10 clases y Flows.
+- Doble carga ficticia conserva cuatro claves. Distribución, aceptación repetida y seguimiento repetido comprobados; en la demo A se conserva una sola Task.
+- Ensayos REST independientes y simultáneos: sus resultados por escenario se detallan en las evidencias. No equivalen a probar todos los intercalados posibles.
+- Comparación antes/después: Lead y Task ajenos a P09 siguen en cero; regla Standard, cuatro estados nativos, OWD Lead y uso de licencias permanecen iguales. No se modificaron configuraciones globales ni se enviaron comunicaciones reales.
 
-## Siguiente paso
+## Pendientes concretos
 
-Identificar el entorno de desarrollo y las identidades P09; aplicar `docs/INSTALLATION.md`. El nombre remoto propuesto es `distribucion-seguimiento-leads`; cuenta, visibilidad y remoto están pendientes y no se ha creado ni publicado ningún repositorio remoto.
+1. Interfaz con una identidad comercial persistente de acceso mínimo y carrera de aceptación entre dos comerciales distintos. Se necesitan identidades Salesforce compatibles expresamente disponibles para P09; no se reutilizan usuarios ajenos para resolver el límite de plazas.
+2. Denegación por Lead realmente inaccesible: la base global actual es ReadWriteTransfer. Se necesita un entorno de desarrollo con acceso más restrictivo; no se cambia OWD en esta organización compartida.
+3. Un cambio de propietario por una vía que eluda los triggers y todos los intercalados de concurrencia no se dan por demostrados por un intento de transferencia ordinaria rechazado. Hay detección y reconciliación explícita, sin automatismo de supervisión todavía.
+
+Las pruebas con Minimum Access - Salesforce comprueban Describe y USER_MODE, además de runAs. Acreditan los controles de permisos indicados en TESTING_AND_DEMO, sin sustituir esos pendientes de entorno. La segunda entrega queda implementada y desplegada con verificación técnica y demostración administrativa; su aceptación completa depende de las comprobaciones pendientes.
+
+## Siguiente entrega
+
+Supervisión de vencimientos, tratamiento de desatención y reasignación supervisada con motivo obligatorio, nueva aceptación y plazos coherentes. No hay temporizadores, avisos automáticos, reparto por carga ni reasignación automática en esta fase.

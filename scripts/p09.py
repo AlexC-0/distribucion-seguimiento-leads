@@ -22,7 +22,16 @@ def sf(*args):
     except json.JSONDecodeError as error:
         raise RuntimeError('Salida de Salesforce CLI no interpretable; no se muestra sin filtrar.') from error
     if result.returncode or payload.get('status'):
-        raise RuntimeError(str(payload.get('message', 'Falló Salesforce CLI.')))
+        if list(args[:3]) == ['project','deploy','start']:
+            LOCAL.mkdir(exist_ok=True)
+            (LOCAL/'last-deploy-failure.json').write_text(json.dumps(payload,indent=2)+'\n',encoding='utf-8')
+        if list(args[:3]) == ['api','request','rest']:
+            LOCAL.mkdir(exist_ok=True)
+            result_body=payload.get('result',{})
+            safe={'status':payload.get('status'),'message':payload.get('message'),'name':payload.get('name'),'body':result_body.get('body') if isinstance(result_body,dict) else result_body}
+            (LOCAL/'last-api-failure.json').write_text(json.dumps(safe,indent=2)+'\n',encoding='utf-8')
+            raise RuntimeError(json.dumps(safe,ensure_ascii=False))
+        raise RuntimeError(str(payload.get('message') or 'Falló Salesforce CLI; consulte .local/last-deploy-failure.json si corresponde a un despliegue.'))
     return payload['result']
 
 def query(org, soql, tooling=False):
@@ -69,7 +78,7 @@ def inspect(org):
 
 def target(org, operation):
     config=json.loads((LOCAL/'target.json').read_text(encoding='utf-8'))
-    if config.get('alias') != org or config.get('purpose') != 'P09 development':
+    if org not in [config.get('alias'), *config.get('commercialAliases', [])] or config.get('purpose') != 'P09 development':
         raise RuntimeError('Falta identificar expresamente el destino de desarrollo P09.')
     organization=query(org,'SELECT Id, OrganizationType, IsSandbox FROM Organization')[0]
     if config.get('organizationId') != organization['Id']:
@@ -91,7 +100,7 @@ def main():
     target(args.org,args.operation)
     if args.operation in ('validate','deploy'):
         command=['project','deploy','start','--target-org',args.org,'--manifest','manifest/package.xml',
-            '--test-level','RunSpecifiedTests','--tests','P09_DistributionTest','--tests','P09_SecurityTest','--wait','30']
+            '--test-level','RunSpecifiedTests','--tests','P09_DistributionTest','--tests','P09_SecurityTest','--tests','P09_EngagementTest','--wait','30']
         if args.operation=='validate':command += ['--dry-run']
         result=sf(*command)
         LOCAL.mkdir(exist_ok=True)
@@ -104,7 +113,7 @@ def main():
             raise RuntimeError('La ejecución Apex no terminó correctamente.')
         print('Operación Apex completada:',args.operation)
     elif args.operation=='test':
-        result=sf('apex','run','test','--target-org',args.org,'--class-names','P09_DistributionTest,P09_SecurityTest',
+        result=sf('apex','run','test','--target-org',args.org,'--class-names','P09_DistributionTest,P09_SecurityTest,P09_EngagementTest',
             '--result-format','json','--code-coverage','--wait','30','--output-dir',str(LOCAL/'apex-tests'))
         (LOCAL/'test-result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print('Resultados en .local/apex-tests y .local/test-result.json')

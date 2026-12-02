@@ -1,8 +1,8 @@
 # P09 · Distribución y seguimiento de leads
 
-Proyecto Salesforce independiente para clasificar leads ficticios y distribuirlos a colas de equipo. Entrega 1: distribución inicial, elegibilidad, incidencias, repetición y trazabilidad. No requiere servicios adicionales de ejecución.
+Proyecto Salesforce independiente para clasificar leads ficticios y distribuirlos a colas de equipo. Entregas 1 y 2: distribución inicial, elegibilidad, incidencias, aceptación expresa, seguimiento completado y trazabilidad. No requiere servicios adicionales de ejecución.
 
-**Estado:** implementación local preparada. Contratos XML y sintaxis comprobables sin organización. Compilación, despliegue, pruebas Apex y demostración necesitan un entorno de desarrollo P09 identificado; consulte [STATUS](docs/STATUS.md).
+**Estado:** entorno compartido Developer Edition identificado mediante `p09-leads-dev`. Las verificaciones y limitaciones reales de ambas entregas se mantienen en [STATUS](docs/STATUS.md).
 
 ## Requisitos
 
@@ -15,7 +15,7 @@ Proyecto Salesforce independiente para clasificar leads ficticios y distribuirlo
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
-sf project convert source --root-dir force-app --output-dir .local/mdapi --manifest manifest/package.xml
+python scripts/check_package.py
 ```
 
 El analizador Apex es una dependencia de desarrollo. Comprobar sintaxis o convertir metadatos no equivale a compilar ni ejecutar en Salesforce.
@@ -29,8 +29,10 @@ Siga [INSTALLATION](docs/INSTALLATION.md) para inspeccionar y preparar el destin
 3. Revisar las listas **P09 Distribuidos**, **P09 Incidencias** y la pestaña **Decisiones P09** de la aplicación **P09 Distribución de leads**.
 4. Repetir y comprobar conservación de propietario, fechas e historial.
 5. Corregir una causa pendiente y volver a procesar; una asignación existente solo se revisa.
+6. Abrir **Gestión comercial P09**, elegir un lead y aceptar su gestión expresamente.
+7. Registrar un seguimiento con resultado y siguiente fecha; consultar la Task y el vencimiento.
 
-La aceptación y los seguimientos posteriores quedan definidos en [PROJECT_BRIEF](docs/PROJECT_BRIEF.md). Sus acciones se implementarán en entregas posteriores.
+La mesa operativa utiliza componentes estándar y Flows, sin LWC. La aceptación y el seguimiento tienen acciones propias desde el registro o la mesa; consulte [PERMISSIONS](docs/PERMISSIONS.md). La supervisión de desatención y la reasignación con motivo corresponden a la siguiente entrega.
 
 ## Mapa del proyecto
 

@@ -1,81 +1,98 @@
 # Pruebas y demostración
 
-## Evidencia local ejecutada
+## Resultados y alcance
 
-La ejecución local registrada en `docs/evidence/local-checks.txt` incluye contratos XML, manifiesto acotado, dominios y obligatoriedad, permisos, claves únicas, notificaciones, referencias Flow, versiones y protección del destino. `scripts/check_apex.cjs` analiza clases, triggers y scripts anónimos. La conversión Salesforce genera un paquete Metadata API en `.local/mdapi`.
-
-Estas comprobaciones no compilan Apex, no ejecutan reglas ni demuestran permisos reales o carreras. Los resultados de Salesforce continúan pendientes según `STATUS`.
+El [resumen de evidencias](evidence/phase2-results.md) registra el despliegue final y los ensayos reales. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
 
 ```powershell
 npm test
-sf project convert source --root-dir force-app --output-dir .local/mdapi --manifest manifest/package.xml
+python scripts/check_package.py
 ```
 
-## Pruebas Apex preparadas
+Resultado local: 18 pruebas Python y análisis de 18 archivos Apex, sin errores. La conversión se realiza fuera de `.local` y comprueba contenido real: 61 archivos, 10 clases y Flows. Estas comprobaciones no sustituyen la compilación ni la ejecución de Salesforce.
 
-| Caso | Cobertura preparada | Verificación Salesforce |
-| --- | --- | --- |
-| Rutas A/B y sin coincidencia | fixtures de negocio + prueba separada de regla real inactiva en update | Pendiente |
-| Datos ausentes/fuera de dominio | inserciones rechazadas | Pendiente |
-| Equipo vacío, deshabilitado e inactivo | fixtures seguros, sin cambiar usuarios reales | Pendiente |
-| Repetición y recuperación | propietario, fechas, ausencia de nuevas tareas/eventos | Pendiente |
-| Cambio de regla/datos | no reinvocar rutas para asignados; fórmula de diferencia y revisión | Pendiente |
-| Propietario discrepante | bypass administrativo simulado, revisión y aceptación incompatible eliminada | Pendiente |
-| Acceso no autorizado/FLS/propietario | perfil mínimo, Describe, DML USER_MODE y DML de sistema protegido por trigger | Pendiente |
-| Lote 200 mixto | 134 distribuidos, 66 sin coincidencia, repetición sin duplicados | Pendiente |
-| Fallo de lote y ajenos | rechazo atómico, ningún cambio en el registro ajeno | Pendiente |
+## Pruebas Apex ejecutadas
 
-No se usa SeeAllData para datos de negocio. Las pruebas dependen de los metadatos P09 desplegados y de perfiles mínimos reales, pero crean sus propios usuarios y leads transaccionales. Los fixtures de rutas no se presentan como evidencia de configuración real. La prueba `deployedInactiveRuleOnUpdate` usa la regla desplegada sin sustitución y comprueba sus destinos y que permanezca inactiva.
+El despliegue ejecutó las tres clases, con 28 métodos correctos y sin SeeAllData para datos de negocio:
+
+| Grupo | Verificado en Salesforce |
+| --- | --- |
+| Distribución | Rutas A/B, NO_MATCH, NO_ELIGIBLE, recuperación, repetición y discrepancias |
+| Configuración real | `deployedInactiveRuleOnUpdate` invoca la regla desplegada, incluida falta de elegibles y repetición; no utiliza el gateway simulado |
+| Masivo | Distribución mixta de 200: 134 distribuidos y 66 sin coincidencia; aceptación y seguimiento de 200 con reenvío |
+| Aceptación | Elegible, repetición, otro propietario, revisión obsoleta, no miembro con acceso y comercial deshabilitado |
+| Seguimiento | Task completada, actor real, fecha y resultado, reenvío, contenido modificado con misma clave y nueva actuación similar |
+| Plazos y cierre | Fechas inválidas, vencimientos, cierre comercial, estado nativo cerrado configurado y conversión real aislada de Lead |
+| Seguridad | Permiso de negocio, CRUD Task separado, Describe y USER_MODE para FLS, invocables directos y escritura externa protegida |
+| Integridad | Inmutabilidad de decisiones y Tasks P09, autoridad de borrado limitada y reversión tras fallo intermedio |
+| Disponibilidad | Deshabilitar recepción no elimina la gestión existente ni altera el historial |
+
+Los fixtures utilizan Minimum Access - Salesforce, no un perfil administrativo como sustituto de restricciones. Los usuarios y datos son transaccionales y desaparecen al terminar. Las pruebas de rutas simuladas se distinguen expresamente de la prueba de regla real. El caso de falta de acceso por registro permanece pendiente por OWD; runAs por sí solo no se presenta como prueba de CRUD/FLS.
+
+Para repetir solo cuando haya cambios relevantes:
 
 ```powershell
 python scripts/p09.py test --org ALIAS_P09
 ```
 
-Los resultados se guardan en `.local/apex-tests` y `.local/test-result.json`. Comprobar éxito y cobertura efectiva; la sintaxis local no garantiza compilación. Añadir en el destino pruebas reales de registros inaccesibles, Flow por interfaz, transferencias por vías administrativas, campos obligatorios adicionales, duplicados y automatizaciones recuperadas. Verificar explícitamente Lead convertido con una conversión de datos ficticios en un entorno sin comunicaciones; el caso local de cierre comercial no demuestra conversión.
-
-## Recorrido repetible
-
-Solo tras completar instalación, revisión de comunicaciones e identidades:
+## Datos ficticios y distribución
 
 ```powershell
 python scripts/p09.py seed --org ALIAS_P09
 python scripts/p09.py seed --org ALIAS_P09
 ```
 
-Debe haber exactamente cuatro claves `P09-DEMO-A`, `P09-DEMO-B`, `P09-DEMO-NONE` y `P09-DEMO-EMPTY`, todas con Company = P09 FICTICIO. La segunda carga no altera los existentes. A y EMPTY comparten ruta para probar disponibilidad en momentos diferentes; no representan una tercera regla.
+Se conservan cuatro claves estables, Company = P09 FICTICIO, sin correos ni teléfonos. Cargar de nuevo inserta solo ausentes; no restaura criterios, asignaciones ni actuaciones.
 
-1. Habilitar un comercial elegible en cada equipo. Procesar A desde Flow y B desde Flow o el servicio. Verificar cola A/B, QUEUED, fecha de distribución y un evento con propietario final efectivo, actor y versión.
-2. Procesar NONE: combinación NORTE/SERVICIOS, PENDING y NO_MATCH, propietario incidencias, candidato vacío. Una especialidad inexistente debe rechazarse al guardar y no convertirse en NO_MATCH.
-3. Deshabilitar temporalmente **la habilitación P09** de todos los miembros elegibles de A, sin desactivar usuarios. Procesar EMPTY: incidencias, PENDING, NO_ELIGIBLE y candidato A. Repetir dos veces: debe seguir en incidencias con una sola decisión de ese resultado.
-4. Rehabilitar los registros P09 anteriores y repetir EMPTY. Debe pasar a cola A con una nueva decisión, sin duplicar la decisión pendiente anterior.
-5. Repetir A y B. Comparar OwnerId, situación, asignación, aceptación e historial: sin cambios funcionales. No deben aparecer tareas ni comunicaciones.
-6. Cambiar datos de un asignado o cambiar la regla/versionar la política. El asignado conserva propietario y fechas; las diferencias de datos se ven inmediatamente y el procesamiento las marca para revisión. Restaurar los datos resuelve la revisión sin traslado.
-7. Deshabilitar de nuevo la habilitación del propietario/equipo de un asignado. Reconciliar: incidencia ELIGIBILITY y mismo propietario, sin asignaciones nuevas a ese equipo mientras siga indisponible.
-8. Rechazar cambios ordinarios de OwnerId y campos protegidos. Para una vía administrativa que ejecute asignaciones después del trigger, demostrar la fórmula de discrepancia inmediatamente y la reconciliación posterior. No interpretar la fecha anterior como aceptación vigente si la fórmula es falsa.
-9. Repetir como usuario sin permiso de procesamiento, con FLS restringido y sin acceso a registros. Guardar denegaciones reales, sin usar administración como sustituto.
-10. Comparar registros de control ajenos a P09 antes/después, así como Task, avisos y automatizaciones aplicables. La falta de tareas creadas por el código propio no prueba ausencia de efectos de terceros.
+En datos inicialmente nuevos:
 
-Consulta operativa exacta (con `--target-org ALIAS_P09 --api-version 65.0`):
+1. Procesar A (NORTE/SOFTWARE) y B (SUR/SERVICIOS) mediante `/flow/P09_ProcessLead?recordId=ID_LEAD`; verificar cola A/B, QUEUED, fecha e historial.
+2. Procesar NONE (NORTE/SERVICIOS): PENDING, NO_MATCH y cola de incidencias.
+3. Deshabilitar temporalmente solo las habilitaciones P09 propias del equipo A, conservando su valor previo. Procesar EMPTY: PENDING, NO_ELIGIBLE, candidato A y propietario incidencias. Repetir y comparar revisión/historial.
+4. Restaurar las habilitaciones P09 propias y procesar EMPTY: cola A, una nueva decisión de resolución, sin duplicados al repetir.
+5. Repetir distribuidos: propietario, fechas e historial permanecen. Revisar cambios de datos/elegibilidad sin reasignación automática.
 
-```sql
-SELECT P09_Key__c, OwnerId, P09_Situation__c, P09_Incident__c,
-       P09_Candidate__c, P09_Reason__c, P09_AssignedAt__c,
-       P09_AcceptedAt__c, P09_AcceptanceValid__c, P09_Revision__c,
-       P09_DataChanged__c, P09_RequiresReview__c
-FROM Lead
-WHERE P09_Key__c IN ('P09-DEMO-A','P09-DEMO-B','P09-DEMO-NONE','P09-DEMO-EMPTY')
-```
+En esta ejecución se verificaron esas rutas y la recuperación conservando datos. Después, NONE se corrigió a SOFTWARE para resolver NO_MATCH y ensayar distribución frente a aceptación; su historial anterior sigue disponible. El estado actual de las cuatro demos refleja su recorrido, no una carga vacía.
 
-El historial debe incluir Lead, operación, fecha, actor, criterio, valores evaluados, versión, candidato, propietario previo y final, resultado y motivo. Revisarlo desde la pestaña Decisiones P09 con una identidad supervisora que tenga acceso.
+## Demostración por interfaz
 
-## Concurrencia real
+Usar un comercial con P09_Receiver directo, licencia compatible, membresía directa y habilitación, conforme a [PERMISSIONS](PERMISSIONS.md). Las cuatro demos actuales ya están aceptadas y conservan cuatro Tasks completadas en total. Para observar una transición nueva, crear un ficticio con Company = P09 FICTICIO, clave P09- única, territorio NORTE y especialidad SOFTWARE, sin datos de contacto; procesarlo mediante el Flow de distribución y conservarlo identificado para su revisión. La carga repetida no restablece las cuatro demos. Con un Lead distribuido aún no aceptado:
 
-Crear un único lead ficticio nuevo con clave `P09-RACE-...`, criterios válidos e historial vacío. Ejecutar el ensayo con una identidad autorizada, acceso a la cola final y automatizaciones revisadas:
+1. Abrir **P09 Distribución de leads → Candidatos → P09 Pendientes de aceptar**. Las listas respetan la visibilidad nativa; la autorización de cola se vuelve a comprobar al guardar. La base ReadWriteTransfer puede mostrar registros de más equipos sin autorizar su aceptación.
+2. Abrir **Gestión comercial P09**, elegir Lead y **Aceptar gestión**. Leer el estado y confirmar en la siguiente pantalla. Comprobar propiedad, actor, fecha y primer vencimiento.
+3. Volver a **Gestión comercial P09**, elegir el mismo Lead y **Registrar seguimiento completado**. Seleccionar tipo, resultado y fecha futura hasta el máximo configurado; observación opcional. Para Cierre comercial dejar vacía la próxima fecha.
+4. Comprobar éxito; consultar **P09 Mis leads aceptados**, su último resultado y vencimiento, **Tareas** para la actuación y **Decisiones P09** para distribución/aceptación. Una Task sin marcas del circuito no altera el resumen.
+5. Reabrir aceptación ya realizada: no debe reiniciar fechas. Una pantalla obsoleta o una operación indebida debe mostrar rechazo sin efectos parciales.
+
+La pestaña web usa `/flow/P09_CommercialDesk`, sin dominio incrustado ni LWC. También se pueden abrir los Flows individuales con `recordId`. No hace falta modificar páginas Lead compartidas.
+
+Se completó este recorrido con B desde el Chrome existente: aceptación y seguimiento, además del rechazo visible de resultado vacío. La captura privada es `.local/ui-followup.png`. El marco nativo requirió activar su botón mediante el evento del elemento durante la automatización. La sesión era administrativa; la experiencia persistente restringida queda pendiente. Los avisos CSP/unload de la plataforma/extensiones se conservaron como contexto, sin cambiar CSP global. No se declara una auditoría completa de accesibilidad o dispositivos móviles.
+
+## Demostración técnica complementaria
 
 ```powershell
-python scripts/concurrency.py --org ALIAS_P09 --lead-id ID_LEAD
+python scripts/demo_engagement.py --org ALIAS_P09
 ```
 
-Se lanzan dos procesos Salesforce CLI, con una barrera de arranque y dos transacciones servidor independientes. Se exige que ambas ejecuciones concluyan y que exista una sola revisión/evento coherente con el propietario final. Un timeout de bloqueo o error hace la prueba fallida/inconclusa; no se presenta como éxito. Conservar `.local/concurrency.json` y repetir con nuevos ficticios si se necesita explorar otros intercalados. No se usa isParallel ni una repetición secuencial como prueba de carrera.
+Utiliza la identidad administrativa explícita para la carga técnica y acciones REST nativas para el circuito. Reutiliza las cuatro claves, conserva asignaciones existentes y no reinicia ni borra datos. Comprueba carga repetida, rutas, falta de elegibles y recuperación cuando siguen pendientes, aceptación repetida, seguimiento, reenvío y solicitudes inválidas. Si ya existe una Task en A, conserva esa actuación y no pretende repetir los casos nuevos que ya no pueden reconstruirse sin borrar. El informe indica el alcance real de cada ejecución. No sustituye a la interfaz comercial restringida.
 
-**Resultado actual:** no ejecutada; no existe todavía destino P09 confirmado.
+## Concurrencia mediante transacciones independientes
+
+Las acciones REST no requieren Author Apex en los comerciales. Para ensayos restringidos, asignar P09_ApiAccess y registrar expresamente ambos alias en `.local/target.json`, correspondientes al mismo desarrollo.
+
+```powershell
+python scripts/engagement_race.py --mode accept --org-a COMERCIAL_A --org-b COMERCIAL_B --lead-id ID_LEAD
+python scripts/engagement_race.py --mode followup --org-a COMERCIAL_A --org-b COMERCIAL_A --lead-id ID_LEAD_ACEPTADO
+python scripts/engagement_race.py --mode distribution-accept --org-a OPERADOR --org-b COMERCIAL_A --lead-id ID_LEAD_PENDIENTE
+python scripts/engagement_race.py --mode followup-ownerchange --org-a COMERCIAL_A --org-b ADMINISTRACION --lead-id ID_LEAD_ACEPTADO
+```
+
+Cada ensayo usa un ficticio identificado P09-RACE o una de las cuatro demos; acepta solo Company P09 FICTICIO. Dos procesos CLI inician solicitudes REST distintas desde una barrera y verifican solapamiento temporal de las solicitudes. El intervalo incluye inicio de CLI: no demuestra por sí solo contención efectiva del bloqueo servidor ni todos los intercalados. Se contrastan las escrituras reales después de ambas respuestas.
+
+Para aceptación, con dos actores distintos debe haber una transición y un conflicto; con el mismo actor, dos respuestas correctas y un solo evento. Para seguimiento repetido debe existir una sola Task. Distribución frente a aceptación debe conservar propietario y aceptación. El último modo intenta una transferencia ordinaria protegida: su rechazo acredita ese guard, no una reasignación supervisada autorizada ni un bypass administrativo.
+
+Los resultados actuales figuran por modo en las evidencias. La carrera con dos comerciales distintos sigue pendiente por falta de identidades compatibles disponibles. El procedimiento `scripts/concurrency.py` anterior sigue destinado solo a distribución con administración; no sustituye estos escenarios de la entrega 2.
+
+## Conservación de la organización
+
+Se compararon antes/después los registros no P09 de Lead/Task, regla nativa Standard, estados Lead, OWD y licencias Salesforce. Permanecen iguales. Se revisaron automatizaciones antes de cargar, con Flow nativo previo inactivo, sin triggers/workflows Lead/Task aplicables anteriores. Los datos no tienen destinatarios reales y las colas no envían notificaciones. No se ejecutó retirada de demos; las opciones de limpieza requieren una decisión expresa de retirada en el entorno compartido.

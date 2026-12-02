@@ -11,7 +11,9 @@
 - Diferenciar comprobaciones locales, compilación, despliegue, pruebas y demostración. Mantener `docs/STATUS.md` con resultados reales y pendientes explícitos.
 - La documentación, comentarios, interfaz y propuestas de cambios describen objetivos, decisiones y resultados técnicos en lenguaje neutral, sin atribuciones de elaboración ni reparto personal de tareas.
 - No almacenar secretos, sesiones, conversaciones, volcados de usuarios ni evidencias privadas en archivos versionados.
-- Convención de cambios: `tipo(p09): descripción breve`; descripción basada en comportamiento implementado y validación real, sin firmas añadidas.
+- Convención de cambios: `tipo: descripción breve`, sin identificador del proyecto en el título; descripción basada en comportamiento implementado y validación real, sin firmas añadidas.
 - No ejecutar operaciones de publicación ni modificar el índice o historial Git sin una instrucción específica posterior.
+
+- Entregar siempre título y descripción en bloques de texto copiables separados.
 
 Verificación local: `npm test` y conversión Salesforce del manifiesto. Las pruebas Apex se ejecutan solamente en el destino de desarrollo identificado.

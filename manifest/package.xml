@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>Lead.P09_Active__c</members>
         <members>Lead.P09_AcceptedAt__c</members>
         <members>Lead.P09_AssignedAt__c</members>
         <members>Lead.P09_Candidate__c</members>
@@ -20,6 +21,23 @@
         <members>Lead.P09_Revision__c</members>
         <members>Lead.P09_RequiresReview__c</members>
         <members>Lead.P09_AcceptanceValid__c</members>
+        <members>Lead.P09_AcceptanceState__c</members>
+        <members>Lead.P09_AcceptedBy__c</members>
+        <members>Lead.P09_AcceptanceDue__c</members>
+        <members>Lead.P09_LastFollowupAt__c</members>
+        <members>Lead.P09_NextFollowupAt__c</members>
+        <members>Lead.P09_LastTaskId__c</members>
+        <members>Lead.P09_LastResult__c</members>
+        <members>Lead.P09_AcceptanceOverdue__c</members>
+        <members>Lead.P09_FollowupOverdue__c</members>
+        <members>Activity.P09_CompletedAt__c</members>
+        <members>Activity.P09_LeadKey__c</members>
+        <members>Activity.P09_NextAt__c</members>
+        <members>Activity.P09_PayloadHash__c</members>
+        <members>Activity.P09_PolicyVersion__c</members>
+        <members>Activity.P09_RequestKey__c</members>
+        <members>Activity.P09_Result__c</members>
+        <members>Activity.P09_Type__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -41,6 +59,8 @@
         <members>Lead.P09_Incidents</members>
         <members>P09_Decision__c.P09_All</members>
         <members>P09_Commercial__c.P09_All</members>
+        <members>Lead.P09_Available</members>
+        <members>Lead.P09_MyAccepted</members>
         <name>ListView</name>
     </types>
     <types>
@@ -57,9 +77,11 @@
         <members>P09_Process</members>
         <members>P09_Admin</members>
         <members>P09_Receive</members>
+        <members>P09_Followup</members>
         <name>CustomPermission</name>
     </types>
     <types>
+        <members>P09_ApiAccess</members>
         <members>P09_Operator</members>
         <members>P09_Administrator</members>
         <members>P09_Receiver</members>
@@ -72,20 +94,30 @@
         <members>P09_Integrity</members>
         <members>P09_DistributionTest</members>
         <members>P09_SecurityTest</members>
+        <members>P09_PrepareAction</members>
+        <members>P09_AcceptAction</members>
+        <members>P09_FollowupAction</members>
+        <members>P09_EngagementTest</members>
         <name>ApexClass</name>
     </types>
     <types>
         <members>P09_LeadGuard</members>
         <members>P09_DecisionGuard</members>
         <members>P09_CommercialGuard</members>
+        <members>P09_TaskGuard</members>
         <name>ApexTrigger</name>
     </types>
     <types>
+        <members>P09_CommercialDesk</members>
         <members>P09_ProcessLead</members>
+        <members>P09_AcceptLead</members>
+        <members>P09_RecordFollowup</members>
         <name>Flow</name>
     </types>
     <types>
         <members>Lead.P09_Process</members>
+        <members>Lead.P09_Accept</members>
+        <members>Lead.P09_Followup</members>
         <name>QuickAction</name>
     </types>
     <types>
@@ -93,6 +125,7 @@
         <name>Group</name>
     </types>
     <types>
+        <members>P09_CommercialActions</members>
         <members>P09_Decision__c</members>
         <members>P09_Commercial__c</members>
         <name>CustomTab</name>
