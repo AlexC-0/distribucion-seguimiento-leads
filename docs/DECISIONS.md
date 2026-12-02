@@ -89,3 +89,34 @@ La aplicación usa una pestaña web nativa P09_CommercialActions con URL relativ
 Referencia: [distribuir un Flow mediante una pestaña web](https://help.salesforce.com/s/articleView?id=platform.automate_flow_distribute_internal_url_web_tab.htm&language=en_US&type=5).
 
 La política versión 3 configura el estado nativo de cierre no convertido comprobado en el destino. La fórmula P09_Active__c usa esa misma lista delimitada por punto y coma, evitando que la vista ofrezca un Lead que el servicio ya considera cerrado. Una prueba específica comprueba exclusión de distribución y aceptación, bloqueo del seguimiento y ausencia de Task o desplazamiento del vencimiento. No se modifican valores globales de Status.
+
+
+## Supervisi?n, repetici?n y reasignaci?n
+
+P09_Distribution conserva la autoridad de escritura. La revisi?n y la reasignaci?n utilizan el mismo bloqueo de Lead que aceptaci?n y seguimiento. Tras adquirirlo se relee el estado mediante USER_MODE y se comprueban de nuevo autorizaci?n, edici?n y elegibilidad cuando corresponde. Una pantalla obsoleta produce conflicto recuperable; no hay reintentos ilimitados.
+
+La revisi?n guarda todas las causas aplicables y una firma de estado. Sin cambio real no escribe otra decisi?n ni mueve fechas. La discrepancia de propietario queda pendiente de regularizaci?n aun cuando desaparezca accidentalmente la diferencia f?sica. Se retira la aceptaci?n incompatible; los vencimientos hist?ricos se conservan en el evento de detecci?n. Actor y momento identifican al detector, no al autor desconocido del cambio externo.
+
+La reasignaci?n guarda una clave ?nica actor/Lead/solicitud y una huella de destino y motivo. Reenviar conserva el resultado original; cambiar contenido con la misma clave es conflicto. Una nueva solicitud requiere revisi?n actual y diferencia real. Propietario, equipo efectivo, nueva fecha l?mite, invalidaci?n de aceptaci?n, evento y comparticiones se confirman juntos o se revierten.
+
+Los criterios y el candidato de la distribuci?n inicial se conservan. La asignaci?n vigente tiene su propia clave y sus criterios de referencia. Los seguimientos conservan esa clave, de modo que reenviar una actuaci?n de una asignaci?n anterior no cuenta como seguimiento de la actual. No se duplica la Task como decisi?n de seguimiento.
+
+## Evaluaci?n del Flow diario y alternativa
+
+En API 65, los Flows desencadenados por programaci?n utilizan Default Workflow User. Se inspeccion? el ajuste existente en Setup y sus asignaciones: es otra identidad compartida, sin asignaciones P09. La acci?n invocable exige negocio, CRUD/FLS y acceso actual; activarla bajo esa identidad no satisface el contrato. No se cambia el usuario global, no se conceden permisos a identidades ajenas y no se desactivan comprobaciones.
+
+P09_DailyReview conserva el dise?o diario en Draft. La alternativa P09_ReviewSchedule crea solo P09_DailyReview como trabajo Apex a las 07:00 en la zona del instalador. En el destino comprobado es Europe/Paris, coincidente con la hora de Madrid en las fechas verificadas. La instalaci?n repetida conserva el trabajo; una configuraci?n distinta obliga a revisi?n y no se sustituye autom?ticamente.
+
+El Schedulable verifica ejecuci?n programada, identidad y nombre de su CronTrigger. Inicia P09_ReviewBatch con scope 200. El lote vuelve a comprobar P09_Automation, su contexto y AsyncApexJob; selecciona ?nicamente P09 abiertos y visibles, relee cada lote bajo bloqueo y nunca reasigna, reinicia plazos o crea Tasks. Los cambios de pol?tica no recalculan fechas comprometidas. Si falta un control, registra la inconsistencia.
+
+P09_ReviewProbe permite una comprobaci?n real de planificaci?n, una sola vez, mediante el mismo Schedulable, dos minutos despu?s. Sus resultados se distinguen de la primera ejecuci?n diaria. Un debug o invocaci?n manual no se presenta como ejecuci?n programada. Los resultados efectivos se mantienen en STATUS y evidencias.
+
+Referencias oficiales: [ejecutor de Flows programados](https://help.salesforce.com/s/articleView?id=002471425&language=en_US&type=1), [contexto Flow](https://help.salesforce.com/s/articleView?id=platform.flow_distribute_context.htm&language=en_US), [planificaci?n Apex](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-scheduler.html), [metadatos Flow](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html).
+
+## Evaluaci?n estricta de carreras
+
+El evaluador anterior de followup-ownerchange admit?a ambas solicitudes fallidas y ninguna Task. La versi?n actual exige respuesta v?lida de seguimiento, exactamente una nueva Task coherente, conservaci?n de propietario/aceptaci?n y rechazo expl?cito de la transferencia ordinaria. Respuestas vac?as o malformadas son inconclusas; bloqueos y pantallas obsoletas son conflictos recuperables; otros errores son fallos t?cnicos.
+
+Las carreras de reasignaci?n autorizada utilizan otro evaluador y contrastan decisiones, Tasks, aceptaci?n y generaci?n de asignaci?n. Una carrera solo se acredita con un resultado permitido y efectos persistidos coherentes. El solapamiento observado incluye inicio de CLI y no demuestra contenci?n del bloqueo servidor ni todos los intercalados.
+
+Las escrituras REST nativas de Lead y la carga ficticia de colección desactivan la asignación implícita mediante Sforce-Auto-Assign: FALSE, sin modificar reglas globales. La acción de distribución conserva su invocación Apex explícita de la regla propia; no recibe ese encabezado de supresión. Referencia: [encabezado de asignación REST](https://developer.salesforce.com/docs/platform/api-rest/guide/headers-autoassign.html).

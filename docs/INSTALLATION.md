@@ -31,7 +31,7 @@ El manifiesto de inspección recupera reglas y estructura Lead, workflows, Flows
 - Ausencia de colisiones previas con nombres P09. Si existe P09, recuperar sus componentes antes de actualizarlos y conservar sus membresías.
 - Al menos una identidad operativa de acceso mínimo y una comercial Salesforce compatible. Administración puede ser una identidad separada con capacidad de instalar metadatos. Para demostrar dos equipos, una misma identidad comercial P09 puede pertenecer directamente a ambos; otra configuración temporal puede dejar uno sin elegibles.
 - Ningún perfil operativo tiene escritura sobre los campos protegidos ni administración de metadatos. No usar un administrador como prueba de restricciones.
-- Estados comerciales cerrados identificados. La política versión 3 incluye `Closed - Not Converted`, comprobado en este destino. En otro destino verificar su valor API antes de instalar. Actualizar solo `P09_Policy.Default.ClosedStatuses__c` con valores API existentes, separados por `;`; alternativamente, usar expresamente `P09_Closed__c` para los ficticios. No modificar Lead.Status global.
+- Estados comerciales cerrados identificados. La política versión 4 conserva `Closed - Not Converted`, comprobado en este destino. En otro destino verificar su valor API antes de instalar. Actualizar solo `P09_Policy.Default.ClosedStatuses__c` con valores API existentes, separados por `;`; alternativamente, usar expresamente `P09_Closed__c` para los ficticios. No modificar Lead.Status global.
 - Ausencia de correos, invitaciones o comunicaciones reales por cualquier automatización aplicable. Los datos no incluyen contactos reales. No cambiar ajustes globales de comunicación para facilitar la prueba.
 
 Si faltan plazas o identidades, no crear ni reconvertir usuarios ajenos. El despliegue y los ensayos ficticios con la identidad administrativa expresamente designada pueden comprobar el comportamiento técnico; no acreditan la experiencia comercial restringida. Mantener pendientes esas pruebas hasta disponer de identidades P09 compatibles.
@@ -76,12 +76,44 @@ Requiere `P09_Admin`. Elimina sus Tasks P09 completadas, esos leads y sus decisi
 
 ## Actualización a la entrega 2
 
-El manifiesto incluye los nuevos campos Lead y Activity, las acciones de aceptación/seguimiento/preparación, los Flows, la pestaña web propia y los permisos actualizados. La validación ejecuta P09_DistributionTest, P09_SecurityTest y P09_EngagementTest. No usar una copia antigua de un permission set: deben conservar sus campos y accesos de ambas entregas.
+El manifiesto incluye los nuevos campos Lead y Activity, las acciones de aceptación/seguimiento/preparación, los Flows, la pestaña web propia y los permisos actualizados. El paquete actual ejecuta P09_DistributionTest, P09_SecurityTest, P09_EngagementTest y P09_SupervisionTest. No usar una copia antigua de un permission set: deben conservar sus campos y accesos de ambas entregas.
 
-Actualizar explícitamente la política y conservar su versión. Los plazos iniciales siguen siendo 24 y 72 horas. Un lead distribuido por una versión anterior sin vencimiento de aceptación utiliza su fecha de distribución para calcularlo al aceptar; nunca se usa el momento del reenvío como nuevo inicio.
+Actualizar explícitamente la política y conservar su versión. Los plazos iniciales siguen siendo 24 y 72 horas. Un control de vencimiento ausente se identifica como inconsistencia y no se completa inventando una fecha. La regularización requiere una decisión autorizada; repetir no crea un nuevo inicio.
 
 Para ensayos API con un comercial restringido, asignar además P09_ApiAccess, autenticar su sesión Salesforce CLI sin compartir credenciales y añadir su alias explícito a `commercialAliases` de `.local/target.json`. Esos alias deben resolver al mismo ID de organización. No asignar Author Apex, perfiles administrativos ni permisos globales de datos.
 
 La carga de demo conserva sus cuatro claves y no restablece los leads ya aceptados. La limpieza de demo elimina también sus Tasks P09 completadas, de forma transaccional, antes del Lead y sus decisiones. Los registros P09-RACE de los ensayos quedan identificados por clave e ID en evidencias privadas y no se incluyen en el borrado de las cuatro demos.
 
 La conversión local se debe realizar a una carpeta temporal situada fuera de `.local`: esa carpeta está excluida por forceignore y puede producir un resultado incompleto si se utiliza como destino del convertidor. Comprobar que el paquete contiene componentes además de package.xml; un estado de salida 0 sin contenido no demuestra instalación.
+
+
+## Actualización a la entrega 3
+
+1. Confirmar destino, copia previa y árbol de trabajo. Desplegar solo manifest/package.xml. Validación/despliegue ejecutan las cuatro clases: DistributionTest, SecurityTest, EngagementTest y SupervisionTest con prefijo P09_.
+2. Asignar P09_Supervisor a responsables designados. No confiere recepción ni administración de configuración. Añadirlos al grupo P09_Supervisors para lectura de historial y comprobar acceso nativo al Lead. El grupo no sustituye los permisos de negocio.
+3. Asignar P09_Automation al ejecutor designado. Para instalar el trabajo, la identidad de configuración necesita además P09_Admin y sus capacidades nativas de instalación. Verificar identidad activa, licencia Salesforce, zona horaria, lectura/edición Lead y visibilidad del conjunto P09 abierto. No usar usuarios ajenos ni conceder permisos globales de datos.
+4. Inspeccionar Default Workflow User sin modificarlo. En este destino está designada otra identidad compartida, sin asignaciones P09. P09_DailyReview queda Draft: no activarlo ni cambiar el ajuste global para facilitar el circuito. La alternativa evaluada y utilizada es P09_ReviewSchedule.
+5. Ejecutar mediante una identidad administrativa explícita, en un archivo Apex local:
+
+```apex
+Id dailyJob = P09_ReviewSchedule.installDaily();
+System.debug('P09 daily job: ' + dailyJob);
+```
+
+La frecuencia es diaria, 07:00 en la zona del instalador, Europe/Paris en la comprobación actual. CronExpression: `0 0 7 * * ?`. La instalación repetida conserva el mismo trabajo. Si existe otro propietario, expresión o zona para ese nombre, falla sin reemplazarlo. No se abortan ni modifican trabajos ajenos.
+
+6. Para acreditar una ejecución planificada real del mismo Schedulable, se puede instalar una comprobación única propia:
+
+```apex
+Id probeJob = P09_ReviewSchedule.scheduleProbe();
+System.debug('P09 one-time review: ' + probeJob);
+```
+
+El trabajo P09_ReviewProbe_ se programa dos minutos después. Esperar su ejecución nativa; un debug no acredita el disparo. No instalar nuevas comprobaciones si ya existe una pendiente. Distinguir su ejecución de la primera ejecución del horario diario.
+
+7. Observar desde Setup → Scheduled Jobs / Apex Jobs con la identidad que tenga acceso nativo a esas páginas. Consultar CronTrigger (nombre, propietario, zona, NextFireTime, PreviousFireTime y TimesTriggered) y AsyncApexJob (clase, JobType, Status, NumberOfErrors, JobItemsProcessed y TotalJobItems). Una raíz Schedulable correcta no demuestra por sí sola que terminó su Batch; comprobar ambos. Los fallos del lote son visibles en Apex Jobs y sus diagnósticos autorizados. No se concede View Setup global al responsable únicamente para observarlos.
+8. Abrir **Supervisión P09** y las listas P09 de Candidatos. Las fechas calculadas indican vencimiento al consultar; Causas detectadas y Fecha de detección corresponden a la evaluación persistida. La revisión diaria procesa scope 200, no reasigna, no crea Tasks ni comunicaciones y no reinicia fechas. Una inconsistencia de control se identifica sin inventar su fecha.
+
+El ejecutor respeta acceso por registro mediante USER_MODE. En la organización actual, ReadWriteTransfer permite inspeccionar todos los P09 abiertos. En otra instalación, demostrar acceso efectivo al ámbito antes de declarar cobertura; la instalación no cambia OWD ni perfiles.
+
+La actualización conserva las cuatro demos iniciales. Los ejemplos de entrega 3 usan claves P09-RACE-F3- y Company P09 FICTICIO; no están incluidos en la limpieza de las cuatro demos ni se eliminan automáticamente. `.vs/` se excluye por ser caché local de IDE; no contiene fuente del despliegue.

@@ -31,6 +31,8 @@ Siga [INSTALLATION](docs/INSTALLATION.md) para inspeccionar y preparar el destin
 5. Corregir una causa pendiente y volver a procesar; una asignación existente solo se revisa.
 6. Abrir **Gestión comercial P09**, elegir un lead y aceptar su gestión expresamente.
 7. Registrar un seguimiento con resultado y siguiente fecha; consultar la Task y el vencimiento.
+8. Revisar listas de supervisi?n y causas detectadas; los vencimientos calculados son visibles antes de la revisi?n diaria.
+9. Reasignar con motivo a cola o comercial elegible; comprobar nueva aceptaci?n y seguimiento sin alterar el historial.
 
 La mesa operativa utiliza componentes estándar y Flows, sin LWC. La aceptación y el seguimiento tienen acciones propias desde el registro o la mesa; consulte [PERMISSIONS](docs/PERMISSIONS.md). La supervisión de desatención y la reasignación con motivo corresponden a la siguiente entrega.
 

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <frameHeight>900</frameHeight>
+    <hasSidebar>false</hasSidebar>
+    <label>Supervisión P09</label>
+    <motif>Custom57: Building Block</motif>
+    <url>/flow/P09_SupervisorDesk</url>
+    <urlEncodingKey>UTF-8</urlEncodingKey>
+</CustomTab>

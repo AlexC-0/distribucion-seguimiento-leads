@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_OperationalTeam__c</fullName>
+    <formula>BLANKVALUE(P09_EffectiveTeam__c,P09_Candidate__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Equipo operativo P09</label>
+    <type>Text</type>
+</CustomField>

@@ -9,11 +9,11 @@ npm test
 python scripts/check_package.py
 ```
 
-Resultado local: 18 pruebas Python y análisis de 18 archivos Apex, sin errores. La conversión se realiza fuera de `.local` y comprueba contenido real: 61 archivos, 10 clases y Flows. Estas comprobaciones no sustituyen la compilación ni la ejecución de Salesforce.
+Resultado local de entrega 3: 27 pruebas Python y análisis de 25 archivos Apex, sin errores. La conversión se realiza fuera de `.local` y comprueba contenido real: 85 archivos, 17 clases y Flows. Estas comprobaciones no sustituyen la compilación ni la ejecución de Salesforce.
 
 ## Pruebas Apex ejecutadas
 
-El despliegue ejecutó las tres clases, con 28 métodos correctos y sin SeeAllData para datos de negocio:
+La ejecución histórica de entrega 2 verificó tres clases y 28 métodos. La regresión de entrega 3 añade P09_SupervisionTest: cuatro clases, 46 métodos y sin SeeAllData para datos de negocio. El detalle de la ampliación figura más abajo:
 
 | Grupo | Verificado en Salesforce |
 | --- | --- |
@@ -96,3 +96,54 @@ Los resultados actuales figuran por modo en las evidencias. La carrera con dos c
 ## Conservación de la organización
 
 Se compararon antes/después los registros no P09 de Lead/Task, regla nativa Standard, estados Lead, OWD y licencias Salesforce. Permanecen iguales. Se revisaron automatizaciones antes de cargar, con Flow nativo previo inactivo, sin triggers/workflows Lead/Task aplicables anteriores. Los datos no tienen destinatarios reales y las colas no envían notificaciones. No se ejecutó retirada de demos; las opciones de limpieza requieren una decisión expresa de retirada en el entorno compartido.
+
+
+## Entrega 3: recorrido supervisado
+
+Con P09_Supervisor y acceso efectivo al Lead:
+
+1. Revisar **P09 Supervisión de leads abiertos**, **P09 Aceptaciones vencidas**, **P09 Seguimientos vencidos**, **P09 Sin coincidencia**, **P09 Sin elegibles**, **P09 Elegibilidad perdida**, **P09 Criterios modificados** y **P09 Propiedad por regularizar**. Las vistas muestran propietario, equipo operativo, causas, vencimientos, actividad vigente/histórica, última decisión y revisión.
+2. Abrir **Supervisión P09**, elegir Lead y **Revisar incidencias**. Confirmar; repetir y comprobar que no se duplica una situación persistida sin cambios. No confundir la última detección con las fórmulas consultadas en este instante.
+3. Elegir **Reasignar con motivo**. Seleccionar equipo; dejar comercial vacío para su cola o elegir uno de los elegibles devueltos por el servidor. Escribir motivo de hasta 255 caracteres y confirmar. Una pantalla obsoleta, destino equivalente o destinatario no elegible debe rechazarse sin efectos parciales.
+4. Comprobar aceptación pendiente, nueva fecha límite y ausencia de vencimiento operativo anterior. La decisión mantiene origen, destino, autor, momento, motivo y fechas históricas. El fundamento de distribución no cambia.
+5. Con el destinatario, abrir **Gestión comercial P09**, aceptar expresamente y registrar una nueva actuación completada. Una asignación directa a persona tampoco equivale a aceptación. Comprobar que Tasks previas conservan actor/propietario y que el seguimiento vigente tiene otra clave de asignación.
+
+Demostración técnica complementaria, conservando datos:
+
+```powershell
+python scripts/demo_supervision.py --org ALIAS_P09
+```
+
+Usa el ficticio estable P09-RACE-F3-DEMO. Demuestra distribución → aceptación → seguimiento → pérdida de elegibilidad propia detectada sin reasignación automática → restauración de habilitación → reasignación con motivo → nueva aceptación → nuevo seguimiento. No fabrica un vencimiento temporal ni cambia usuarios ajenos. Restaura la habilitación propia mediante finally y conserva las dos Tasks. Si el recorrido ya fue reasignado, no lo reinicia; remite a su historial. Es una demo administrativa, no la experiencia restringida pendiente.
+
+## Pruebas de supervisión
+
+P09_SupervisionTest añade casos de revisión antes, exactamente en y después del vencimiento; resolución y repetición; causas simultáneas; controles ausentes; política nueva sin mover fechas previas; pérdida de elegibilidad; discrepancia externa; reasignación a cola y persona; motivo vacío/largo; destinatario inválido; pantalla obsoleta; reenvío histórico; Task de generación anterior; nueva aceptación por otro actor aislado; consulta Task con USER_MODE; escritura directa; reversión y lote de 200. Incluye contextos Batch y Schedulable nativos de prueba y configuración repetida.
+
+Los fixtures de reloj/fechas y bypass de propietario son privados de tests: no demuestran una vía administrativa real que eluda el trigger ni un reloj alterado en la organización. La comprobación de FLS utiliza Describe y el cargador USER_MODE real, separada de las comprobaciones de permiso de negocio; no se da por demostrada por runAs. El contexto programado en Test.stopTest tampoco sustituye la observación de una planificación real fuera de tests.
+
+## Evaluador corregido y carreras autorizadas
+
+Las cinco regresiones locales de tests/test_race.py evitan que ambas operaciones fallidas y cero Tasks acrediten followup-ownerchange. Ese escenario exige seguimiento correcto, una nueva Task coherente y conservación de propietario/aceptación, con transferencia ordinaria explícitamente rechazada. Respuestas sin estructura válida son inconclusas; conflictos y fallos técnicos se distinguen.
+
+Para el intento ordinario protegido:
+
+```powershell
+python scripts/engagement_race.py --mode followup-ownerchange --org-a COMERCIAL --org-b ADMINISTRACION --lead-id ID_LEAD_ACEPTADO
+```
+
+Las carreras de reasignación permitida usan otro procedimiento:
+
+```powershell
+python scripts/seed_supervision_races.py --org ALIAS_P09
+python scripts/supervision_race.py --mode reassign --org-a RESPONSABLE_A --org-b RESPONSABLE_B --lead-id ID_PENDIENTE
+python scripts/supervision_race.py --mode reassign-repeat --org-a RESPONSABLE_A --org-b RESPONSABLE_A --lead-id ID_PENDIENTE
+python scripts/supervision_race.py --mode reassign-accept --org-a RESPONSABLE_A --org-b COMERCIAL --lead-id ID_PENDIENTE
+python scripts/supervision_race.py --mode followup-reassign --org-a COMERCIAL --org-b RESPONSABLE_A --lead-id ID_ACEPTADO
+python scripts/supervision_race.py --mode review-followup --org-a RESPONSABLE_A --org-b COMERCIAL --lead-id ID_ACEPTADO
+python scripts/supervision_race.py --mode review-accept --org-a RESPONSABLE_A --org-b COMERCIAL --lead-id ID_PENDIENTE
+```
+
+Cada fixture se conserva; no se restablece una asignación consumida. Las seis claves e IDs quedan en .local/phase3-race-leads.json. La carrera de reasignación nueva admite un ganador y un conflicto; repetir la misma clave conserva un único evento y resultado. Frente a seguimiento o aceptación, los efectos deben corresponder a la asignación ganadora. Ambas solicitudes fallidas nunca acreditan el recorrido.
+
+Las carreras de revisión REST usan la entrada manual del servicio que comparte la lógica y el bloqueo con el lote. Se distinguen de observar el disparo Cron real: no acreditan por sí solas un solapamiento real del trabajo programado con una actuación. Un intervalo CLI solapado tampoco demuestra contención del bloqueo ni todos los intercalados servidor. Resultados y limitaciones efectivamente observados figuran en las evidencias de entrega 3.

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_RequiresReview__c</fullName>
-    <formula>AND(NOT(ISBLANK(P09_Key__c)), OR(NOT(ISBLANK(P09_Incident__c)), P09_DataChanged__c, AND(NOT(ISBLANK(P09_ControlledOwner__c)), CASESAFEID(OwnerId) &lt;&gt; P09_ControlledOwner__c)))</formula>
+    <formula>OR(NOT(ISBLANK(P09_Incident__c)), NOT(ISBLANK(P09_ReviewCauses__c)), P09_AssignmentDataChanged__c, AND(ISBLANK(P09_AssignmentKey__c),P09_DataChanged__c), AND(NOT(ISBLANK(P09_ControlledOwner__c)), CASESAFEID(OwnerId) &lt;&gt; P09_ControlledOwner__c), P09_ExternalMismatch__c, P09_AcceptanceOverdue__c, P09_FollowupOverdue__c)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Requiere revisión P09</label>
     <type>Checkbox</type>

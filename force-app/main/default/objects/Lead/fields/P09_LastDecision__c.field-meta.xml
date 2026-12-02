@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>P09_LastDecision__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Detalle de última decisión P09</label>
+    <referenceTo>P09_Decision__c</referenceTo>
+    <relationshipLabel>Detalle de última decisión P09</relationshipLabel>
+    <relationshipName>P09_LastDecisionLeads</relationshipName>
+    <type>Lookup</type>
+</CustomField>

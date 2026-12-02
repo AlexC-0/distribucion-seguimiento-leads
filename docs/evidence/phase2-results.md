@@ -62,8 +62,10 @@ No se retiraron las demos ni se alteraron usuarios ajenos. El proyecto previo co
 
 Pendientes: interfaz comercial persistente de mínimo acceso, carrera entre dos comerciales distintos y denegación por un Lead realmente inaccesible en un entorno con compartición más restrictiva. Las pruebas aisladas de Describe/USER_MODE y permisos de negocio pasaron, pero no sustituyen esos tres criterios. No se declaran ambas entregas completamente aceptadas.
 
-Comprobaciones locales: 18 contratos Python, análisis de 18 archivos Apex y conversión con 61 archivos reales, 10 clases y Flows. Detalle en `local-checks.txt`.
+Comprobaciones locales: 18 contratos Python, análisis de 18 archivos Apex y conversión con 61 archivos reales, 10 clases y Flows. Estos valores corresponden a aquella ejecución; `local-checks.txt` mantiene la comprobación actual de entrega 3 y el detalle original permanece en el historial publicado.
 
 La política final es versión 3, con Closed - Not Converted configurado a partir del valor API existente. La regresión configuredStandardClosureExcludesActiveCircuit pasó: excluye distribución/aceptación/seguimiento y desactiva ambos indicadores vencidos al cerrar, conservando el vencimiento anterior. Las carreras y la demo se ejecutaron con la política 2 en leads abiertos; el servicio de concurrencia no cambió en este ajuste de política y fórmulas. La batería final de 28 pruebas sí se ejecutó sobre la política 3.
 
 Estado final persistente: cuatro demos aceptadas con aceptación vigente, cuatro Tasks completadas en total y once decisiones de distribución/aceptación/incidencias. El seguimiento no se duplica como decisión. Consulta privada final: .local/final-circuit.json.
+
+Nota de mantenimiento de entrega 3: el evaluador original de followup-ownerchange era permisivo ante ambas solicitudes fallidas. Sus respuestas y efectos históricos se conservan; la corrección y las nuevas ejecuciones se documentan separadamente en phase3-results.md. Estos resultados son históricos y no equivalen a certificar la implementación actual.

@@ -100,7 +100,7 @@ def main():
     target(args.org,args.operation)
     if args.operation in ('validate','deploy'):
         command=['project','deploy','start','--target-org',args.org,'--manifest','manifest/package.xml',
-            '--test-level','RunSpecifiedTests','--tests','P09_DistributionTest','--tests','P09_SecurityTest','--tests','P09_EngagementTest','--wait','30']
+            '--test-level','RunSpecifiedTests','--tests','P09_DistributionTest','--tests','P09_SecurityTest','--tests','P09_EngagementTest','--tests','P09_SupervisionTest','--wait','30']
         if args.operation=='validate':command += ['--dry-run']
         result=sf(*command)
         LOCAL.mkdir(exist_ok=True)
@@ -113,7 +113,7 @@ def main():
             raise RuntimeError('La ejecución Apex no terminó correctamente.')
         print('Operación Apex completada:',args.operation)
     elif args.operation=='test':
-        result=sf('apex','run','test','--target-org',args.org,'--class-names','P09_DistributionTest,P09_SecurityTest,P09_EngagementTest',
+        result=sf('apex','run','test','--target-org',args.org,'--class-names','P09_DistributionTest,P09_SecurityTest,P09_EngagementTest,P09_SupervisionTest',
             '--result-format','json','--code-coverage','--wait','30','--output-dir',str(LOCAL/'apex-tests'))
         (LOCAL/'test-result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print('Resultados en .local/apex-tests y .local/test-result.json')

@@ -3,8 +3,10 @@ public with sharing class P09_DistributeAction {
         @InvocableVariable(required=true label='Lead P09') public Id leadId;
     }
     public class Result {
+        @InvocableVariable public Id leadId;
+        @InvocableVariable public String status;
         @InvocableVariable public String summary;
-        public Result(String value) { summary = value; }
+        public Result(Id idValue,String value) { leadId=idValue;summary=value;status=value.substringBefore(':'); }
     }
     @InvocableMethod(label='Procesar leads P09' description='Distribuye o revisa sin reasignar asignaciones existentes.')
     public static List<Result> execute(List<Request> requests) {
@@ -13,7 +15,7 @@ public with sharing class P09_DistributeAction {
         for (Request item : requests) { ids.add(item == null ? null : item.leadId); }
         Map<Id, String> summaries = P09_Distribution.process(ids);
         List<Result> results = new List<Result>();
-        for (Id leadId : ids) { results.add(new Result(summaries.get(leadId))); }
+        for (Id leadId : ids) { results.add(new Result(leadId,summaries.get(leadId))); }
         return results;
     }
 }

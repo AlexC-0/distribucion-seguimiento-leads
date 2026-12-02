@@ -21,3 +21,22 @@ El historial de decisiones es privado y de solo lectura operativa. El grupo P09_
 La cola otorga acceso a sus miembros según la configuración nativa. La organización comprobada tiene Lead con InternalSharingModel ReadWriteTransfer: no es posible demostrar allí un caso de Lead inaccesible por compartir menos que esa base, sin cambiar una configuración global. La implementación comprueba acceso; esa prueba negativa específica necesita otro entorno con acceso más restrictivo. No se cambia OWD para fabricarla.
 
 Las pruebas aisladas utilizan Minimum Access - Salesforce y comprueban Describe, consultas USER_MODE y escrituras directas; no usan un administrador como sustituto de restricciones. La interfaz comercial persistente y la carrera entre dos identidades distintas requieren plazas/identidades compatibles disponibles.
+
+
+## Entrega 3
+
+| Funci?n | Conjunto | Negocio y alcance |
+| --- | --- | --- |
+| Responsable comercial | P09_Supervisor | P09_Supervise y P09_Reassign; revisi?n y reasignaci?n de Leads accesibles/editables |
+| Revisi?n autom?tica | P09_Automation | P09_Automation; contexto Batch verificado, Leads abiertos P09 visibles para el ejecutor |
+| Configurar planificaci?n | P09_Administrator + P09_Automation | P09_Admin y P09_Automation; instalaci?n idempotente del trabajo propio |
+
+P09_Supervisor no concede P09_Receive, P09_Followup ni P09_Admin. Ver una acci?n o pertenecer a P09_Supervisors no sustituye permisos de negocio, CRUD/FLS o acceso al Lead. El grupo concede lectura de decisiones seg?n sus comparticiones; configurar sus miembros y el acceso nativo al Lead de forma expl?cita.
+
+La planificaci?n usa la identidad designada, activa, Standard y con licencia Salesforce. La selecci?n de lotes y la lectura posterior al bloqueo usan USER_MODE. No hay View All, Modify All ni acceso global nuevo. En un entorno con compartici?n restrictiva, comprobar qu? Leads ve y puede editar el ejecutor antes de declarar cobertura completa; no se eleva silenciosamente esa visibilidad.
+
+Las nuevas columnas Lead, v?nculos de ?ltima decisi?n y campos hist?ricos son de lectura. Solo las acciones autorizadas escriben controles. El indicador protegido de regularizaci?n permite su valor inicial false y rechaza una inicializaci?n externa true. Los campos nuevos de Task mantienen la inmutabilidad del seguimiento y distinguen la asignaci?n a la que pertenece.
+
+El responsable nuevo recibe lectura del historial de decisiones a trav?s de la raz?n propia ya existente; se retiran los accesos propios del responsable anterior cuando corresponde. No se cambia propietario ni autor de Tasks o decisiones anteriores. La visibilidad de Task sigue las capacidades nativas y se prueba con USER_MODE.
+
+El Default Workflow User actual est? fuera del circuito designado y no tiene asignaciones P09. No se le conceden derechos ni se cambia el ajuste compartido. El Flow diario permanece inactivo. La identidad administrativa de demostraci?n combina roles propios expresamente asignados; esa combinaci?n no acredita la experiencia restringida pendiente.

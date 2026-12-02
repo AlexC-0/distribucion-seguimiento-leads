@@ -23,7 +23,9 @@ def http(context,path,body=None,headers=None,method='POST'):
         args=['api','request','rest',path,'--target-org',context['org'],'--method',method]
         if body is not None:
             request_file=Path(folder)/'request.json';request_file.write_text(json.dumps(body),encoding='utf-8');args+=['--body','@'+str(request_file)]
-        for name,value in (headers or {}).items():args+=['--header',name+':'+value]
+        request_headers=dict(headers or {})
+        if method in {'POST','PATCH'} and ('/sobjects/Lead' in path or '/composite/sobjects' in path):request_headers.setdefault('Sforce-Auto-Assign','FALSE')
+        for name,value in request_headers.items():args+=['--header',name+':'+value]
         try:result=sf(*args)
         except RuntimeError as error:return {'isSuccess':False,'errors':[{'message':str(error)}]}
         return result.get('body')
@@ -33,10 +35,49 @@ def invoke(context,action,inputs):
     return result[0] if isinstance(result,list) else result
 
 def state(org,lead_id):
-    rows=query(org,"SELECT Id,Company,P09_Key__c,OwnerId,P09_Situation__c,P09_AcceptanceState__c,P09_AcceptedBy__c,P09_AcceptedAt__c,P09_AcceptanceValid__c,P09_RequiresReview__c,P09_NextFollowupAt__c,P09_LastTaskId__c,P09_Revision__c FROM Lead WHERE Id='"+lead_id+"'")
+    rows=query(org,"SELECT Id,Company,P09_Key__c,OwnerId,P09_Situation__c,P09_AcceptanceState__c,P09_AcceptedBy__c,P09_AcceptedAt__c,P09_AcceptanceValid__c,P09_RequiresReview__c,P09_NextFollowupAt__c,P09_LastTaskId__c,P09_Revision__c,P09_EffectiveTeam__c,P09_Candidate__c,P09_AssignmentKey__c,P09_AssignmentAt__c,P09_AcceptanceDue__c,P09_CurrentFollowupAt__c FROM Lead WHERE Id='"+lead_id+"'")
     if not rows or rows[0]['Company']!='P09 FICTICIO' or not ((rows[0]['P09_Key__c'] or '').startswith('P09-RACE-') or rows[0]['P09_Key__c'] in {'P09-DEMO-A','P09-DEMO-B','P09-DEMO-NONE','P09-DEMO-EMPTY'}):
         raise RuntimeError('Se requiere un ficticio P09-RACE- o una de las cuatro demos identificadas.')
     return records_without_transport(rows[0])
+
+def response_kind(response):
+    if not isinstance(response,dict):return 'INCONCLUSIVE'
+    if response.get('isSuccess') is True:
+        output=response.get('outputValues')
+        if isinstance(output,dict) and isinstance(output.get('leadId'),str) and output.get('status') in {'ACCEPTED','PRESERVED','RECORDED','PROCESSED','QUEUED','PENDING','REVIEW','REASSIGNED','REVIEWED'}:
+            return 'SUCCESS'
+        return 'INCONCLUSIVE'
+    if response.get('isSuccess') is not False:return 'INCONCLUSIVE'
+    errors=response.get('errors')
+    if not isinstance(errors,list) or not errors:return 'INCONCLUSIVE'
+    message=json.dumps(errors,ensure_ascii=False).lower()
+    if 'field_custom_validation_exception' in message and 'ownerid' in message:return 'REJECTED_TRANSFER'
+    if any(token in message for token in ['unable_to_lock_row','unable to lock','exclusive access','obsoleta','otro proceso','otro comercial','solo el propietario','ya no est']):return 'RECOVERABLE_CONFLICT'
+    return 'TECHNICAL_FAILURE'
+
+
+def evaluate(mode,actors,before,after,new_tasks,new_accepts,outcomes,overlapping):
+    kinds=[response_kind(x.get('response')) for x in outcomes]
+    success=[k=='SUCCESS' for k in kinds]
+    valid_tasks=all(t.get('WhoId')==before['Id'] and t.get('CreatedById')==actors[0] and t.get('OwnerId')==actors[0] and t.get('IsClosed') is True for t in new_tasks)
+    def task_receipts():
+        return len(new_tasks)==1 and all(not success[i] or outcomes[i]['response']['outputValues'].get('taskId')==new_tasks[0]['Id'] for i in range(len(outcomes)))
+    passed=False
+    if mode=='accept':
+        passed=len(new_accepts)==1 and after.get('P09_AcceptanceValid__c') is True and after.get('OwnerId')==new_accepts[0]['FinalOwner__c'] and (all(success) if actors[0]==actors[1] else sum(success)==1 and 'RECOVERABLE_CONFLICT' in kinds)
+    elif mode=='followup':
+        passed=valid_tasks and task_receipts() and (all(success) if actors[0]==actors[1] else sum(success)==1 and 'RECOVERABLE_CONFLICT' in kinds)
+    elif mode=='distribution-accept':
+        passed=all(success) and len(new_accepts)==1 and after.get('P09_AcceptanceValid__c') is True
+    elif mode=='followup-ownerchange':
+        passed=kinds==['SUCCESS','REJECTED_TRANSFER'] and len(new_tasks)==1 and valid_tasks
+        passed=passed and outcomes[0]['response']['outputValues'].get('taskId')==new_tasks[0]['Id'] and after.get('P09_LastTaskId__c')==new_tasks[0]['Id']
+        passed=passed and after.get('OwnerId')==before.get('OwnerId') and after.get('P09_AcceptanceValid__c') is True
+        passed=passed and all(after.get(f)==before.get(f) for f in ['P09_AcceptedAt__c','P09_AcceptedBy__c'])
+    passed=bool(passed and overlapping)
+    outcome='VERIFIED' if passed else ('TECHNICAL_FAILURE' if 'TECHNICAL_FAILURE' in kinds else ('RECOVERABLE_CONFLICT' if 'RECOVERABLE_CONFLICT' in kinds else 'INCONCLUSIVE'))
+    return {'passed':passed,'classification':outcome,'responses':kinds}
+
 
 def run(mode,org_a,org_b,lead_id):
     contexts=[session(org_a),session(org_b)]
@@ -73,19 +114,10 @@ def run(mode,org_a,org_b,lead_id):
     accepts=records_without_transport(query(org_a,"SELECT Id,Actor__c,FinalOwner__c,OccurredAt__c FROM P09_Decision__c WHERE Lead__c='"+lead_id+"' AND Operation__c='ACCEPT'"))
     new_tasks=[x for x in tasks if x['Id'] not in old_tasks];new_accepts=[x for x in accepts if x['Id'] not in old_accepts]
     overlapping=max(x['start'] for x in outcomes)<min(x['end'] for x in outcomes)
-    successes=[(x['response'] or {}).get('isSuccess',True) for x in outcomes]
-    if mode=='accept':
-        passed=overlapping and len(new_accepts)==1 and (sum(successes)==2 if actors[0]==actors[1] else sum(successes)==1) and after['OwnerId']==new_accepts[0]['FinalOwner__c']
-    elif mode=='followup':
-        passed=overlapping and len(new_tasks)==1 and (sum(successes)==2 if actors[0]==actors[1] else sum(successes)==1) and new_tasks[0]['CreatedById']==actors[0] and new_tasks[0]['IsClosed']
-    elif mode=='distribution-accept':
-        passed=overlapping and all(successes) and len(new_accepts)==1 and after['P09_AcceptanceValid__c']
-    else:
-        transfer_blocked=not successes[1]
-        passed=overlapping and len(new_tasks)<=1 and all(t['CreatedById']==before['OwnerId'] and t['OwnerId']==before['OwnerId'] and t['IsClosed'] for t in new_tasks)
-        passed=passed and ((transfer_blocked and after['OwnerId']==before['OwnerId']) or (not after['P09_AcceptanceValid__c'] and after['P09_RequiresReview__c']))
+    evaluation=evaluate(mode,actors,before,after,new_tasks,new_accepts,outcomes,overlapping)
+    passed=evaluation['passed']
     report={'mode':mode,'actors':actors,'sameActor':actors[0]==actors[1],'overlappingRequests':overlapping,'before':before,'after':after,
-        'requests':outcomes,'newTasks':new_tasks,'newAcceptances':new_accepts,'passed':passed,
+        'evaluation':evaluation,'requests':outcomes,'newTasks':new_tasks,'newAcceptances':new_accepts,'passed':passed,
         'scope':'Transacciones REST independientes. Un ensayo no prueba todos los intercalados posibles.'}
     LOCAL.mkdir(exist_ok=True);name='race-'+mode+'-'+lead_id+'.json';(LOCAL/name).write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     print(json.dumps({'mode':mode,'sameActor':report['sameActor'],'overlap':overlapping,'passed':passed,'evidence':'.local/'+name}))

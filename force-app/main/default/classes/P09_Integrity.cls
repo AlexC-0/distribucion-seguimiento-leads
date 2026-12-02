@@ -7,7 +7,7 @@ public without sharing class P09_Integrity {
                 if (!FeatureManagement.checkPermission('P09_Process')) { lead.addError('P09: falta permiso para crear leads del proyecto.'); }
                 if (!lead.P09_Key__c.startsWith('P09-')) { lead.addError('P09: la clave debe comenzar por P09-.'); }
                 for (String field : P09_Distribution.protectedFields()) {
-                    if (field != 'OwnerId' && field != 'P09_Key__c' && lead.get(field) != null) { lead.addError('P09: no se puede inicializar un campo de control.'); }
+                    if (field != 'OwnerId' && field != 'P09_Key__c' && lead.get(field) != null && !(field=='P09_ExternalMismatch__c' && lead.get(field)==false)) { lead.addError('P09: no se puede inicializar un campo de control.'); }
                 }
             } else {
                 for (String field : P09_Distribution.protectedFields()) {

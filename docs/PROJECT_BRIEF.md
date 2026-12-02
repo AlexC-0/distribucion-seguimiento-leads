@@ -46,7 +46,7 @@ Los leads convertidos, los marcados `P09_Closed__c` y los estados de cierre conf
 - Reasignación individual o a cola mediante acción supervisada, motivo obligatorio, historial y nueva aceptación.
 - Plazos configurables en `P09_Policy__mdt`; sin calendarios laborales en V1.
 
-La aceptación, el registro de actuaciones completadas y sus vencimientos están implementados. No hay temporizadores, avisos automáticos, reparto por carga ni reasignación supervisada todavía. Las transferencias ordinarias permanecen protegidas.
+La aceptación, el registro de actuaciones completadas y sus vencimientos están implementados. La entrega 3 incorpora revisión diaria acotada y reasignación supervisada con motivo. No hay avisos comerciales automáticos, reparto por carga ni reasignación automática. Las transferencias ordinarias permanecen protegidas.
 
 ## Contrato de aceptación y seguimiento
 
@@ -61,3 +61,16 @@ La siguiente fecha debe ser futura y no superar el límite configurado desde la 
 Una clave de solicitud se mantiene durante la misma pantalla. Su huella combina actor, Lead y contenido normalizado; el bloqueo evita dos Tasks por el mismo reenvío. Cambiar contenido con esa clave produce conflicto. Una nueva actuación legítima utiliza otra clave, aunque su contenido sea parecido. La Task constituye el historial de seguimiento; no se duplica como decisión comercial.
 
 Deshabilitar nuevas asignaciones no elimina la aceptación ni el derecho de gestión del propietario que conserve permisos. Puede registrar seguimientos aunque la reconciliación muestre ELIGIBILITY. Una discrepancia de propietario invalida la aceptación y bloquea actuaciones. Reenviar una solicitud de cierre ya completada devuelve su resultado; no admite una actuación nueva sobre el cerrado.
+
+
+## Supervisi?n y asignaci?n vigente
+
+Los vencimientos mantienen comparaci?n estricta: la fecha l?mite debe ser anterior al instante de evaluaci?n. Las f?rmulas se consultan en tiempo real; las causas detectadas y su fecha son la ?ltima evaluaci?n persistida y pueden quedar pendientes de actualizar hasta la siguiente revisi?n. No son un temporizador al segundo.
+
+La revisi?n conserva simult?neamente causas de propietario, elegibilidad, criterios y vencimiento aplicables. OWNER_MISMATCH tiene prioridad de presentaci?n, sin sustituir el conjunto de causas. Una aceptaci?n incompatible se invalida sin legitimar al nuevo propietario externo. La fecha es de detecci?n; no atribuye autor ni momento desconocidos del cambio. Las fechas anteriores quedan en la decisi?n.
+
+La distribuci?n original conserva candidato, valores evaluados, versi?n y fecha. La asignaci?n vigente a?ade equipo efectivo, inicio, clave y criterios de su propia decisi?n. Un traslado de equipo es expl?citamente supervisado; no cambia el fundamento anterior ni la regla nativa. El seguimiento hist?rico conserva Task, actor, fecha y resultado; el seguimiento vigente se identifica por la nueva asignaci?n.
+
+La reasignaci?n a cola elegible o persona elegible requiere motivo de 1 a 255 caracteres, propietario/revisi?n esperados y una clave de solicitud. Cambia la asignaci?n, deja aceptaci?n pendiente, fija el nuevo plazo con la pol?tica actual y retira el vencimiento operativo anterior. Un destino equivalente no renueva plazos. Reenviar la solicitud devuelve su resultado original, incluso despu?s de otra asignaci?n posterior.
+
+La supervisi?n, configuraci?n y recepci?n usan permisos separados. La revisi?n programada tiene otra autorizaci?n espec?fica y contexto de lote verificable. Ninguna de estas operaciones concede recepci?n o administraci?n global impl?citas.
