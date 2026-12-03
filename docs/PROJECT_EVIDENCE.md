@@ -1,6 +1,6 @@
 # Ficha técnica de evidencia
 
-Revisión: 3 de diciembre de 2026. Estado: V1 candidata al cierre. [Resultados y matriz actuales](evidence/isolated-validation-results.md).
+Revisión: 3 de diciembre de 2026. **Cierre técnico de V1 formalizado en esta fecha**, sustentado en la revisión de la referencia publicada `84d71a4`, la validación aislada y C1–C9 verificados, sin pendientes materiales dentro del alcance V1. [Resultados y matriz](evidence/isolated-validation-results.md).
 
 ## Problema y usuarios
 
@@ -63,4 +63,4 @@ Circuito Salesforce de distribución y seguimiento de leads con aceptación expr
 5. ¿Por qué reasignar exige aceptar de nuevo? Propiedad y aceptación son hechos distintos; la gestión necesita confirmación expresa del destinatario.
 6. ¿Por qué Batch Apex en lugar de activar el Flow diario? Permite designar el ejecutor propio sin cambiar el usuario global compartido.
 7. ¿Qué acredita una carrera REST? Las respuestas y efectos persistidos de transacciones independientes; no todos los intercalados ni contención interna medida.
-8. ¿Qué sostiene la candidatura al cierre? Primera instalación 162/46, 56 regresiones locales, actores persistentes separados, recorrido por interfaz/API, 31 denegaciones, carrera A/B y planificación observada en la scratch org.
+8. ¿Qué sostiene el cierre técnico de V1? La referencia publicada `84d71a4` reúne primera instalación 162/46, 56 regresiones locales, actores persistentes separados, recorrido por interfaz/API, 31 denegaciones, carrera A/B y planificación observada en la scratch org. La matriz C1–C9 no mantiene pendientes materiales dentro del alcance V1; se conservan las limitaciones declaradas.

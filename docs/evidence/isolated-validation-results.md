@@ -1,6 +1,6 @@
 # Validación aislada V1
 
-Fecha: 3 de diciembre de 2026. **V1 candidata al cierre.** Referencia publicada inicial `89d9503a4639f900ecc9f23ea0aa92583751edf0`, rama `main`, índice inicialmente limpio. Los resultados nuevos corresponden a la scratch org y se separan de [entrega 4](phase4-results.md).
+Fecha de validación: 3 de diciembre de 2026. Estado al finalizar aquella ejecución: **V1 candidata al cierre.** Referencia publicada inicial `89d9503a4639f900ecc9f23ea0aa92583751edf0`, rama `main`, índice inicialmente limpio. Los resultados nuevos corresponden a la scratch org y se separan de [entrega 4](phase4-results.md).
 
 El [resumen estructurado](isolated-validation-summary.json) conserva métodos ejecutados, matriz negativa, actores funcionales, recuentos y observación programada sin IDs, identidades personales ni autenticación. La [guía reproducible](../ISOLATED_VALIDATION.md) describe creación, permisos, instalación y repetición.
 
@@ -81,4 +81,4 @@ No quedan pendientes materiales de este encargo. La candidatura queda acotada al
 
 ## Superficies revisadas
 
-Fuentes y pruebas afectadas, AGENTS.md, README, documentación, configuración, manifiestos, permisos, scripts, comentarios y materiales de evidencia/propuesta de cambio con redacción técnica neutral. No se incorporan conversaciones ni datos de autenticación. No se modifica índice/historial ni se publica; el remoto conserva la referencia inicial observada y no contiene todavía estos cambios locales. Las evidencias históricas mantienen su fecha y alcance.
+Fuentes y pruebas afectadas, AGENTS.md, README, documentación, configuración, manifiestos, permisos, scripts, comentarios y materiales de evidencia/propuesta de cambio con redacción técnica neutral. No se incorporan conversaciones ni datos de autenticación. Al terminar aquella ejecución, el remoto observado aún conservaba la referencia inicial `89d9503a4639f900ecc9f23ea0aa92583751edf0` y los cambios de validación permanecían locales. Esos cambios ya están publicados en `84d71a4381228c96b624a5b36133481a59cb7932`; la situación anterior describe únicamente el estado de aquella ejecución. El [estado V1](../STATUS.md) registra el cierre técnico del 3 de diciembre de 2026. Las evidencias históricas mantienen su fecha y alcance.

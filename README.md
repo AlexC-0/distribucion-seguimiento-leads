@@ -2,7 +2,7 @@
 
 Circuito Salesforce para clasificar leads ficticios, enviarlos a una cola elegible y mantener una gestión comercial verificable: aceptación expresa, actuaciones completadas, vencimientos, supervisión y reasignación con motivo.
 
-**Estado V1: candidata al cierre.** Primera instalación y validación completadas en `p09-validation`, scratch org Enterprise independiente con Lead privado y tres actores restringidos separados de administración. Caduca el 2 de enero de 2027. Véanse [estado](docs/STATUS.md) y [matriz de los nueve criterios](docs/evidence/isolated-validation-results.md).
+**Estado V1: cierre técnico formalizado el 3 de diciembre de 2026.** La revisión de la referencia publicada `84d71a4` confirma la validación aislada y C1–C9 sin pendientes materiales dentro del alcance V1. La primera instalación y validación se completaron en `p09-validation`, scratch org Enterprise independiente con Lead privado y tres actores restringidos separados de administración. Caduca el 2 de enero de 2027. Se conservan los límites declarados; véanse [estado](docs/STATUS.md) y [matriz de los nueve criterios](docs/evidence/isolated-validation-results.md).
 
 ## Usuarios y recorrido
 

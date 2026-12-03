@@ -1,10 +1,10 @@
 # Estado V1
 
-Revisión: 3 de diciembre de 2026. **V1 candidata al cierre.** La validación aislada resuelve los pendientes de primera instalación, actores persistentes separados, interfaz restringida, carrera A/B y Lead realmente privado. [Resultados y matriz C1–C9](evidence/isolated-validation-results.md).
+Revisión: 3 de diciembre de 2026. **Cierre técnico de V1 formalizado en esta fecha.** La revisión de la referencia publicada `84d71a4` contrasta la validación aislada y la matriz C1–C9, sin pendientes materiales dentro del alcance V1. Quedan acreditadas primera instalación, actores persistentes separados, interfaz restringida, carrera A/B y Lead realmente privado. [Resultados y matriz C1–C9](evidence/isolated-validation-results.md).
 
 ## Referencia y destinos
 
-Repositorio `distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. Referencia publicada de partida: `89d9503a4639f900ecc9f23ea0aa92583751edf0`; árbol e índice iniciales limpios.
+Repositorio `distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. La validación aislada partió de `89d9503a4639f900ecc9f23ea0aa92583751edf0`, con árbol e índice iniciales limpios. La referencia publicada que sustenta el cierre es `84d71a4381228c96b624a5b36133481a59cb7932`, coincidente con HEAD y origin/main al iniciar esta formalización documental; árbol e índice también estaban limpios.
 
 La Developer Edition compartida `p09-leads-dev` se identificó expresamente y actúa como Dev Hub. La activación nativa de Dev Hub fue el único cambio de configuración compartida requerido. No se habilitaron empaquetado ni otras funciones. `.local/target.json` conserva exactamente su contenido y sigue designando el entorno compartido.
 
@@ -30,6 +30,6 @@ La Developer Edition compartida conserva **17 Leads y 12 Tasks**, política, mem
 
 ## Límites y revisión
 
-La matriz C1–C9 no mantiene pendientes materiales de este encargo. El entorno queda disponible hasta su caducidad; no se garantiza conservar sus datos después. [Recreación y pruebas](ISOLATED_VALIDATION.md), [evidencia pública estructurada](evidence/isolated-validation-summary.json) y resultados privados excluidos de Git sostienen la revisión posterior.
+El cierre técnico se limita al alcance V1, con C1–C9 verificados y sin pendientes materiales. Esta formalización documental se apoya en los resultados publicados: no añade funcionalidades ni nuevas ejecuciones de pruebas o cambios en organizaciones, datos o entornos. El entorno queda disponible hasta su caducidad; no se garantiza conservar sus datos después. [Recreación y pruebas](ISOLATED_VALIDATION.md), [evidencia pública estructurada](evidence/isolated-validation-summary.json) y resultados privados excluidos de Git sostienen la revisión posterior.
 
 No se afirma implantación productiva, espera natural de todos los vencimientos, auditoría completa de accesibilidad/dispositivos ni todos los intercalados de concurrencia. Los límites temporales y lotes de 200 se verifican con tests; el solapamiento cliente no mide contención interna del servidor. Las evidencias de [entrega 4](evidence/phase4-results.md) conservan su contexto histórico y no sustituyen los resultados aislados.
