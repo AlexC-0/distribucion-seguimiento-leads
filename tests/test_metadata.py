@@ -54,6 +54,13 @@ class MetadataContracts(unittest.TestCase):
         self.assertEqual('true',value(validation,'active'))
         self.assertIn('P09_Key__c',value(validation,'errorConditionFormula'))
 
+    def test_native_interface_roles_enable_lightning_without_setup_or_data_administration(self):
+        for role in ['P09_Operator','P09_Administrator','P09_Receiver','P09_Supervisor']:
+            root=read('permissionsets/'+role+'.permissionset-meta.xml')
+            permissions={x.findtext('m:name',namespaces=NS) for x in root.findall('m:userPermissions',NS) if x.findtext('m:enabled',namespaces=NS)=='true'}
+            self.assertIn('LightningExperienceUser',permissions)
+            self.assertFalse(permissions.intersection({'ModifyAllData','ViewAllData','ManageUsers','ViewSetup','AuthorApex'}))
+
     def test_minimum_permissions_and_read_only_history(self):
         inputs={'Lead.P09_Key__c','Lead.P09_Territory__c','Lead.P09_Specialty__c','Lead.P09_Closed__c','Lead.FirstName','Lead.Status'}
         for p in (BASE/'permissionsets').glob('*.xml'):

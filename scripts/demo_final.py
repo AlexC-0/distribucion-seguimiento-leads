@@ -2,7 +2,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
-from p09 import query, records_without_transport, LOCAL
+from p09 import evidence_dir, query, records_without_transport, LOCAL
 from engagement_race import API, session, http, invoke, response_kind
 
 CASES = {
@@ -179,12 +179,12 @@ def run(org, allow_toggle=False, observe=False):
               'preservedCompletedJourney': completed, 'observeOnly': observe,
               'scope': 'Recorrido técnico con identidad administrativa que combina roles P09. Vencimientos: pruebas Apex con reloj aislado; no se fabrican fechas en Salesforce.',
               'checkpoints': checkpoints, 'leads': final, 'tasks': final_tasks, 'history': final_events}
-    LOCAL.mkdir(exist_ok=True)
+    evidence_dir().mkdir(parents=True,exist_ok=True)
     if checkpoints:
-        path = LOCAL / 'phase4-demo-initial.json'
+        path = evidence_dir() / 'phase4-demo-initial.json'
         if not path.exists():
             path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    (LOCAL / 'phase4-demo-latest.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    (evidence_dir() / 'phase4-demo-latest.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(json.dumps({'passed': True, 'inserted': inserted, 'preservedCompletedJourney': completed, 'leads': len(final), 'tasksOnA': len(final_tasks), 'evidence': '.local/phase4-demo-latest.json'}))
 
 
@@ -193,5 +193,8 @@ if __name__ == '__main__':
     parser.add_argument('--org', required=True)
     parser.add_argument('--allow-own-availability-toggle', action='store_true')
     parser.add_argument('--observe', action='store_true')
+    parser.add_argument('--target-config')
     args = parser.parse_args()
+    from p09 import select_target_config
+    select_target_config(args.target_config)
     run(args.org, args.allow_own_availability_toggle, args.observe)

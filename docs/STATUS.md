@@ -1,53 +1,35 @@
 # Estado V1
 
-Revisión: 3 de diciembre de 2026. **V1 implementada con validación pendiente.**
+Revisión: 3 de diciembre de 2026. **V1 candidata al cierre.** La validación aislada resuelve los pendientes de primera instalación, actores persistentes separados, interfaz restringida, carrera A/B y Lead realmente privado. [Resultados y matriz C1–C9](evidence/isolated-validation-results.md).
 
-## Referencia y destino
+## Referencia y destinos
 
-Proyecto independiente: `C:/Users/kaosk/source/repos/distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. Al iniciar entrega 4, HEAD y origin/main correspondían a `2699f5202e36b186220828b0cb2d239bfaf79e31`; árbol e índice estaban limpios. La entrega 3 ya estaba publicada. Las frases de estado anteriores sobre cambios sin publicar describían el inicio de aquella fase y se sustituyen por esta referencia actual.
+Repositorio `distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. Referencia publicada de partida: `89d9503a4639f900ecc9f23ea0aa92583751edf0`; árbol e índice iniciales limpios.
 
-Destino explícito `p09-leads-dev`, contrastado con `.local/target.json`: misma Developer Edition compartida. API fuente 65.0. Licencias Salesforce: cuatro usadas de cuatro; las plazas Salesforce Platform restantes no sustituyen Lead. OWD Lead: ReadWriteTransfer. Solo una identidad persistente tiene asignaciones P09; combina los roles técnicos de demostración. Los alias de otros proyectos no autorizan reutilizar esos destinos o identidades.
+La Developer Edition compartida `p09-leads-dev` se identificó expresamente y actúa como Dev Hub. La activación nativa de Dev Hub fue el único cambio de configuración compartida requerido. No se habilitaron empaquetado ni otras funciones. `.local/target.json` conserva exactamente su contenido y sigue designando el entorno compartido.
 
-## Funcionalidad implementada
+La scratch org **p09-validation**, Enterprise de 30 días, se creó una sola vez desde definición mínima, sin copiar datos ni metadatos de la Developer Edition. Su registro nativo del Dev Hub acredita identidad diferente, actividad y **caducidad el 2 de enero de 2027**. Cinco licencias Salesforce provisionadas: cuatro usadas y una libre. Lead privado interna/externamente, dos comerciales al mismo nivel y un responsable separado, todos con perfil mínimo Salesforce. Administración/observación/ejecución utiliza una cuarta identidad.
 
-Distribución por regla estándar propia inactiva, incidencias sin coincidencia/elegibles, conservación al repetir, aceptación expresa, actuaciones Task completadas y plazos naturales, supervisión de causas simultáneas, reasignación con motivo y nueva aceptación. La asignación vigente mantiene otra generación sin cambiar Tasks, actores, fundamento original o fechas históricas. Las listas explican propietario, equipo, estado, causas, vencimientos y última decisión.
+## Comportamiento y comprobaciones
 
-Apex mantiene autoridad transaccional, bloqueo, lectura USER_MODE posterior y permisos efectivos. Flow ofrece las operaciones guiadas y el servicio vuelve a comprobar al guardar. Supervisión, recepción, administración y automatización tienen permisos separados. La planificación diaria revisa, sin reasignación automática ni comunicaciones.
+Distribución por regla propia inactiva, incidencias sin coincidencia/elegibles, conservación al repetir, aceptación expresa, Task completada, supervisión y reasignación motivada con nueva generación. Apex conserva bloqueo, USER_MODE y comprobación de permisos efectivos; Flow proporciona las pantallas nativas. La planificación solo revisa y no reasigna automáticamente ni envía comunicaciones.
 
-## Entrega 4
+- Primera instalación: **162 componentes, 46 métodos Apex, cero errores**. Los fixtures se corrigieron para Lead privado y estados de cierre del destino. La lógica productiva de autorización no se relajó.
+- Regresión final nativa: **46/46** métodos en cuatro clases secuenciales; cobertura propia **673/686 líneas, 98,10 %**. Un intento paralelo previo tuvo un bloqueo de GroupMember en preparación; la ejecución secuencial evita esa colisión sin cambiar ajustes globales.
+- Verificación local: **56 pruebas Python**, sintaxis de **27 archivos Apex**, conversión correcta de **85 archivos y 162 miembros** del manifiesto.
+- Cuatro sesiones API contrastadas con sus identidades reales; tres perfiles restringidos sin administración ni acceso general a datos. **31 casos negativos** con estado conservado, incluida consulta/acciones por ID sobre un Lead existente inaccesible a ambos comerciales.
+- Chrome actual: aceptación y seguimiento A; revisión y reasignación del responsable; nueva aceptación y seguimiento B. Identidad de página contrastada antes de actuar. Denegaciones comerciales y del supervisor, más Lead privado, observadas por interfaz.
+- Carrera de aceptación A/B: dos solicitudes independientes inicialmente elegibles, una aceptación nueva, un propietario y una decisión coherentes; ganó A y el otro recibió conflicto recuperable. Repetir por el ganador conservó fechas e historial.
+- Recorrido gráfico JOURNEY: dos Tasks cerradas de actores distintos y cinco decisiones; B puede consultar ambas actuaciones y todas las decisiones. Recorrido API separado con cinco reenvíos conservados y conflicto de clave con contenido diferente rechazado.
 
-- README actualizado a la arquitectura y recorrido implementados; codificación reparada en documentación afectada y revisión de etiquetas propias.
-- Navegación nativa Lead/Task explícita por función; habilitación inicial que conserva una disponibilidad existente.
-- Verificación de todos los miembros del paquete convertido, incluidos los hijos de los objetos propios; rechazo de paquetes incompletos.
-- Procedimiento de actualización que pausa únicamente el horario P09 verificado, distingue validación/despliegue y restaura la planificación.
-- Cinco claves P09-FINAL independientes de las demos anteriores, carga repetible y recorrido conservado.
-- Matriz C1–C9 y ficha técnica de evidencia. Resultados actuales en [phase4-results](evidence/phase4-results.md); evidencias históricas en [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md).
+## Planificación y conservación
 
-## Planificación observada
+En la scratch org hay un único `P09_DailyReview`, a las 07:00 **America/Los_Angeles**, zona comprobada de su ejecutor; equivale actualmente a las 16:00 de Madrid. La instalación repetida conserva su ID. La sonda nativa disparó a las 14:26:29 UTC y terminó su lote a las 14:26:30. El horario diario disparó también por sí mismo el 3 de diciembre a las 15:00:01,978 UTC; su lote terminó a las 15:00:04, un fragmento de uno y cero errores. Siguiente fecha observada: 4 de diciembre a las 15:00 UTC. No son llamadas manuales presentadas como programación.
 
-La primera ejecución diaria ya se observó: CronTrigger registró un disparo el 3 de diciembre de 2026 a las 07:05:53 Europe/Paris y el Batch terminó a las 07:06:00, un fragmento de uno y cero errores. La raíz ScheduledApex recurrente permanecía Queued para futuras ejecuciones; no se interpreta como lote pendiente. La siguiente fecha observada era el 4 de diciembre a las 07:00. El disparo y la terminación del lote se documentan por separado de la sonda histórica.
+La Developer Edition compartida conserva **17 Leads y 12 Tasks**, política, membresías, habilitaciones, permisos asignados, reglas, estados, OWD y licencias. Su horario P09 permanece exactamente igual. Las definiciones de todos los trabajos ajenos permanecen iguales; dos trabajos de plataforma avanzaron naturalmente sus contadores y fechas durante la observación. Esa evolución se distingue de una modificación de configuración.
 
-Antes de la demostración final se compararon 12 P09 abiertos en selección administrativa, USER_MODE y acceso de lectura/edición: 12/12/12. Repetir instalación devolvió el mismo trabajo. Este resultado corresponde al ejecutor administrativo designado y a la compartición actual; no se extrapola a otra instalación. Después de la demo se contrastaron 17/17/17, con igual lectura y edición efectivas. La actualización retiró el trabajo propio anterior y reinstaló otro con la misma configuración; queda uno activo y su repetición conserva el nuevo ID. La ejecución de esta mañana pertenece al trabajo anterior; el nuevo espera al 4 de diciembre a las 07:00.
+## Límites y revisión
 
-Default Workflow User pertenece a otro ámbito compartido y no recibe permisos P09. P09_DailyReview Flow permanece Draft; el horario operativo corresponde a P09_ReviewSchedule/P09_ReviewBatch. Los trabajos ajenos se conservan.
+La matriz C1–C9 no mantiene pendientes materiales de este encargo. El entorno queda disponible hasta su caducidad; no se garantiza conservar sus datos después. [Recreación y pruebas](ISOLATED_VALIDATION.md), [evidencia pública estructurada](evidence/isolated-validation-summary.json) y resultados privados excluidos de Git sostienen la revisión posterior.
 
-## Pendientes materiales
-
-1. Interfaz con comercial persistente de mínimo acceso.
-2. Aceptación concurrente entre dos comerciales distintos, elegibles en la misma cola.
-3. Denegación directa y por interfaz sobre un Lead realmente inaccesible.
-4. Separación persistente efectiva entre comercial, responsable y administración.
-5. Primera instalación en un desarrollo vacío autorizado, diferenciada de conversión y actualización del destino actual.
-
-Intervención mínima: un destino de desarrollo aislado expresamente autorizado con identidades Salesforce compatibles disponibles para dos comerciales y un responsable separado, además del acceso administrativo de instalación. Debe permitir un escenario de Lead privado inaccesible al comercial. No se reconvierten usuarios ajenos, compran licencias ni cambian perfiles/OWD del entorno compartido para fabricar las condiciones.
-
-Los fixtures Minimum Access de Apex comprueban roles, CRUD/FLS e invocables directos y desaparecen al terminar; no son sesiones persistentes. Las carreras REST históricas verifican efectos de transacciones independientes del mismo actor; no acreditan dos comerciales, contención interna medida ni todos los intercalados. El bypass externo de propietario se prueba en fixtures, sin atribuir un autor o momento desconocido a un cambio externo real.
-
-Los vencimientos de la demostración temporal utilizan reloj aislado de tests. No se han alterado fechas protegidas del entorno para simular una espera real. La falta de esos recursos no elimina criterios del contrato ni convierte cobertura alta en cierre.
-
-
-## Resultado final comprobado de entrega 4
-
-Copia limpia: npm ci, 35 pruebas locales, sintaxis de 27 archivos Apex y conversión de 85 archivos/162 miembros correctos. Validación y actualización real: 162 componentes y 46 métodos Apex, cero errores; cobertura 674/686 (98,25%). Son actualizaciones del destino existente, sin demostrar primera instalación vacía.
-
-Demo final: cinco Leads P09-FINAL y dos Tasks en dos asignaciones de A; repetición con cero inserciones y conservación exacta de Leads, Tasks e historial. Los 12 Leads y 10 Tasks anteriores permanecen iguales; total actual 17/12. Política, membresías, permisos asignados, licencias, OWD, estados, reglas y trabajos ajenos conservados. La matriz completa, el mantenimiento del horario y la corrección del cliente REST se registran en las evidencias finales. C7 y la primera instalación de C9 mantienen pendientes materiales.
+No se afirma implantación productiva, espera natural de todos los vencimientos, auditoría completa de accesibilidad/dispositivos ni todos los intercalados de concurrencia. Los límites temporales y lotes de 200 se verifican con tests; el solapamiento cliente no mide contención interna del servidor. Las evidencias de [entrega 4](evidence/phase4-results.md) conservan su contexto histórico y no sustituyen los resultados aislados.

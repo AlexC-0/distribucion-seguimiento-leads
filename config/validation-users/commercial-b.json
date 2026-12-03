@@ -1,0 +1,17 @@
+{
+  "Username": "p09-commercial-b@example.invalid",
+  "Email": "p09-commercial-b@example.invalid",
+  "FirstName": "P09",
+  "LastName": "Commercial B",
+  "Alias": "p9valb",
+  "profileName": "Minimum Access - Salesforce",
+  "generatePassword": false,
+  "permsets": [
+    "P09_Receiver",
+    "P09_ApiAccess"
+  ],
+  "TimeZoneSidKey": "Europe/Madrid",
+  "LocaleSidKey": "es_ES",
+  "LanguageLocaleKey": "es",
+  "EmailEncodingKey": "UTF-8"
+}

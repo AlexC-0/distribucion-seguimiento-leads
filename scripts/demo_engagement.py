@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import uuid
-from p09 import query,sf,target,LOCAL,ROOT,records_without_transport
+from p09 import evidence_dir, query,sf,target,LOCAL,ROOT,records_without_transport
 from engagement_race import session,invoke
 
 KEYS=['P09-DEMO-A','P09-DEMO-B','P09-DEMO-NONE','P09-DEMO-EMPTY']
@@ -59,8 +59,10 @@ def run(org):
     else:
         tasks=records_without_transport(query(org,"SELECT Id,WhoId,OwnerId,CreatedById,IsClosed,P09_Type__c,P09_Result__c,P09_CompletedAt__c,P09_NextAt__c FROM Task WHERE Id='"+accepted['P09_LastTaskId__c']+"'"));completed=accepted
     report.update({'accepted':accepted,'completed':completed,'task':tasks[0],'finalLeads':leads(),'passed':True})
-    LOCAL.mkdir(exist_ok=True);(LOCAL/'demo-engagement.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    evidence_dir().mkdir(parents=True,exist_ok=True);(evidence_dir()/'demo-engagement.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     print(json.dumps({'passed':True,'leads':len(rows),'tasksOnA':len(tasks),'evidence':'.local/demo-engagement.json'}))
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);args=parser.parse_args();run(args.org)
+    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);parser.add_argument('--target-config');args=parser.parse_args()
+    from p09 import select_target_config
+    select_target_config(args.target_config);run(args.org)

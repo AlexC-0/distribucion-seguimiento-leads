@@ -2,7 +2,7 @@
 import argparse,json,uuid
 from datetime import datetime,timezone,timedelta
 from engagement_race import API,session,http,invoke,state
-from p09 import query,records_without_transport,LOCAL
+from p09 import evidence_dir, query,records_without_transport,LOCAL
 
 KEY='P09-RACE-F3-DEMO'
 
@@ -59,7 +59,9 @@ def run(org):
     tasks=records_without_transport(query(org,"SELECT Id,OwnerId,CreatedById,WhoId,IsClosed,P09_AssignmentKey__c,P09_CompletedAt__c FROM Task WHERE WhoId='"+id_value+"'"))
     if len(tasks)!=2 or not all(t['IsClosed'] for t in tasks) or len({t['P09_AssignmentKey__c'] for t in tasks})!=2:raise RuntimeError('No se conservaron dos actuaciones de asignaciones diferentes.')
     report={'passed':True,'scope':'Demo administrativa; la incidencia real demostrada es pérdida de elegibilidad, no vencimiento temporal fabricado.','leadId':id_value,'before':before,'detected':detected,'reassignment':moved,'pending':pending,'completed':completed,'after':state(org,id_value),'tasks':tasks}
-    (LOCAL/'phase3-demo.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8');print(json.dumps({'passed':True,'tasks':len(tasks),'evidence':'.local/phase3-demo.json'}))
+    (evidence_dir()/'phase3-demo.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8');print(json.dumps({'passed':True,'tasks':len(tasks),'evidence':'.local/phase3-demo.json'}))
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);run(parser.parse_args().org)
+    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);parser.add_argument('--target-config');args=parser.parse_args()
+    from p09 import select_target_config
+    select_target_config(args.target_config);run(args.org)

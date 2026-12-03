@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>P09_ValidationSupervisors</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>P09 Validation Supervisors</label>
+        <sharedTo><group>P09_Supervisors</group></sharedTo>
+        <criteriaItems>
+            <field>P09_Key__c</field>
+            <operation>startsWith</operation>
+            <value>P09-</value>
+        </criteriaItems>
+    </sharingCriteriaRules>
+</SharingRules>

@@ -1,6 +1,6 @@
 # Ficha técnica de evidencia
 
-Revisión: 3 de diciembre de 2026. Estado: V1 implementada con validación pendiente. [Resultados y matriz](evidence/phase4-results.md).
+Revisión: 3 de diciembre de 2026. Estado: V1 candidata al cierre. [Resultados y matriz actuales](evidence/isolated-validation-results.md).
 
 ## Problema y usuarios
 
@@ -19,17 +19,19 @@ Salesforce Lead, Task, colas, AssignmentRule, Screen Flow, listas y pestañas Li
 - Clave de solicitud y huella de contenido permiten reenviar sin duplicar; una asignación nueva tiene otra generación y exige aceptación.
 - Task constituye el historial de seguimiento; no se duplica como decisión comercial ni se cambia su autor al reasignar.
 - La planificación Apex usa una identidad P09 explícita. El Flow diario permanece Draft porque el ejecutor global pertenece a otro ámbito; no se cambia ese ajuste compartido.
-- La instalación no amplía OWD ni sustituye perfiles; las comprobaciones pendientes no se acreditan con una sesión administrativa.
+- El manifiesto habitual no amplía OWD ni sustituye perfiles; el acceso Private se instala por separado únicamente en la scratch org comprobada. Las restricciones se acreditan con actores mínimos reales.
 
 ## Pruebas y resultados
 
-Las evidencias históricas de entrega 3 registran 162 componentes, 46 métodos Apex, 27 pruebas locales y siete ensayos REST con solicitudes independientes del mismo actor. La entrega 4 amplía las regresiones locales a 32 y la verificación de todo el contenido convertido. La matriz final registra por separado la validación desde copia limpia, la actualización, la demo final y sus resultados efectivos.
+Las evidencias históricas de entrega 3 registran 162 componentes, 46 métodos Apex, 27 pruebas locales y siete ensayos REST con solicitudes independientes del mismo actor. La entrega 4 amplía las regresiones locales a 35 y la verificación de todo el contenido convertido. La matriz final registra por separado la validación desde copia limpia, la actualización, la demo final y sus resultados efectivos.
 
 El 3 de diciembre el trabajo diario disparó a las 07:05:53 Europe/Paris y el lote terminó a las 07:06:00, un fragmento y cero errores. Se contrastaron 12 P09 abiertos visibles/editables y la instalación repetida conservó un único trabajo correcto. El conjunto final añade una demostración independiente con cinco Leads ficticios; el detalle y la repetición constan en la evidencia final.
 
+La validación aislada posterior verifica 162 componentes, 46 métodos Apex y 56 pruebas locales; cobertura propia 673/686. Cuatro identidades API y tres actores por interfaz completan recorrido e historial, con 31 denegaciones y aceptación concurrente A/B. El lote diario real del nuevo destino terminó con un fragmento y cero errores. La Developer Edition compartida conserva 17 Leads, 12 Tasks y su horario.
+
 ## Limitaciones
 
-No es una implantación de producción ni representa clientes o actividad comercial real. La licencia Salesforce está agotada en el destino compartido y Lead tiene ReadWriteTransfer. Permanecen pendientes interfaz comercial mínima persistente, dos comerciales distintos concurrentes, denegación sobre un Lead inaccesible, separación persistente completa y primera instalación sobre un desarrollo vacío autorizado. La demo administrativa y los usuarios transaccionales Apex no sustituyen esos casos. No se afirma contención de servidor por el mero solapamiento CLI ni la cobertura de todos los intercalados.
+No es una implantación de producción ni representa clientes o actividad comercial real. El entorno compartido conserva sus límites de licencias/ReadWriteTransfer. Una scratch org Enterprise independiente permitió completar primera instalación, interfaz A/responsable/B, carrera entre comerciales y denegación sobre un Lead realmente privado, con sesiones persistentes diferentes. No se afirma contención interna por el solapamiento cliente, todos los intercalados ni vencimientos naturales aún no observados. La scratch org caduca el 2 de enero de 2027; se conservan fuentes y evidencia pública para recrear la validación.
 
 ## Referencias
 
@@ -37,7 +39,8 @@ No es una implantación de producción ni representa clientes o actividad comerc
 - [Instalación](INSTALLATION.md)
 - [Demostración final](TESTING_AND_DEMO.md#demostración-final-independiente)
 - [Permisos](PERMISSIONS.md)
-- [Matriz de resultados](evidence/phase4-results.md)
+- [Matriz de resultados](evidence/isolated-validation-results.md)
+- [Recreación aislada](ISOLATED_VALIDATION.md)
 
 ## Descripción breve para portfolio
 
@@ -60,4 +63,4 @@ Circuito Salesforce de distribución y seguimiento de leads con aceptación expr
 5. ¿Por qué reasignar exige aceptar de nuevo? Propiedad y aceptación son hechos distintos; la gestión necesita confirmación expresa del destinatario.
 6. ¿Por qué Batch Apex en lugar de activar el Flow diario? Permite designar el ejecutor propio sin cambiar el usuario global compartido.
 7. ¿Qué acredita una carrera REST? Las respuestas y efectos persistidos de transacciones independientes; no todos los intercalados ni contención interna medida.
-8. ¿Qué falta para cerrar la V1? Recursos persistentes mínimos, acceso por registro realmente denegado y primera instalación aislada con resultados separados.
+8. ¿Qué sostiene la candidatura al cierre? Primera instalación 162/46, 56 regresiones locales, actores persistentes separados, recorrido por interfaz/API, 31 denegaciones, carrera A/B y planificación observada en la scratch org.

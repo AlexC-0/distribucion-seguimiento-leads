@@ -4,12 +4,13 @@ public class P09_DistributionTest {
         System.runAs(new User(Id=UserInfo.getUserId())) {
         List<Profile> profiles = [SELECT Id FROM Profile WHERE Name IN ('Minimum Access - Salesforce','Acceso mínimo: Salesforce') AND UserLicense.Name = 'Salesforce'];
         System.assert(!profiles.isEmpty(), 'Se necesita el perfil mínimo Salesforce para pruebas restringidas.');
+        Id observerProfile=[SELECT Id FROM Profile WHERE Name IN ('System Administrator','Administrador del sistema') AND UserLicense.Name='Salesforce' LIMIT 1].Id;
         List<User> people = new List<User>();
-        for (String role : new List<String>{'op','admin','recv','disabled','inactive','denied'}) {
+        for (String role : new List<String>{'op','admin','recv','disabled','inactive','denied','observe'}) {
             people.add(new User(Alias=('p09'+role).left(8), LastName='P09_TEST_'+role,
                 Email='p09-'+role+'@example.invalid', Username='p09-'+role+'-'+EncodingUtil.convertToHex(Crypto.generateAesKey(128))+'@example.invalid',
                 TimeZoneSidKey='Europe/Madrid', LocaleSidKey='es_ES', EmailEncodingKey='UTF-8', LanguageLocaleKey='es',
-                ProfileId=profiles[0].Id, IsActive=role != 'inactive'));
+                ProfileId=role=='observe'?observerProfile:profiles[0].Id, IsActive=role != 'inactive'));
         }
         insert people;
         Map<String, Id> permissionSets = new Map<String, Id>();
@@ -17,18 +18,35 @@ public class P09_DistributionTest {
         List<PermissionSetAssignment> grants = new List<PermissionSetAssignment>();
         for (User person : people) {
             String role = person.LastName.substring(9);
-            String permission = role == 'op' ? 'P09_Operator' : (role == 'admin' ? 'P09_Administrator' : (role == 'denied' ? null : 'P09_Receiver'));
+            String permission = role == 'op' ? 'P09_Operator' : (role == 'admin' ? 'P09_Administrator' : (role == 'denied' || role == 'observe' ? null : 'P09_Receiver'));
             if (permission != null) { grants.add(new PermissionSetAssignment(AssigneeId=person.Id, PermissionSetId=permissionSets.get(permission))); }
         }
         insert grants;
         List<GroupMember> memberships = new List<GroupMember>();
         for (Group queue : [SELECT Id FROM Group WHERE Type='Queue' AND DeveloperName IN ('P09_Team_A','P09_Team_B','P09_Incidents')]) {
-            for (User person : people) { if (person.LastName != 'P09_TEST_denied') { memberships.add(new GroupMember(GroupId=queue.Id, UserOrGroupId=person.Id)); } }
+            for (User person : people) { if (person.LastName != 'P09_TEST_denied' && person.LastName != 'P09_TEST_observe') { memberships.add(new GroupMember(GroupId=queue.Id, UserOrGroupId=person.Id)); } }
         }
         insert memberships;
+        Group operational=new Group(Name='P09 test operational scope',DeveloperName='P09_TestOperationalAccess',Type='Regular');insert operational;
+        List<GroupMember> operationalMembers=new List<GroupMember>();for(User person:people){if(person.LastName=='P09_TEST_op' || person.LastName=='P09_TEST_admin'){operationalMembers.add(new GroupMember(GroupId=operational.Id,UserOrGroupId=person.Id));}}insert operationalMembers;
     }
         }
     public static User person(String role) { return [SELECT Id, IsActive FROM User WHERE LastName = :('P09_TEST_'+role) LIMIT 1]; }
+    private static Id observerId;
+    private static Id operationalGroupId;
+    private static Boolean needsOperationalShares;
+    // Fixture preparation only: business calls keep their minimum-access actor.
+    public static void shareOperational(Set<Id> ids) {
+        if(observerId==null){observerId=person('observe').Id;}
+        System.runAs(new User(Id=observerId)){
+            if(needsOperationalShares==null){String model=[SELECT InternalSharingModel FROM EntityDefinition WHERE QualifiedApiName='Lead'].InternalSharingModel;needsOperationalShares=model!='ReadWriteTransfer' && model!='ReadWrite' && model!='FullAccess';}
+            if(!needsOperationalShares){return;}
+            if(operationalGroupId==null){operationalGroupId=[SELECT Id FROM Group WHERE DeveloperName='P09_TestOperationalAccess' LIMIT 1].Id;}
+            Set<Id> present=new Set<Id>();for(LeadShare existing:[SELECT LeadId FROM LeadShare WHERE LeadId IN :ids AND UserOrGroupId=:operationalGroupId]){present.add(existing.LeadId);}
+            List<LeadShare> shares=new List<LeadShare>();for(Id idValue:ids){if(!present.contains(idValue)){shares.add(new LeadShare(LeadId=idValue,UserOrGroupId=operationalGroupId,LeadAccessLevel='Edit',RowCause=Schema.LeadShare.RowCause.Manual));}}
+            insert shares;
+        }
+    }
     public static void availability() {
         System.runAs(person('admin')) {
             List<P09_Commercial__c> settings = new List<P09_Commercial__c>();

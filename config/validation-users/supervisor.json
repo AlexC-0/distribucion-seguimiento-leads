@@ -1,0 +1,17 @@
+{
+  "Username": "p09-supervisor@example.invalid",
+  "Email": "p09-supervisor@example.invalid",
+  "FirstName": "P09",
+  "LastName": "Supervisor",
+  "Alias": "p9vals",
+  "profileName": "Minimum Access - Salesforce",
+  "generatePassword": false,
+  "permsets": [
+    "P09_Supervisor",
+    "P09_ApiAccess"
+  ],
+  "TimeZoneSidKey": "Europe/Madrid",
+  "LocaleSidKey": "es_ES",
+  "LanguageLocaleKey": "es",
+  "EmailEncodingKey": "UTF-8"
+}

@@ -1,0 +1,878 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-03",
+  "verdict": "V1 candidata al cierre",
+  "baseReference": "89d9503a4639f900ecc9f23ea0aa92583751edf0",
+  "environment": {
+    "type": "scratch",
+    "edition": "Enterprise",
+    "durationDays": 30,
+    "expirationDate": "2027-01-02",
+    "alias": "p09-validation",
+    "devHubAlias": "p09-leads-dev",
+    "creationCount": 1,
+    "quotaBeforeCreation": {
+      "activeMax": 3,
+      "activeRemaining": 3,
+      "dailyMax": 6,
+      "dailyRemaining": 6
+    },
+    "distinctFromShared": true,
+    "nativeDevHubProof": true,
+    "licenses": {
+      "type": "Salesforce",
+      "total": 5,
+      "used": 4,
+      "available": 1
+    },
+    "leadSharing": {
+      "internal": "Private",
+      "external": "Private"
+    },
+    "persistentRestrictedActors": 3,
+    "distinctAuthenticatedSessions": 4,
+    "restrictedProfiles": "Minimum Access - Salesforce",
+    "restrictedGlobalOrObjectAdministration": false,
+    "accessPackageSeparate": true
+  },
+  "cleanBaseline": {
+    "p09Classes": 0,
+    "p09Objects": 0,
+    "leads": 0,
+    "tasks": 0,
+    "copiedSharedData": false
+  },
+  "nativeStatuses": {
+    "lead": [
+      "Open",
+      "Qualified",
+      "Contacted",
+      "Unqualified"
+    ],
+    "taskClosed": [
+      "Completed"
+    ],
+    "policy": "4-isolated",
+    "explicitP09Closure": true,
+    "globalStatusesChanged": false
+  },
+  "firstInstallation": {
+    "success": true,
+    "status": "Succeeded",
+    "numberComponentsDeployed": 162,
+    "numberComponentErrors": 0,
+    "numberTestsCompleted": 46,
+    "numberTestErrors": 0,
+    "completedDate": "2026-12-03T12:39:15.000Z"
+  },
+  "verification": {
+    "localPythonPassed": 56,
+    "apexSyntaxFiles": 27,
+    "apexSyntaxErrors": 0,
+    "convertedFiles": 85,
+    "verifiedManifestMembers": 162,
+    "nativeMode": "four-sequential-synchronous-classes",
+    "nativePassed": 46,
+    "nativeFailed": 0,
+    "coverage": {
+      "covered": 673,
+      "total": 686,
+      "percent": 98.1
+    },
+    "nativeClasses": [
+      {
+        "name": "P09_DistributionTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "methods": [
+          {
+            "name": "bulkMixed200AndAtomicFailure",
+            "outcome": "Pass"
+          },
+          {
+            "name": "deployedInactiveRuleOnUpdate",
+            "outcome": "Pass"
+          },
+          {
+            "name": "emptyTeamAndRecovery",
+            "outcome": "Pass"
+          },
+          {
+            "name": "invalidAndClosed",
+            "outcome": "Pass"
+          },
+          {
+            "name": "ownerDiscrepancyAndLostEligibility",
+            "outcome": "Pass"
+          },
+          {
+            "name": "preserveAfterConfigurationAndDataChanges",
+            "outcome": "Pass"
+          },
+          {
+            "name": "rollsBackAfterOwnershipWrite",
+            "outcome": "Pass"
+          },
+          {
+            "name": "routesAndRepeat",
+            "outcome": "Pass"
+          }
+        ]
+      },
+      {
+        "name": "P09_SecurityTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "methods": [
+          {
+            "name": "deletionAuthorityAndScopedCleanup",
+            "outcome": "Pass"
+          },
+          {
+            "name": "deniesDirectProcessingAndHistory",
+            "outcome": "Pass"
+          },
+          {
+            "name": "eligibilityDisabledAndInactive",
+            "outcome": "Pass"
+          },
+          {
+            "name": "historyRemainsImmutable",
+            "outcome": "Pass"
+          },
+          {
+            "name": "protectsFieldsAndOwner",
+            "outcome": "Pass"
+          }
+        ]
+      },
+      {
+        "name": "P09_EngagementTest",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "methods": [
+          {
+            "name": "acceptanceIsAtomicAndRepeatable",
+            "outcome": "Pass"
+          },
+          {
+            "name": "anotherOwnerAndObsoleteFollowupAreRejected",
+            "outcome": "Pass"
+          },
+          {
+            "name": "availabilityDoesNotRemoveExistingManagement",
+            "outcome": "Pass"
+          },
+          {
+            "name": "bulk200AcceptanceAndFollowup",
+            "outcome": "Pass"
+          },
+          {
+            "name": "closingIsValidAndNewOperationsAreExcluded",
+            "outcome": "Pass"
+          },
+          {
+            "name": "completedTaskReplayAndLegitimateSimilarAction",
+            "outcome": "Pass"
+          },
+          {
+            "name": "configuredClosureExcludesActiveCircuit",
+            "outcome": "Pass"
+          },
+          {
+            "name": "convertedLeadCannotAcceptOrFollowup",
+            "outcome": "Pass"
+          },
+          {
+            "name": "disabledAndStaleAndUnauthorizedAreRejected",
+            "outcome": "Pass"
+          },
+          {
+            "name": "failuresLeaveNoPartialEffects",
+            "outcome": "Pass"
+          },
+          {
+            "name": "invalidResultsDatesAndNativeTasksDoNotCount",
+            "outcome": "Pass"
+          },
+          {
+            "name": "invocableEntriesPreserveAuthorizationAndSnapshots",
+            "outcome": "Pass"
+          },
+          {
+            "name": "missingFlsIsCheckedByUserMode",
+            "outcome": "Pass"
+          },
+          {
+            "name": "nonMemberWithRecordAccessCannotAccept",
+            "outcome": "Pass"
+          },
+          {
+            "name": "taskCrudIsCheckedSeparatelyFromBusinessPermission",
+            "outcome": "Pass"
+          }
+        ]
+      },
+      {
+        "name": "P09_SupervisionTest",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "methods": [
+          {
+            "name": "acceptanceBoundaryRepeatedReviewAndResolution",
+            "outcome": "Pass"
+          },
+          {
+            "name": "bulk200ReviewAndReassignmentStayAtomic",
+            "outcome": "Pass"
+          },
+          {
+            "name": "closedExcludedFromReviewAndReassignment",
+            "outcome": "Pass"
+          },
+          {
+            "name": "convertedExcludedFromReassignment",
+            "outcome": "Pass"
+          },
+          {
+            "name": "directAssignmentRequiresRecipientAcceptance",
+            "outcome": "Pass"
+          },
+          {
+            "name": "externalMismatchDoesNotLegitimizeAndRegularizes",
+            "outcome": "Pass"
+          },
+          {
+            "name": "failureRollsBackReassignmentAndReview",
+            "outcome": "Pass"
+          },
+          {
+            "name": "followupBoundaryAndEligibilityRemainSeparate",
+            "outcome": "Pass"
+          },
+          {
+            "name": "missingControlIsReportedWithoutInventingDates",
+            "outcome": "Pass"
+          },
+          {
+            "name": "oldFollowupRequestCannotCountInNewAssignment",
+            "outcome": "Pass"
+          },
+          {
+            "name": "policyChangeDoesNotMoveExistingDeadline",
+            "outcome": "Pass"
+          },
+          {
+            "name": "queueReassignmentNewActorPreservesTaskAndFoundation",
+            "outcome": "Pass"
+          },
+          {
+            "name": "realBatchContextReviewsOnlyOpenP09",
+            "outcome": "Pass"
+          },
+          {
+            "name": "realScheduledContextAndIdempotentInstallation",
+            "outcome": "Pass"
+          },
+          {
+            "name": "rejectsEquivalentInvalidReasonRecipientAndStale",
+            "outcome": "Pass"
+          },
+          {
+            "name": "replayReturnsOriginalEvenAfterAnotherAssignment",
+            "outcome": "Pass"
+          },
+          {
+            "name": "supervisionFlsIsCheckedInUserMode",
+            "outcome": "Pass"
+          },
+          {
+            "name": "unauthorizedDirectWritesAndScheduledEntryAreDenied",
+            "outcome": "Pass"
+          }
+        ]
+      }
+    ]
+  },
+  "persistentSeed": {
+    "initialCreated": 7,
+    "repeatedCreated": 0,
+    "existingStatesPreserved": 7,
+    "noEmailOrPhoneProvided": true
+  },
+  "negativeAPI": {
+    "passed": true,
+    "caseCount": 31,
+    "cases": [
+      {
+        "name": "other-queue",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "ineligible",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "other-owner-followup",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "commercial-forbidden-P09_ReviewAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "commercial-forbidden-P09_ReassignAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "commercial-forbidden-P09_DistributeAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "supervisor-accept",
+        "role": "supervisor",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "supervisor-followup",
+        "role": "supervisor",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "supervisor-distribute",
+        "role": "supervisor",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "commercial-configuration-denied",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "commercial-configuration-denied",
+        "role": "supervisor",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "spoof-actor",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "direct-owner",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "direct-acceptedDate",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "direct-assignedDate",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "direct-history-insert",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "direct-history-update",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_PrepareAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_AcceptAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_FollowupAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_ReviewAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_ReassignAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_DistributeAction",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-effective-query",
+        "role": "commercial-a",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_PrepareAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_AcceptAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_FollowupAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_ReviewAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_ReassignAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-P09_DistributeAction",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      },
+      {
+        "name": "hidden-effective-query",
+        "role": "commercial-b",
+        "rejectedWithoutStateChange": true
+      }
+    ],
+    "hiddenLead": {
+      "existsForAdministrator": true,
+      "commercialReadAccess": false,
+      "commercialEditAccess": false,
+      "queryRows": 0,
+      "actionAttemptsPerCommercial": 6,
+      "dataLeak": false,
+      "rejectedActionsChangedState": false
+    }
+  },
+  "positiveAPI": {
+    "passed": true,
+    "actors": 3,
+    "repeatedOperations": 5,
+    "allRepeatsPreserved": true,
+    "changedPayloadSameKeyRejected": true,
+    "closedTasks": 2,
+    "previousHistoryVisibleForB": true
+  },
+  "browser": {
+    "existingChrome": true,
+    "pageIdentityChecked": true,
+    "roles": [
+      "commercial-a",
+      "supervisor",
+      "commercial-b"
+    ],
+    "completedJourney": true,
+    "tasks": 2,
+    "nativeAcceptanceAndFollowupForBothCommercials": true,
+    "nativeSupervisorReviewAndReassignment": true,
+    "hiddenLeadDeniedToBothCommercials": true,
+    "foreignFollowupDenied": true,
+    "commercialSupervisionAndReassignmentDenied": true,
+    "supervisorAcceptanceDenied": true,
+    "supervisorListVisibleKey": "P09-RACE-ISO-JOURNEY",
+    "listControlsReadOnly": true,
+    "sessionSwitch": "native per-site scratch data clearing, official org open, page reload",
+    "limitations": [
+      "Platform console warnings retained privately",
+      "No complete accessibility or mobile audit"
+    ]
+  },
+  "acceptanceRace": {
+    "passed": true,
+    "distinctActors": 2,
+    "initiallyEligibleInSameQueue": true,
+    "clientRequestsOverlapped": true,
+    "newAcceptances": 1,
+    "newDecisions": 1,
+    "winner": "commercial-a",
+    "responses": [
+      "SUCCESS",
+      "RECOVERABLE_CONFLICT"
+    ],
+    "separateReadOnlyObserver": true,
+    "actorOwnerAndDatesCoherent": true,
+    "winnerRepeatUnchanged": true,
+    "allInterleavingsOrServerContentionMeasured": false
+  },
+  "interfaceJourney": {
+    "passed": true,
+    "key": "P09-RACE-ISO-JOURNEY",
+    "closedTasks": 2,
+    "decisionSequence": [
+      {
+        "operation": "DISTRIBUTE",
+        "actor": "administrator"
+      },
+      {
+        "operation": "ACCEPT",
+        "actor": "commercial-a"
+      },
+      {
+        "operation": "REVIEW",
+        "actor": "supervisor"
+      },
+      {
+        "operation": "REASSIGN",
+        "actor": "supervisor"
+      },
+      {
+        "operation": "ACCEPT",
+        "actor": "commercial-b"
+      }
+    ],
+    "historyVisibleForB": {
+      "decisions": 5,
+      "tasks": 2
+    },
+    "previousTaskOwnerAndCreatorPreserved": true,
+    "repeatAcceptanceUnchanged": true
+  },
+  "supervisorDetection": {
+    "passed": true,
+    "cause": "DATA_CHANGED",
+    "assignmentDatesAndTasksPreserved": true,
+    "repeatUnchanged": true
+  },
+  "schedule": {
+    "executorFunctionalRole": "administrator",
+    "effectiveScope": 7,
+    "timeZone": "America/Los_Angeles",
+    "cron": "0 0 7 * * ?",
+    "activeDailyJobs": 1,
+    "repeatedInstallationKeptSameJob": true,
+    "probe": {
+      "nativeFires": 1,
+      "previousFireUTC": "2026-12-03T14:26:29.190+0000",
+      "batchCompletedUTC": "2026-12-03T14:26:30.000+0000",
+      "reviewCause": "DATA_CHANGED",
+      "sameOwnerAssignmentDatesAndTasks": true,
+      "supervisorRepeatPreserved": true
+    },
+    "daily": {
+      "nativeFires": 1,
+      "previousFireUTC": "2026-12-03T15:00:01.978+0000",
+      "nextFireUTC": "2026-12-04T15:00:00.000+0000",
+      "state": "WAITING"
+    },
+    "completedBatches": [
+      {
+        "createdUTC": "2026-12-03T14:26:29.000+0000",
+        "completedUTC": "2026-12-03T14:26:30.000+0000",
+        "processed": 1,
+        "total": 1,
+        "errors": 0
+      },
+      {
+        "createdUTC": "2026-12-03T15:00:02.000+0000",
+        "completedUTC": "2026-12-03T15:00:04.000+0000",
+        "processed": 1,
+        "total": 1,
+        "errors": 0
+      }
+    ],
+    "manualCallsPresentedAsScheduledFires": false
+  },
+  "sharedConservation": {
+    "passed": true,
+    "leadCount": 17,
+    "taskCount": 12,
+    "checks": {
+      "policy": true,
+      "sharing": true,
+      "rules": true,
+      "licenses": true,
+      "tasks": true,
+      "members": true,
+      "foreignTasks": true,
+      "commercials": true,
+      "foreignLeads": true,
+      "leads": true,
+      "psa": true,
+      "statuses": true,
+      "jobDefinitionsPreserved": true,
+      "ownP09ScheduleExactlyPreserved": true,
+      "defaultTargetFilePreserved": true
+    },
+    "foreignJobDefinitionsPreserved": true,
+    "foreignJobsWithNaturalCounterAndDateAdvances": 2,
+    "onlyRequestedSharedSetupChange": "Native Dev Hub enablement"
+  },
+  "criteria": {
+    "C1": "Verificado",
+    "C2": "Verificado",
+    "C3": "Verificado",
+    "C4": "Verificado",
+    "C5": "Verificado",
+    "C6": "Verificado",
+    "C7": "Verificado",
+    "C8": "Verificado",
+    "C9": "Verificado"
+  },
+  "limitations": [
+    "Development validation, not a production deployment",
+    "Temporal boundaries use isolated test clock; not all deadlines observed naturally",
+    "Two race requests do not prove all interleavings or internal lock contention",
+    "Scratch records and sessions are not guaranteed after expiration",
+    "Public source evidence excludes private identities and authentication"
+  ],
+  "sourceEvidence": {
+    "algorithm": "SHA-256",
+    "digestRecipe": "sorted relative path + NUL + file SHA-256 + LF; UTF-8",
+    "aggregate": "b51c520c81df8602047610cbf78d93c6f01a2ed69064c1e8cbd4c8d0568ed8da",
+    "files": {
+      "config/p09-validation-scratch-def.json": "50234ad39e4637291e3c6d22168040eb236c4d22f04102bed115cbb6c531d69e",
+      "config/target.example.json": "0322e113850df84a5b0d38bf2a21eab99867e851e5e5357c5325b1e6f006e542",
+      "config/validation-users/commercial-a.json": "625117cc0fbdedd99b458d23057f5101467f254a41c90e3a2391d2fc4cf24be2",
+      "config/validation-users/commercial-b.json": "0939aaec49b5bc24de45ac5b578f7659a37774339216507c63768619b013fe53",
+      "config/validation-users/supervisor.json": "74ec7b52d5b9ddb9f5824ce9739860ecb5feac74c8c21921c95ee8bf8d0f4551",
+      "force-app/main/default/applications/P09_Leads.app-meta.xml": "ebddfd0a961d3e9f2adc5a3e0aa7edcd388b8788f926371f1bc86a595fef9274",
+      "force-app/main/default/assignmentRules/Lead.assignmentRules-meta.xml": "c57dfcb1ca342cdf531927ec30f596332053d690d9475e47afda8654513e8dee",
+      "force-app/main/default/classes/P09_AcceptAction.cls": "b8c47b405a366175bc1433ef25a9368280c8c79b270bdb4e90a1e82f19cbfe4d",
+      "force-app/main/default/classes/P09_AcceptAction.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_DestinationsAction.cls": "12d3edcb84066814f95d01422eba84238c8975f58900c5329b622041845cfe92",
+      "force-app/main/default/classes/P09_DestinationsAction.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_DistributeAction.cls": "a00d17040e5658248cbc1f0f3e713d1e1d8de2c7b14d2228d8b4c9049f8356f7",
+      "force-app/main/default/classes/P09_DistributeAction.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_Distribution.cls": "4aa7ebc1800568df4ee70584f8773953168391bac825ceb443a2f7cf902d7b5f",
+      "force-app/main/default/classes/P09_Distribution.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_DistributionTest.cls": "2176b752e7e77a98d94abb4a6e3954d55c973e87cfee8455233b4b3e35a4b4de",
+      "force-app/main/default/classes/P09_DistributionTest.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_Eligibility.cls": "d37b411bb9cbeaf782d96c2a9aace9b60dd4dfca1bc7e48e7e19621215896549",
+      "force-app/main/default/classes/P09_Eligibility.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_EngagementTest.cls": "50fa52bf2b73d7951f37b0d0ef1d01bd874b024cde58520dfbadb906d568978e",
+      "force-app/main/default/classes/P09_EngagementTest.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_FollowupAction.cls": "2097c3f1e4f46b5ec6794cb0d32e398883aaeddc47507d3e5574933827ca2987",
+      "force-app/main/default/classes/P09_FollowupAction.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_Integrity.cls": "a880ababbf2248820de8ec304586f6da739acec698c145927c34057243205fa1",
+      "force-app/main/default/classes/P09_Integrity.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_PrepareAction.cls": "e7ec5669f160965f8a70f20294e33019ea2b1bb1878695bda1f8648877242eb6",
+      "force-app/main/default/classes/P09_PrepareAction.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_PrepareSupervisionAction.cls": "a88fb0d0f7b61690a243ad26ac98fd3dbee267e6ec46023c6f847a9b429d6e34",
+      "force-app/main/default/classes/P09_PrepareSupervisionAction.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_ReassignAction.cls": "9c82f4c83b128568999865120c0717ab79fdc9eee9d4eb36426582273059c4d5",
+      "force-app/main/default/classes/P09_ReassignAction.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_ReviewAction.cls": "4bdac124303022a915229a49c0c4e20d45278a383d2b42a873e9aace9c39230c",
+      "force-app/main/default/classes/P09_ReviewAction.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_ReviewBatch.cls": "525419a0b2cbee6898c48b1131c91e6e8b85f02a56373dae1879a1dedcd50ae8",
+      "force-app/main/default/classes/P09_ReviewBatch.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_ReviewSchedule.cls": "c73fa7caf7144c340a5fc57f81bf4e2b95a0539487dddb83ea1207365c62d813",
+      "force-app/main/default/classes/P09_ReviewSchedule.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/classes/P09_SecurityTest.cls": "c3ce38504e2692d8a5c06a43620691e447be98391470831d568bf68446974449",
+      "force-app/main/default/classes/P09_SecurityTest.cls-meta.xml": "991f1ca647a6d030b8f1828ad18737c5e94ecbe63a944a972fd685c6ab98f84a",
+      "force-app/main/default/classes/P09_SupervisionTest.cls": "edad1d7fe101fd9ea918dd4b390e9ce33b1eccb10ae263bdb65f8e93ec7df9f0",
+      "force-app/main/default/classes/P09_SupervisionTest.cls-meta.xml": "d18ea2154f0447aad153c781a9a149b4eecadc72f9522036f87e08cb729e4d35",
+      "force-app/main/default/customMetadata/P09_Policy.Default.md-meta.xml": "40e30b9afcaee552cd3e192d3a78f995843c5cc34fc626f993ac5a033700c878",
+      "force-app/main/default/customPermissions/P09_Admin.customPermission-meta.xml": "3519f138e123d1dfab8a7dc230cbd5785e5294b9c302c016344b85dd2f7ca9c4",
+      "force-app/main/default/customPermissions/P09_Automation.customPermission-meta.xml": "910e7fe404dba269184fa3f1e2b755429fcedf10084e9f97801cb97816d1c356",
+      "force-app/main/default/customPermissions/P09_Followup.customPermission-meta.xml": "b73b17a2c2cff6258f53c68c534bd33c9693ee521471e1c868750899f3727aad",
+      "force-app/main/default/customPermissions/P09_Process.customPermission-meta.xml": "070f414a6cbf516aeccbb0d892321bc01a61018ea911ae167a66272551c90d28",
+      "force-app/main/default/customPermissions/P09_Reassign.customPermission-meta.xml": "e5ca504c10f79c5150483073131a4cf7d0fb211b674ba9c9bbd7e32c89a723e2",
+      "force-app/main/default/customPermissions/P09_Receive.customPermission-meta.xml": "502b37b14b89b3269e57d6fc7a9f58f9f7957be9ae41c293472a5a63b7a27619",
+      "force-app/main/default/customPermissions/P09_Supervise.customPermission-meta.xml": "e66769d6b7c34dd595a94bd034761711a250999441e26d32c7584a3dad60288a",
+      "force-app/main/default/flows/P09_AcceptLead.flow-meta.xml": "c2da35b80c09e0d343488064db28f5d9e60205ec3cd380d847d3c19262219fbd",
+      "force-app/main/default/flows/P09_CommercialDesk.flow-meta.xml": "d4ccfb7c6f90c208a089bc8d0da3143871b3e5a3a6af4e31e4a052880ed46a5a",
+      "force-app/main/default/flows/P09_DailyReview.flow-meta.xml": "d8d84287f5f4b1061342a218bccf6433990ebbd775349484f1d9d3241c013c59",
+      "force-app/main/default/flows/P09_ProcessLead.flow-meta.xml": "bc7cfbf9c155e2a9f56baad709cf96b4ade1fb62a4a866fbb7736ece8fea2af9",
+      "force-app/main/default/flows/P09_ReassignLead.flow-meta.xml": "1ae732bc42ce86b06699b5b4afe4f8c263e0dce5231ed1465db887f4cd4f1a52",
+      "force-app/main/default/flows/P09_RecordFollowup.flow-meta.xml": "0dead9b49a2f89962673460ccc5be38e116a905459fa0ad986be7c9a6006953e",
+      "force-app/main/default/flows/P09_ReviewLead.flow-meta.xml": "214428b7f4b89fa5fa630632ffc58e2600fd61a2b8dc5dfa1e647a19ceaaa3a4",
+      "force-app/main/default/flows/P09_SupervisorDesk.flow-meta.xml": "7c00ca17f27e783200c70e63d4dfa294e7fc9e120f9d807cf1bd5e77eef93042",
+      "force-app/main/default/groups/P09_Supervisors.group-meta.xml": "0af82b2830cc4f0529a275cdb73b99735093dd2e6a78cf3d8298be61e66d8a63",
+      "force-app/main/default/layouts/P09_Commercial__c-P09.layout-meta.xml": "dd1f85abec9ac03e3c2c310709051cc4549c577f6fadaa6f52ef42f71094e63f",
+      "force-app/main/default/layouts/P09_Decision__c-P09.layout-meta.xml": "9ac62dc2fd705859ca78048899530396c67d5ebd30b9f3fab4839931fa2ece75",
+      "force-app/main/default/objects/Activity/fields/P09_AssignmentKey__c.field-meta.xml": "528f658528371d8c0d0176573ee2937fa68d81b69bf11b69a2fa757197706064",
+      "force-app/main/default/objects/Activity/fields/P09_CompletedAt__c.field-meta.xml": "403b638bbdb9acb70fb83e8a552ced99faf92372af05cea8d70c32c9c6c9ac26",
+      "force-app/main/default/objects/Activity/fields/P09_LeadKey__c.field-meta.xml": "46ab4bcfcbb41dbd7778f78f41add971b8ee5591da28510e4b913216e082c6d9",
+      "force-app/main/default/objects/Activity/fields/P09_NextAt__c.field-meta.xml": "105ed96ac7ad136aa2e68fe2b5cb718f68a019aff39a473aedae0ba7625a8b93",
+      "force-app/main/default/objects/Activity/fields/P09_PayloadHash__c.field-meta.xml": "1ae3ff7de89454230359ea395ff46fb140df4ad5d97e7524e283801137aa3711",
+      "force-app/main/default/objects/Activity/fields/P09_PolicyVersion__c.field-meta.xml": "a1178a3f6d7687b9733b66b9970e00000a42684d25790dbb3a7ac24282ce1793",
+      "force-app/main/default/objects/Activity/fields/P09_RequestKey__c.field-meta.xml": "7a1af17f0c1aa4316d8606b83a5d23725a8ab92a7e2d6a454b46e1bf75ee1640",
+      "force-app/main/default/objects/Activity/fields/P09_Result__c.field-meta.xml": "f625f9336703e47998566fb5628ee04f94d5cf45b43872135f0ea0313d309e5b",
+      "force-app/main/default/objects/Activity/fields/P09_Type__c.field-meta.xml": "3f248a59634d35b7e79a523a1a8016d058651e982bb173c93ea714bdfc41e466",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptanceDue__c.field-meta.xml": "261ac4440b2c4426784a158d89521ce2a3a6c1c816cee5856054af7e98c3be5f",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptanceOverdue__c.field-meta.xml": "03e9c9fbafb3343153e9381fa641c7241734518ad4ba952eb7c2eb718545827c",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptanceState__c.field-meta.xml": "a1c62bd03e8020b25685322512cd45fa4f38fd847a3db7a5313307657e6309d8",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptanceValid__c.field-meta.xml": "d00057c730b3eb5093f6be59373bb7c2aa1cdcf7883fc0f69225e7598c844354",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptedAt__c.field-meta.xml": "08718bed038114a6b533ba4ff1a933f231c7789bc6541c27fd011fb7792b490d",
+      "force-app/main/default/objects/Lead/fields/P09_AcceptedBy__c.field-meta.xml": "f522703039d50c3f354e6ed44db437004ca8663d61d5a9f99e0e4fb570e5502b",
+      "force-app/main/default/objects/Lead/fields/P09_Active__c.field-meta.xml": "5f24edb43c53c3408b7021ffe27892d1f9e6fdee92212b166e9e6634d4ef9632",
+      "force-app/main/default/objects/Lead/fields/P09_AssignedAt__c.field-meta.xml": "9ed52ffcee99cb8065fc94fa52dc3d3ccdaf20a08bc271a5a34ad9da92ea79dc",
+      "force-app/main/default/objects/Lead/fields/P09_AssignmentAt__c.field-meta.xml": "ceeab20d4a8a37a091c11dc922d2d6c2fb1225253d16e02fc84ab87439664d82",
+      "force-app/main/default/objects/Lead/fields/P09_AssignmentDataChanged__c.field-meta.xml": "b1369791c9659050ce3d59f8a7c8462f8cc686082f90825dfd058b3e5bd4d85d",
+      "force-app/main/default/objects/Lead/fields/P09_AssignmentKey__c.field-meta.xml": "0832251c0744d6aa76f046d86bcf95dec4adedfde845a7e3881247e101a2e12f",
+      "force-app/main/default/objects/Lead/fields/P09_AssignmentSpecialty__c.field-meta.xml": "ce2432ad161a37117f569b64a0d04690b3b3fe841f54162cab77fde07436b596",
+      "force-app/main/default/objects/Lead/fields/P09_AssignmentTerritory__c.field-meta.xml": "00c4a729e57382e8ca5a08c0ffbd1e0b87f5236e6dd09753d8bd09d01e560c42",
+      "force-app/main/default/objects/Lead/fields/P09_Candidate__c.field-meta.xml": "f11285604508e7033c83efa7ac6cf59583a3934e8be18e67dbf970f0d6f27d40",
+      "force-app/main/default/objects/Lead/fields/P09_Closed__c.field-meta.xml": "53133237926e369e1d4c6e06566b6e7f71e9e245ffb5b226ce0b51586435a162",
+      "force-app/main/default/objects/Lead/fields/P09_ConfigVersion__c.field-meta.xml": "6cbafea1de7eb3b817484dcbdf83c2eb79d985df85a1b4b5a6d73d09dee92757",
+      "force-app/main/default/objects/Lead/fields/P09_ControlledOwner__c.field-meta.xml": "595f4f2a550935287080d5e64c4df6c5a4497d13eee10e21e0c72e3465dc9c91",
+      "force-app/main/default/objects/Lead/fields/P09_CurrentFollowupAt__c.field-meta.xml": "feebded58e57eb4bca2c6717bbe192ccffe4a7494a6f4378492f15bc66e3bafc",
+      "force-app/main/default/objects/Lead/fields/P09_DataChanged__c.field-meta.xml": "56c047300b981e21bee31c6beb5424a697a27798542592515961bc1474da9dda",
+      "force-app/main/default/objects/Lead/fields/P09_DetectedAt__c.field-meta.xml": "3b7bb1e0245476a6db8cb79c7a30f1749423958d28a5b80d5e3c07b742c01daa",
+      "force-app/main/default/objects/Lead/fields/P09_EffectiveTeam__c.field-meta.xml": "1d616fdd821b7589660aee8bbb2fef6f9ad87e33c9197fb82ab5f0b9c672a6be",
+      "force-app/main/default/objects/Lead/fields/P09_EvaluatedSpecialty__c.field-meta.xml": "04cec1d9a331168c38574d80a4bc02e5af4be93e1b92051dcbe28e80a0193156",
+      "force-app/main/default/objects/Lead/fields/P09_EvaluatedTerritory__c.field-meta.xml": "8d06c5dd044815851c0ddb039babd21cc761cd47120af319d0c328cf735f73c4",
+      "force-app/main/default/objects/Lead/fields/P09_ExternalMismatch__c.field-meta.xml": "2d421cc0812b7934e8c447a2c5838958f0fd68d2ebdbf185b62c8bd90f28af76",
+      "force-app/main/default/objects/Lead/fields/P09_FollowupOverdue__c.field-meta.xml": "f74a649264f3bf442561c966a62e6c0e2510b09ab4918723c1f4b9da0170e416",
+      "force-app/main/default/objects/Lead/fields/P09_Incident__c.field-meta.xml": "81d9199e259eb013efc4befe1572ececda5d1c31a13ff97846c8fccbeeed3940",
+      "force-app/main/default/objects/Lead/fields/P09_Key__c.field-meta.xml": "3de8763286e1fc674267e5c2b00c17473902dff8d91033b21b381e61e2e23480",
+      "force-app/main/default/objects/Lead/fields/P09_LastDecisionAt__c.field-meta.xml": "6e3f1fdfd16c78d3ab28d0606c394d448c8a257c8b2357744eccf6463577b788",
+      "force-app/main/default/objects/Lead/fields/P09_LastDecisionKey__c.field-meta.xml": "006a3cffd16d5f5b3b01498c4cf73da2023d639085e77b0622e52160cb2de50d",
+      "force-app/main/default/objects/Lead/fields/P09_LastDecision__c.field-meta.xml": "fd5eea852cba3d89dc41deb18ea0b8fe6a93318a89853589661334a64cee8ce0",
+      "force-app/main/default/objects/Lead/fields/P09_LastFollowupAt__c.field-meta.xml": "a7f74d6a7e9ac6bb8a7167461326bb85713c8e190051dec0c6c0a9b914eab1b6",
+      "force-app/main/default/objects/Lead/fields/P09_LastResult__c.field-meta.xml": "b4b60038db95a46931da19917d10c4bda744397778c362b4a89da8c21113ba5d",
+      "force-app/main/default/objects/Lead/fields/P09_LastTaskId__c.field-meta.xml": "79a796d62faa1db869afa9485842996f0884c998d288d14c9d0b87a713b711d7",
+      "force-app/main/default/objects/Lead/fields/P09_NextFollowupAt__c.field-meta.xml": "17deacecff76f3be4f2d5a2a3be17a41a3c528d7486b0809c241c508fa131970",
+      "force-app/main/default/objects/Lead/fields/P09_OperationalTeam__c.field-meta.xml": "0c5b95e37ea1b4cad70d6eceb6de22ab200d4e22290d9dce545d595182af18c3",
+      "force-app/main/default/objects/Lead/fields/P09_OwnerMismatch__c.field-meta.xml": "c9dd7608ef5ad2f271637a313889f7b19a7f837ee57a411d77ed44f7e76b0001",
+      "force-app/main/default/objects/Lead/fields/P09_Reason__c.field-meta.xml": "5069b5441be4288c5aa62f0f23575272264f0e81a59ee9f976ff3493a5e6d0de",
+      "force-app/main/default/objects/Lead/fields/P09_RequiresReview__c.field-meta.xml": "964d608cb6c7fb674099f779788c8c000782925c685cd6b403681fad24604999",
+      "force-app/main/default/objects/Lead/fields/P09_ReviewCauses__c.field-meta.xml": "996b6bf82cd022a9161ca9e304cff8cf21ca94b9056cafe4b3b0b371206e34d2",
+      "force-app/main/default/objects/Lead/fields/P09_ReviewSignature__c.field-meta.xml": "3d192c314472d37194d88b2abed5c86ac084a7fa3f13e88aa35562449489226b",
+      "force-app/main/default/objects/Lead/fields/P09_Revision__c.field-meta.xml": "12656d21dba4c8e4f6eb8078a51a08c7bb9bd5d7923f6b0c4182f6db0104a5bd",
+      "force-app/main/default/objects/Lead/fields/P09_Situation__c.field-meta.xml": "fa73a5a64f4de4177e4f9b165fce868ede0866292094acc7c89eb1842db775a9",
+      "force-app/main/default/objects/Lead/fields/P09_Specialty__c.field-meta.xml": "e7fbec30350232e775c9da66f910b9746d9e8f2f08bb8513d05b9ca341f69358",
+      "force-app/main/default/objects/Lead/fields/P09_Territory__c.field-meta.xml": "b7dc5674482ccaf64bd221a772be917d74ca8cd87c496a73ff2e7b010cb0c99f",
+      "force-app/main/default/objects/Lead/listViews/P09_AcceptanceLate.listView-meta.xml": "f80eb81f448d5db034f1a2990ad8f21cb327309cff24d047d25621455a48c2aa",
+      "force-app/main/default/objects/Lead/listViews/P09_Available.listView-meta.xml": "d2167116875475e2106f15065038b32a74ec231644cc0a4e74495b10af54713f",
+      "force-app/main/default/objects/Lead/listViews/P09_ChangedCriteria.listView-meta.xml": "759ba1fab4046a2c9f01df36d5ba3040768ce8e8026ef6823b4abf6f9c48975a",
+      "force-app/main/default/objects/Lead/listViews/P09_Distributed.listView-meta.xml": "65cafb64261476d44580798c8468ce9ef31f24aeb609d8a8178ec93cf9118bb5",
+      "force-app/main/default/objects/Lead/listViews/P09_FollowupLate.listView-meta.xml": "32ed77dce8e4ae4cd696a6b30328cd8075a721a45950474ab74bbbeea4561bd5",
+      "force-app/main/default/objects/Lead/listViews/P09_Incidents.listView-meta.xml": "6f43cdcea0768aceeadfb865e43264f4c9f1b644d7d59f70fc5deeeed5d59907",
+      "force-app/main/default/objects/Lead/listViews/P09_LostEligibility.listView-meta.xml": "ff886ddf12840243db9f4a90a3e5856d33299914dcff00c6002f7624b5bd9963",
+      "force-app/main/default/objects/Lead/listViews/P09_MyAccepted.listView-meta.xml": "01f1d1f3f47c07d0e218d15f5deb33140d71482fcebeebf37c86e72d00b724c3",
+      "force-app/main/default/objects/Lead/listViews/P09_NoEligible.listView-meta.xml": "f3095c438fd1d168fa005af8ad40adb868249edc53e129c08b4b2dad35cd587a",
+      "force-app/main/default/objects/Lead/listViews/P09_NoMatch.listView-meta.xml": "99615979f663ee7a15d4af82299cb00b813ab645bb996b8726bff0b4877b4bea",
+      "force-app/main/default/objects/Lead/listViews/P09_OwnerDiscrepancies.listView-meta.xml": "8892933c0100f1ce5162c4909a11dd5b6299c51bd283950164bfc6212538350a",
+      "force-app/main/default/objects/Lead/listViews/P09_Supervision.listView-meta.xml": "b8830bbccf6ce5af2ee22917a39ee0090af6d51bb482a2508d16c83a9d36b792",
+      "force-app/main/default/objects/Lead/validationRules/P09_ValidDistribution.validationRule-meta.xml": "12fd6a062ab21c02757db27b4c3dd063f881ff31ed6b7d8b0c0734a4e86252d7",
+      "force-app/main/default/objects/P09_Commercial__c/P09_Commercial__c.object-meta.xml": "30d67402994b281ac167632c68b7ac5f8fcfa2fa790f80dbf96948a604ec7471",
+      "force-app/main/default/objects/P09_Commercial__c/fields/Enabled__c.field-meta.xml": "d1452b03e7a4cda3d3868cab57bbf0d8a257ca35fc71d2d88b54b78a004211d4",
+      "force-app/main/default/objects/P09_Commercial__c/fields/UserKey__c.field-meta.xml": "9f2d61d5f2335e54c6aef449540ae699c1401cdc5bdfd784af885271aa3962e6",
+      "force-app/main/default/objects/P09_Commercial__c/fields/User__c.field-meta.xml": "75699fa2ab332bac69f3b2f06bf582e9e391f8bf7cca046f81edf729bce22e75",
+      "force-app/main/default/objects/P09_Commercial__c/listViews/P09_All.listView-meta.xml": "5db5861b5153d76df6444a41c9e47b8146703312ee271fb075cacd98f12d84e7",
+      "force-app/main/default/objects/P09_Decision__c/P09_Decision__c.object-meta.xml": "b648aa257e875cfcdab227097b80b0dd3be0e9b14611af7ff2415931cce33c80",
+      "force-app/main/default/objects/P09_Decision__c/fields/AcceptanceDue__c.field-meta.xml": "8777b7f0c0578f55af1d04d3703ab2d6f14c78be597e7d561984188de43562e4",
+      "force-app/main/default/objects/P09_Decision__c/fields/Actor__c.field-meta.xml": "e9a430ccca12e08777d6d580aa302d49c4156befe00338f7af45953925840ce1",
+      "force-app/main/default/objects/P09_Decision__c/fields/AssignmentKey__c.field-meta.xml": "7332da49906524a0f79e2f2bf087acc1925048aa530299fb0e0ccc1acc32396a",
+      "force-app/main/default/objects/P09_Decision__c/fields/Candidate__c.field-meta.xml": "35f1b38bf8d52fe686fccf975cae4bfd834f451165c0fc6f99c5b62905baa997",
+      "force-app/main/default/objects/P09_Decision__c/fields/ConfigVersion__c.field-meta.xml": "0d63d187ead3a79bbec428b1e4caecd0d3d10ea7904753bd6a4de22966d7845d",
+      "force-app/main/default/objects/P09_Decision__c/fields/Criterion__c.field-meta.xml": "85e8a8b6499c7ecdf6671c427bfbf14cb86c67dc53fbb7e1e194f52fe2274cae",
+      "force-app/main/default/objects/P09_Decision__c/fields/EventKey__c.field-meta.xml": "1e5fe65133ae72ed42c9b6a8130b81e742bbe5b06178dc0dc408992fcb28e49a",
+      "force-app/main/default/objects/P09_Decision__c/fields/FinalOwner__c.field-meta.xml": "e098b0a305fa6927a3bc60c54b6569d00f951bb06ef343a2cce7d11149cd91c5",
+      "force-app/main/default/objects/P09_Decision__c/fields/Lead__c.field-meta.xml": "fa857b56d8049987ab1d0cd2e936f0440339ebd4ad0874135f6219604cc8299f",
+      "force-app/main/default/objects/P09_Decision__c/fields/OccurredAt__c.field-meta.xml": "38b209872a439f276dc75ec75022fc64e37f5a5e695c495a6c0ab073565648f7",
+      "force-app/main/default/objects/P09_Decision__c/fields/Operation__c.field-meta.xml": "1a8f1e153b5b7356f24af92ddf2dd7730b2395189a4689268537acab24e8fbd9",
+      "force-app/main/default/objects/P09_Decision__c/fields/PayloadHash__c.field-meta.xml": "547cb71e4610976a60401c37116fd718e58971e69be63a41bd606d6b24066b8c",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousAcceptanceDue__c.field-meta.xml": "031ef71afd53f6ad349c7efb92ce490ddccfa7501bc8d694d928cecc5ba3fb80",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousAcceptedAt__c.field-meta.xml": "8fb8387e65e5e901d271dd2a1988ee640e98ed34960080c832dc2a92da064647",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousAssignedAt__c.field-meta.xml": "f202acc86aa4e6af9200886a8ca964e367ad8dbddfe5caa140ed160fbc0988bc",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousAssignmentKey__c.field-meta.xml": "3d04530e7f479ce662c4f2690d43be497f6abe80107582008ef99ff8599ed1fd",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousFollowupDue__c.field-meta.xml": "688e8b52dc3b998ec06dbfb0061015d1e0bab7f5e3bfcee663e4b49965849135",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousOwner__c.field-meta.xml": "74075e1cf9f71b848a49a9a5b9067de07f1f7cb81f198adc67d43e6f2e9f9880",
+      "force-app/main/default/objects/P09_Decision__c/fields/PreviousTeam__c.field-meta.xml": "cc3423980b71355a4fe024466ba73a1a1ba60757cbcc76d0a0922b4d9a692750",
+      "force-app/main/default/objects/P09_Decision__c/fields/Reason__c.field-meta.xml": "a8c76fdd813eedfaba8bb77f7ed05a1b8d56e9ef592393daff608dfac3d3e9c8",
+      "force-app/main/default/objects/P09_Decision__c/fields/RequestKey__c.field-meta.xml": "b21d379bc1d24afdae49f6a8bb66d6f75257468772304346ec1a62cc9a4ee6fa",
+      "force-app/main/default/objects/P09_Decision__c/fields/Result__c.field-meta.xml": "25bf2aa2770d912352baec909d497dfd15b3729acce778f686b51eadb3f9afbd",
+      "force-app/main/default/objects/P09_Decision__c/fields/Revision__c.field-meta.xml": "1b2ed8e615db8bd07d8e5bb3fe0dea23f5ab36a47eb185753ddcd05755ff54ea",
+      "force-app/main/default/objects/P09_Decision__c/fields/TargetTeam__c.field-meta.xml": "490cae2ebf749f7b34bff947254beefedf8ceb27d3f98c6e05c482c2068f1612",
+      "force-app/main/default/objects/P09_Decision__c/fields/Values__c.field-meta.xml": "326ac03994f4d7fd6d926c002122422082d02500bc11f74ae62ae5f44fc3d977",
+      "force-app/main/default/objects/P09_Decision__c/listViews/P09_All.listView-meta.xml": "276ce8d077c9878bc1513bbdecf4ceab5af39b8b63601c8da114664aae4c9cf0",
+      "force-app/main/default/objects/P09_Decision__c/sharingReasons/P09_Responsible__c.sharingReason-meta.xml": "45728d3c48b94f232593f038fe6f543806471bd717bdfbbbf3515f4ce1b3c0c0",
+      "force-app/main/default/objects/P09_Policy__mdt/P09_Policy__mdt.object-meta.xml": "d475b9efcc2745b8135c521c8f23948863ddbeec0e3bf2b30702dee2ad947053",
+      "force-app/main/default/objects/P09_Policy__mdt/fields/AcceptanceHours__c.field-meta.xml": "deaf1efd2940c8c11aa786d1c4a5cbe9f549ef234e59bf8dbedf87fb6d6f9fb1",
+      "force-app/main/default/objects/P09_Policy__mdt/fields/ClosedStatuses__c.field-meta.xml": "a551b6b7c629818e4c8be23b9f0cb921c93e8fdbaa1dde7317f84ac0938b2645",
+      "force-app/main/default/objects/P09_Policy__mdt/fields/FollowupHours__c.field-meta.xml": "3f9e7466f04416f83d11deee22ae01bd455e2e8ccd3dcd63482902a221825d78",
+      "force-app/main/default/objects/P09_Policy__mdt/fields/Version__c.field-meta.xml": "bc82634966ffd4504022cae5c6b0610ef7ddf428cb7e0e50c05666dff6a674a5",
+      "force-app/main/default/permissionsets/P09_Administrator.permissionset-meta.xml": "3d0766c696e6f07a05e3bb600d987ae4c8b53a38597f89a8eb61f4078ef60a52",
+      "force-app/main/default/permissionsets/P09_ApiAccess.permissionset-meta.xml": "8b797adff3744a3da38ad1f5bceb04649b4405bef6ad9efd7446562737311326",
+      "force-app/main/default/permissionsets/P09_Automation.permissionset-meta.xml": "2f23ed9e61d57a3148856fa1cf1ecfde2cac2451256c18f3a2219d128d3a2309",
+      "force-app/main/default/permissionsets/P09_Operator.permissionset-meta.xml": "a998afdbf72c68b032d9d36b7c33ae54d904341671d6493aeb3a745a6bb84815",
+      "force-app/main/default/permissionsets/P09_Receiver.permissionset-meta.xml": "f97db5074dfae40ffe2ac7c6a7ecdf1a8035625c97dc4a7da53c55b02ecf5631",
+      "force-app/main/default/permissionsets/P09_Supervisor.permissionset-meta.xml": "d8befd0d221ab34fc247eb7db6058310e96a4d3cdd5c51d80b08ee5390c70ccb",
+      "force-app/main/default/queues/P09_Incidents.queue-meta.xml": "7818de02957d63b52525146dc37cf3e571aecea945989731dd068723b7891f8f",
+      "force-app/main/default/queues/P09_Team_A.queue-meta.xml": "e7e9b6f8d48dc3c2f0d5f454e35c21bc7d0a7bbc8917fe8948d168111830493b",
+      "force-app/main/default/queues/P09_Team_B.queue-meta.xml": "38a3f2d9cd4d99916d5402dc4c71aaf37fc14bd140e794f2f7a964332c6195d1",
+      "force-app/main/default/quickActions/Lead.P09_Accept.quickAction-meta.xml": "cdc9dbfe4882b98d845c55eb9df74f097837312c68c21c9248e9c066d5c6ab56",
+      "force-app/main/default/quickActions/Lead.P09_Followup.quickAction-meta.xml": "d4c606de876134437dd0618f9de8dca894f3a54ff4bff65ce8329792055d64cd",
+      "force-app/main/default/quickActions/Lead.P09_Process.quickAction-meta.xml": "bd65e6b5a71b036e770ccee876f906349373282e69e5a3834e050557b770cf17",
+      "force-app/main/default/tabs/P09_CommercialActions.tab-meta.xml": "05fadcda6db9b9428913456b61b37457e5a93271bea09f73ca1dec8ba579ac3f",
+      "force-app/main/default/tabs/P09_Commercial__c.tab-meta.xml": "8b304297beeb8d0190d0cdd239450d817d8568ee0edfbcfb28531ed9edd7043c",
+      "force-app/main/default/tabs/P09_Decision__c.tab-meta.xml": "8b304297beeb8d0190d0cdd239450d817d8568ee0edfbcfb28531ed9edd7043c",
+      "force-app/main/default/tabs/P09_Supervision.tab-meta.xml": "1406702df40823b2d31919c0fbeb16f989f0626b4e7bcd5521b7099e3a0f888f",
+      "force-app/main/default/triggers/P09_CommercialGuard.trigger": "c2f3361dcd9bc3d53ae08a1bbe6ea75ec205600afd85f199a74a9152ec8a666c",
+      "force-app/main/default/triggers/P09_CommercialGuard.trigger-meta.xml": "a3e43179c2993dfc4f58f9b9eee0a1374ee3bdce7aac9280d9799491c782324d",
+      "force-app/main/default/triggers/P09_DecisionGuard.trigger": "b8c1e2130c5e59bad70b6a52bdfb5f8f01b0ce8edaf867a179eeade768043a20",
+      "force-app/main/default/triggers/P09_DecisionGuard.trigger-meta.xml": "a3e43179c2993dfc4f58f9b9eee0a1374ee3bdce7aac9280d9799491c782324d",
+      "force-app/main/default/triggers/P09_LeadGuard.trigger": "d2327afbbe793a55a2b7eb0d1d99b085f7d411810a7d56c6ce3c810a7fe89815",
+      "force-app/main/default/triggers/P09_LeadGuard.trigger-meta.xml": "a3e43179c2993dfc4f58f9b9eee0a1374ee3bdce7aac9280d9799491c782324d",
+      "force-app/main/default/triggers/P09_TaskGuard.trigger": "66a65b6274e647c858e5d148f968558ad7e26c3e8a950ef375e65a97808a1133",
+      "force-app/main/default/triggers/P09_TaskGuard.trigger-meta.xml": "a3e43179c2993dfc4f58f9b9eee0a1374ee3bdce7aac9280d9799491c782324d",
+      "manifest/inspection.xml": "7717ed1f9ca29e4dfda7da81661577107003c78859ddc315b28122f3ac646feb",
+      "manifest/package.xml": "e568f486a4bbc71996237e23b0aede6c644a159eafa96f0410c3d470b5607568",
+      "package-lock.json": "2ee287bb22eacbf8edeb2fca45a5d33ecfbaa6911969122cb14bee88a50c4a76",
+      "package.json": "3561c74cd6c1a785c05375cc0306a59f43d0ef42b1d38b616c252709b889fef2",
+      "scripts/apex/demo-cleanup.apex": "fa6e97dd20914d52bb8ce60e883c8130bbce522f33d25ec3095cddb59d9a6ed2",
+      "scripts/apex/demo-load.apex": "5773fa64fe45dbb9432106bc3d78fcddcf6beec628361d984e2e69e2b1f92066",
+      "scripts/apex/demo-process.apex": "fd0ebce26b3e601a01447629dc5e686c93244297cca0ce36e6a8fb3932855aa9",
+      "scripts/apex/enable-commercial.apex": "2c5db02f1c21e5502baa5201b4b1ceba234c4d0d72025ebfea393e06f0eb4818",
+      "scripts/apex/install-review.apex": "444e4ebbdf60ed8ecd206a32a094ded9458b1f926b6976a8f56e789e81202884",
+      "scripts/apex/pause-review.apex": "1e4dc9bca136a3f3a8aea4490f2add9f941d1f29100108c410a33a7a3f37be1c",
+      "scripts/check_apex.cjs": "4bd0b5cb93944bb37ee5c163866a23b12b91c43e523d8d76c73d85e89bb769fc",
+      "scripts/check_package.py": "649563d0f88eaddebcaca0514e5e81051080a8a8d2fa097f282953e36e07d689",
+      "scripts/concurrency.py": "f90947bbdac0cd94e5a30860e6dc5227abc7f7572f5a0bcaaba332276a394877",
+      "scripts/demo_engagement.py": "695fada8388b6a404b809e1994c5b64cd0128aeb4893ad63e8a5dc865e62d877",
+      "scripts/demo_final.py": "cdf5454a4ea0597ffca133ce7879ca419ef66793a6ed053b5d1dc7caa3f5a648",
+      "scripts/demo_supervision.py": "9282bdc3a3605f04d30ef2a3d4598a603a4a9584a494946f2fdcb08f9bc560da",
+      "scripts/engagement_race.py": "2d17ebd9bb332d1db44e97e4da732d0faddb05d3dd64af0c021b457bc5e70ecf",
+      "scripts/isolated_env.py": "b8b6e0b92c76be65771cb48cdbc5319ab08011b030ae09f0811e46cdebc1538d",
+      "scripts/isolated_validation.cjs": "40408425416c2284bb445112cee07659d69500a5c43301c2c96f10e65e56b309",
+      "scripts/p09.py": "b0566b5e7f1a8f85ef66fea41e9709ea277b8edc70a8db1e7116167c64a2b6b2",
+      "scripts/seed_supervision_races.py": "dbb9746fc598829d629a7906e7f2d9dd796b6c5fcb3b06cc2e5c876b93fecab2",
+      "scripts/supervision_race.py": "13a1431a1ec4b2ef8178c015a14726161403faae5da3ecbb4741a9125ac7e633",
+      "scripts/validation_target.py": "f574699df324f088c9c20876a2a6585327d47a9eaff56e2559a13cdcdc6376c6",
+      "sfdx-project.json": "16ff7475e5c955c4796e128a2ad925cef2c59e00c176679a493a13a88b05a2f5",
+      "tests/test_installation.py": "e5b58b7f6bfc3c5f4679333cdc397c590acfb54a33511157cc4f019bf122eb48",
+      "tests/test_isolated_preparation.py": "639ff647840bd052a0cdff2c1b55c61d8de9bd4cefcac65133d029e5a1a8ee8b",
+      "tests/test_isolated_target.py": "7bfae1c62fdce75a8815339dcaa89fce2867bc68c30e96ff2aee5edb3e57c93e",
+      "tests/test_isolated_users.py": "568ace1a3d9b2b57457f1dbcc17c9261490dd591313176f7a854c97bcef0a13b",
+      "tests/test_metadata.py": "43014eae260de05f6c70189172a22241f9f137faf0b46257dc21d6846056a48a",
+      "tests/test_operations.py": "845aa063198c1cea8c7f87d26ec01c07d3f5cc72dc4a2d40ddb1d9b68559b75b",
+      "tests/test_race.py": "92890af9078a695b928eed9835a476c85ddc85f2126ad396ed0b04aaa3ead980",
+      "tests/test_supervision_race.py": "107b103aa01d39e00d20b4c078d1e3bb36b11a27b183c4bd74eee04a6f619868",
+      "validation-access/mdapi/objects/Lead.object": "ddc3b7ea556ded564e8ed24c02fb9ef1bf33718e2ceafe9884a47800298f4be9",
+      "validation-access/mdapi/package.xml": "8daef989dc12b5a7e63aaa2351048f64f4ef357e9d36ee69bda1fddf5880b7be",
+      "validation-access/mdapi/sharingRules/Lead.sharingRules": "ddaae0f3bda8528fb29c45370f2c9a2df23432316f87c54f16962ff03d8dbbc5"
+    }
+  }
+}

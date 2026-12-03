@@ -1,0 +1,13 @@
+{
+  "orgName": "P09 Validation V1",
+  "edition": "Enterprise",
+  "description": "P09 isolated acceptance validation; fictitious data only.",
+  "hasSampleData": false,
+  "adminEmail": "p09-validation-admin@example.invalid",
+  "language": "en_US",
+  "objectSettings": {
+    "lead": {
+      "sharingModel": "private"
+    }
+  }
+}

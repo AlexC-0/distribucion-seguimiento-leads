@@ -29,6 +29,19 @@ class RaceEvaluation(unittest.TestCase):
         self.after['OwnerId']='other';self.assertFalse(self.result(self.success,self.rejected,[self.task])['passed'])
         self.after['OwnerId']='actor';self.after['P09_AcceptedAt__c']='other-date';self.assertFalse(self.result(self.success,self.rejected,[self.task])['passed'])
 
+    def test_distinct_acceptance_requires_winner_actor_and_dates(self):
+        before={'Id':'lead','OwnerId':'queue'}
+        after={'Id':'lead','OwnerId':'a','P09_AcceptedBy__c':'a','P09_AcceptedAt__c':'at','P09_AcceptanceValid__c':True}
+        event={'Actor__c':'a','FinalOwner__c':'a','OccurredAt__c':'at'}
+        good={'isSuccess':True,'outputValues':{'leadId':'lead','status':'ACCEPTED'}}
+        conflict={'isSuccess':False,'errors':[{'message':'el lead ya no está disponible o su acceso/propietario cambió'}]}
+        def check(events, final=after):
+            return evaluate('accept',['a','b'],before,final,[],events,[{'response':good},{'response':conflict}],True)['passed']
+        self.assertTrue(check([event]))
+        self.assertFalse(check([{**event,'Actor__c':'b'}]))
+        self.assertFalse(check([event],{**after,'P09_AcceptedAt__c':'different'}))
+        self.assertFalse(check([event,event]))
+
     def test_native_lead_requests_disable_implicit_assignment_only(self):
         from unittest.mock import patch
         from engagement_race import http

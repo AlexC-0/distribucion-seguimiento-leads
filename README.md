@@ -2,7 +2,7 @@
 
 Circuito Salesforce para clasificar leads ficticios, enviarlos a una cola elegible y mantener una gestión comercial verificable: aceptación expresa, actuaciones completadas, vencimientos, supervisión y reasignación con motivo.
 
-**Estado V1: implementada con validación pendiente.** El destino comprobado es una Developer Edition compartida identificada como `p09-leads-dev`. Faltan sesiones persistentes de acceso mínimo, la carrera entre dos comerciales distintos y la denegación sobre un Lead realmente inaccesible. Véanse [estado](docs/STATUS.md) y [matriz de los nueve criterios](docs/evidence/phase4-results.md).
+**Estado V1: candidata al cierre.** Primera instalación y validación completadas en `p09-validation`, scratch org Enterprise independiente con Lead privado y tres actores restringidos separados de administración. Caduca el 2 de enero de 2027. Véanse [estado](docs/STATUS.md) y [matriz de los nueve criterios](docs/evidence/isolated-validation-results.md).
 
 ## Usuarios y recorrido
 
@@ -41,13 +41,13 @@ python scripts/check_package.py
 
 [INSTALLATION](docs/INSTALLATION.md) explica autenticación explícita, inspección, configuración inicial, actualización, repetición y retirada. No se incluye configuración privada en las fuentes.
 
-La [guía de demostración](docs/TESTING_AND_DEMO.md#demostración-final-independiente) usa cinco claves `P09-FINAL-`, diferentes de las demos anteriores. Repetir su carga conserva propietarios, aceptaciones, seguimientos y plazos. Los vencimientos de la demostración temporal utilizan pruebas aisladas; no se falsifican fechas protegidas del entorno.
+La [guía aislada](docs/ISOLATED_VALIDATION.md) reproduce las pruebas con siete ficticios `P09-RACE-ISO-` y tres actores mínimos separados. El conjunto histórico de cinco claves `P09-FINAL-` conserva su [procedimiento](docs/TESTING_AND_DEMO.md#demostración-final-independiente). Repetir cargas conserva asignaciones, actuaciones e historial. Los vencimientos controlados utilizan tests; no se falsifican fechas protegidas persistentes.
 
 ## Verificaciones y límites
 
 Las evidencias distinguen comprobaciones locales, validación de despliegue, actualización sobre el destino existente y primera instalación. Una conversión local o una actualización correcta no acreditan una primera instalación en una organización vacía. La demostración administrativa tampoco acredita permisos restringidos.
 
-Los resultados actuales, las carreras ejecutadas y sus límites figuran en [evidencias finales](docs/evidence/phase4-results.md). Las evidencias históricas conservan sus fechas. La [ficha técnica](docs/PROJECT_EVIDENCE.md) reúne decisiones, resultados y material de presentación.
+Los resultados actuales —162 componentes, 46 métodos Apex, 56 pruebas locales, carrera A/B, interfaz por función y 31 denegaciones persistentes— y sus límites figuran en [validación aislada](docs/evidence/isolated-validation-results.md). Las evidencias históricas conservan sus fechas. La [ficha técnica](docs/PROJECT_EVIDENCE.md) reúne decisiones, resultados y material de presentación.
 
 ## Mapa
 
@@ -56,3 +56,6 @@ Los resultados actuales, las carreras ejecutadas y sus límites figuran en [evid
 - `scripts` y `tests`: operaciones delimitadas, demostración y comprobaciones.
 - `docs`: contrato, permisos, instalación y evidencias.
 - `.local`: configuración, resultados e identidades privadas, excluidos de Git.
+
+
+La [guía de scratch org](docs/ISOLATED_VALIDATION.md) permite recrear el entorno Enterprise e identidades mínimas. Sus resultados se mantienen separados de la Developer Edition compartida `p09-leads-dev`, que conserva 17 Leads, 12 Tasks y su planificación. Los metadatos Private exclusivos de validación no forman parte del manifiesto habitual.

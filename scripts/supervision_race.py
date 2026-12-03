@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timezone,timedelta
 from threading import Barrier
 from engagement_race import session,http,invoke,state,response_kind
-from p09 import query,records_without_transport,LOCAL
+from p09 import evidence_dir, query,records_without_transport,LOCAL
 
 MODES=['reassign','reassign-repeat','reassign-accept','followup-reassign','review-followup','review-accept']
 
@@ -53,11 +53,13 @@ def run(mode,org_a,org_b,lead_id):
     evaluation['historyPreserved']=history_preserved
     if not history_preserved:evaluation.update({'passed':False,'classification':'INCONSISTENT_HISTORY'})
     report={'mode':mode,'actors':actors,'sameActor':actors[0]==actors[1],'before':before,'after':after,'requests':requests,'newTasks':tasks,'newAcceptances':accepts,'newReassignments':reassigns,'newReviews':reviews,'overlappingRequests':overlap,'evaluation':evaluation,'passed':evaluation['passed'],'scope':'Transacciones REST independientes; solapamiento CLI no acredita contención servidor ni todos los intercalados.'}
-    path=LOCAL/('supervision-race-'+mode+'-'+lead_id+'.json');path.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8');print(json.dumps({'mode':mode,'sameActor':report['sameActor'],**evaluation,'evidence':str(path.relative_to(LOCAL.parent))}))
+    path=evidence_dir()/('supervision-race-'+mode+'-'+lead_id+'.json');path.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8');print(json.dumps({'mode':mode,'sameActor':report['sameActor'],**evaluation,'evidence':str(path.relative_to(LOCAL.parent))}))
     if not evaluation['passed']:raise RuntimeError('Ensayo fallido o inconcluso; consultar evidencia.')
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=MODES,required=True);parser.add_argument('--org-a',required=True);parser.add_argument('--org-b',required=True);parser.add_argument('--lead-id',required=True);a=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=MODES,required=True);parser.add_argument('--org-a',required=True);parser.add_argument('--org-b',required=True);parser.add_argument('--lead-id',required=True);parser.add_argument('--target-config');a=parser.parse_args()
+    from p09 import select_target_config
+    select_target_config(a.target_config)
     import re
     if not re.fullmatch(r'00Q[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?',a.lead_id):parser.error('Identificador de Lead no válido.')
     run(a.mode,a.org_a,a.org_b,a.lead_id)

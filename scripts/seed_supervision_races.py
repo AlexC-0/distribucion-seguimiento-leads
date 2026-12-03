@@ -2,7 +2,7 @@
 import argparse,json
 from demo_supervision import ensure_leads,check_action,snapshot
 from engagement_race import session,state
-from p09 import LOCAL
+from p09 import evidence_dir, LOCAL
 
 def run(org):
     context=session(org)
@@ -14,6 +14,8 @@ def run(org):
     for mode in ['followup-reassign','review-followup']:
         id_value=ids[mapping[mode]]
         if not state(org,id_value)['P09_AcceptedAt__c']:check_action(context,'P09_AcceptAction',snapshot(org,id_value))
-    result={mode:ids[key] for mode,key in mapping.items()};(LOCAL/'phase3-race-leads.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8');print(json.dumps({'prepared':len(result),'evidence':'.local/phase3-race-leads.json'}))
+    result={mode:ids[key] for mode,key in mapping.items()};(evidence_dir()/'phase3-race-leads.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8');print(json.dumps({'prepared':len(result),'evidence':'.local/phase3-race-leads.json'}))
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);run(parser.parse_args().org)
+    parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);parser.add_argument('--target-config');args=parser.parse_args()
+    from p09 import select_target_config
+    select_target_config(args.target_config);run(args.org)

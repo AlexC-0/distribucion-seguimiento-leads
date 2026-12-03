@@ -2,6 +2,8 @@
 
 Los comandos se ejecutan desde la raíz de P09 y usan un alias explícito. El remoto es `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. El desarrollo comprobado usa `p09-leads-dev`, alias propio de la Developer Edition abierta y compartida con proyectos anteriores.
 
+Para una primera instalación y validación con actores mínimos, seguir la [guía aislada](ISOLATED_VALIDATION.md). Su instalación adapta la política en una copia fuente al destino; no usar el despliegue habitual para reinstalar la política compartida en la scratch org. Los [resultados aislados](evidence/isolated-validation-results.md) acreditan la instalación y la candidatura V1. Los pasos generales siguientes conservan el procedimiento del destino compartido.
+
 ## 1. Identificar e inspeccionar
 
 El destino debe estar designado para P09 y ser Developer Edition o sandbox. No usar una organización de otro proyecto solo porque esté autenticada. Si es compartida, confirmar qué identidades propias P09 pueden utilizarse; no crear o desactivar usuarios ajenos ni cambiar sus licencias.
@@ -191,4 +193,9 @@ Repetir carga inserta solo ausentes; repetir habilitación conserva su valor; re
 
 No se ejecuta limpieza para demostrar instalación. `cleanup` sigue limitado a las cuatro claves antiguas exactas; excluye P09-FINAL y P09-RACE. Para retirar esos conjuntos, inventariar primero sus IDs, Tasks y decisiones y preparar una retirada expresamente delimitada. No borrar por un prefijo amplio. La retirada de metadatos requiere otro plan de dependencias y retención; no se incluyen comandos de eliminación global. Retirar la planificación propia o accesos P09 exige verificar sus identidades y conservar trabajos/asignaciones ajenos.
 
-La entrega 4 distingue expresamente en [sus resultados](evidence/phase4-results.md) conversión local, validación, actualización y primera instalación. Una primera instalación limpia permanece pendiente cuando no existe un destino aislado autorizado disponible.
+La entrega 4 distingue expresamente en [sus resultados](evidence/phase4-results.md) conversión local, validación, actualización y primera instalación. La primera instalación quedó pendiente en aquella entrega; la [validación aislada posterior](evidence/isolated-validation-results.md) ya la acredita en un destino vacío autorizado.
+
+
+## Entorno aislado de validación
+
+La creación y primera instalación en scratch org se describen en [ISOLATED_VALIDATION](ISOLATED_VALIDATION.md). Su configuración y metadatos de acceso permanecen separados del destino compartido y de este manifiesto habitual. --target-config selecciona expresamente el archivo privado alternativo y conserva el comportamiento anterior cuando se omite.

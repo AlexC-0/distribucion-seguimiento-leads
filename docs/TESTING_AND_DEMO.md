@@ -2,7 +2,7 @@
 
 ## Resultados y alcance
 
-Los [resultados finales](evidence/phase4-results.md) registran la entrega actual; los resultados de [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md) conservan sus fechas y alcance. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
+La [validación aislada](evidence/isolated-validation-results.md) registra el estado actual. Los [resultados de entrega 4](evidence/phase4-results.md) conservan su alcance compartido; los resultados de [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md) conservan sus fechas y alcance. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
 
 ```powershell
 npm test
@@ -91,7 +91,7 @@ Cada ensayo usa un ficticio identificado P09-RACE o una de las cuatro demos; ace
 
 Para aceptación, con dos actores distintos debe haber una transición y un conflicto; con el mismo actor, dos respuestas correctas y un solo evento. Para seguimiento repetido debe existir una sola Task. Distribución frente a aceptación debe conservar propietario y aceptación. El último modo intenta una transferencia ordinaria protegida: su rechazo acredita ese guard, no una reasignación supervisada autorizada ni un bypass administrativo.
 
-Los resultados actuales figuran por modo en las evidencias. La carrera con dos comerciales distintos sigue pendiente por falta de identidades compatibles disponibles. El procedimiento `scripts/concurrency.py` anterior sigue destinado solo a distribución con administración; no sustituye estos escenarios de la entrega 2.
+Los resultados actuales figuran por modo en las evidencias. La carrera histórica del entorno compartido usó el mismo actor. La validación aislada posterior sí acredita A/B persistentes distintos, con un ganador y un conflicto recuperable. El procedimiento `scripts/concurrency.py` anterior sigue destinado solo a distribución con administración; no sustituye estos escenarios de la entrega 2.
 
 ## Conservación de la organización
 
@@ -191,3 +191,12 @@ WAIT conserva su plazo real desde la distribución. Para observar posteriormente
 5. Para demostrar restricciones reales, utilizar sesiones comerciales/responsable separadas y repetir las denegaciones directas de C7. La sesión administrativa de las evidencias actuales queda identificada como tal.
 
 La aceptación de los nueve criterios, la planificación observada y los límites de concurrencia están en [phase4-results](evidence/phase4-results.md).
+
+
+## Validación aislada completada
+
+La [guía reproducible](ISOLATED_VALIDATION.md) utiliza siete ficticios P09-RACE-ISO-, cuatro identidades reales y acceso privado propio de la scratch org. No requiere reconvertir usuarios ni modificar la compartición compartida.
+
+Resultados: 56 pruebas locales, 27 fuentes Apex sin errores de sintaxis, conversión 85 archivos/162 miembros; primera instalación 162 componentes/46 métodos y regresión final 46/46, cobertura propia 673/686. Las cuatro clases finales se ejecutan secuencialmente para evitar la colisión observada de GroupMember en testSetup. Los fixtures mínimos realizan las acciones de negocio; una identidad transaccional administrativa solo prepara compartición acotada de esos fixtures.
+
+JOURNEY se completó por interfaz A → responsable → B con dos Tasks cerradas; INELIGIBLE completa el circuito API con cinco reenvíos conservados. La matriz negativa contiene 31 casos y un Lead existente inaccesible a ambos comerciales. La carrera A/B deja una aceptación y un evento; B puede perder acceso legítimamente sin ampliar sus permisos. La planificación aislada disparó tanto una sonda como su horario diario real y ambos lotes terminaron sin errores. [Matriz C1–C9 y evidencia pública](evidence/isolated-validation-results.md).

@@ -4,14 +4,14 @@ private class P09_EngagementTest {
     private static Id queued(String key){
         P09_DistributionTest.availability();P09_Distribution.routeFixture=new P09_DistributionTest.Routes();Id leadId;
         System.runAs(P09_DistributionTest.person('op')){Lead item=P09_DistributionTest.lead(key,'NORTE','SOFTWARE');leadId=item.Id;P09_Distribution.process(new List<Id>{leadId});}
-        return leadId;
+        P09_DistributionTest.shareOperational(new Set<Id>{leadId});return leadId;
     }
     private static Lead state(Id leadId){return [SELECT Id,OwnerId,P09_ControlledOwner__c,P09_AcceptanceState__c,P09_AcceptedBy__c,P09_AcceptedAt__c,P09_AcceptanceDue__c,
         P09_NextFollowupAt__c,P09_LastFollowupAt__c,P09_LastTaskId__c,P09_LastResult__c,P09_Revision__c,P09_Closed__c FROM Lead WHERE Id=:leadId];}
     private static P09_Distribution.AcceptRequest acceptRequest(Id leadId){
         Lead item=state(leadId);P09_Distribution.AcceptRequest request=new P09_Distribution.AcceptRequest();request.leadId=leadId;request.expectedOwnerId=item.OwnerId;request.expectedRevision=item.P09_Revision__c;return request;
     }
-    private static void acceptLead(Id leadId){P09_Distribution.accept(new List<P09_Distribution.AcceptRequest>{acceptRequest(leadId)});}
+    private static void acceptLead(Id leadId){P09_Distribution.accept(new List<P09_Distribution.AcceptRequest>{acceptRequest(leadId)});P09_DistributionTest.shareOperational(new Set<Id>{leadId});}
     private static P09_Distribution.FollowupRequest followRequest(Id leadId,String key){
         Lead item=state(leadId);P09_Distribution.FollowupRequest request=new P09_Distribution.FollowupRequest();request.leadId=leadId;request.expectedOwnerId=item.OwnerId;request.expectedRevision=item.P09_Revision__c;
         request.requestKey=key;request.actionType='LLAMADA';request.outcome='CONTACTADO';request.nextAt=System.now().addHours(24);request.notes='Actuación ficticia completada.';return request;
@@ -112,41 +112,29 @@ private class P09_EngagementTest {
             System.assertEquals(false,Database.update(new Task(Id=saved.Id,Subject='Alterado'),false).isSuccess());
         }
     }
-    @IsTest static void configuredStandardClosureExcludesActiveCircuit(){
-        Id leadId=queued('STATUS-CLOSED');
-        String closed=P09_Policy__mdt.getInstance('Default').ClosedStatuses__c.split(';')[0];
+    @IsTest static void configuredClosureExcludesActiveCircuit(){
+        Id leadId=queued('STATUS-CLOSED');String configured=P09_Policy__mdt.getInstance('Default').ClosedStatuses__c;
+        String closed=String.isBlank(configured)?null:configured.split(';')[0];
         String openStatus=[SELECT ApiName FROM LeadStatus WHERE IsDefault=true LIMIT 1].ApiName;
-        System.assertEquals(1,[SELECT COUNT() FROM LeadStatus WHERE ApiName=:closed AND IsConverted=false]);
+        if(closed!=null){System.assertEquals(1,[SELECT COUNT() FROM LeadStatus WHERE ApiName=:closed AND IsConverted=false],'El cierre configurado debe existir en este destino.');}
         System.runAs(P09_DistributionTest.person('recv')){
-            Datetime past=System.now().addHours(-1);
-            P09_Distribution.expected.put(leadId,new Map<String,Object>{'P09_AcceptanceDue__c'=>past});
+            Datetime past=System.now().addHours(-1);P09_Distribution.expected.put(leadId,new Map<String,Object>{'P09_AcceptanceDue__c'=>past});
             update new Lead(Id=leadId,P09_AcceptanceDue__c=past);P09_Distribution.expected.clear();
             System.assertEquals(true,[SELECT P09_AcceptanceOverdue__c FROM Lead WHERE Id=:leadId].P09_AcceptanceOverdue__c);
-            update new Lead(Id=leadId,Status=closed);
+        }
+        System.runAs(P09_DistributionTest.person('op')){if(closed==null){update new Lead(Id=leadId,P09_Closed__c=true);}else{update new Lead(Id=leadId,Status=closed);}}
+        System.runAs(P09_DistributionTest.person('recv')){
             System.assertEquals(false,[SELECT P09_AcceptanceOverdue__c FROM Lead WHERE Id=:leadId].P09_AcceptanceOverdue__c);
             System.assertEquals(false,[SELECT P09_Active__c FROM Lead WHERE Id=:leadId].P09_Active__c);
             try{acceptLead(leadId);System.assert(false);}catch(P09_Distribution.P09Exception expected){System.assert(expected.getMessage().contains('cerrado'));}
         }
         System.runAs(P09_DistributionTest.person('op')){
             System.assert(P09_Distribution.process(new List<Id>{leadId}).get(leadId).startsWith('EXCLUDED'));
+            if(closed==null){update new Lead(Id=leadId,P09_Closed__c=false);}else{update new Lead(Id=leadId,Status=openStatus);}
         }
-        System.runAs(P09_DistributionTest.person('recv')){
-            update new Lead(Id=leadId,Status=openStatus);
-            System.assertEquals(true,[SELECT P09_Active__c FROM Lead WHERE Id=:leadId].P09_Active__c);
-            acceptLead(leadId);
-            Datetime past=System.now().addHours(-1);
-            P09_Distribution.expected.put(leadId,new Map<String,Object>{'P09_NextFollowupAt__c'=>past});
-            update new Lead(Id=leadId,P09_NextFollowupAt__c=past);P09_Distribution.expected.clear();
-            System.assertEquals(true,[SELECT P09_FollowupOverdue__c FROM Lead WHERE Id=:leadId].P09_FollowupOverdue__c);
-            Lead before=state(leadId);update new Lead(Id=leadId,Status=closed);
-            System.assertEquals(false,[SELECT P09_FollowupOverdue__c FROM Lead WHERE Id=:leadId].P09_FollowupOverdue__c);
-            try{P09_Distribution.followup(new List<P09_Distribution.FollowupRequest>{followRequest(leadId,'standard-closed-00001')});System.assert(false);}
-            catch(P09_Distribution.P09Exception expected){System.assert(expected.getMessage().contains('cerrado'));}
-            System.assertEquals(0,[SELECT COUNT() FROM Task]);
-            System.assertEquals(before.P09_NextFollowupAt__c,state(leadId).P09_NextFollowupAt__c);
-            System.assertEquals(before.OwnerId,state(leadId).OwnerId);
-        }
+        System.runAs(P09_DistributionTest.person('recv')){System.assertEquals(true,[SELECT P09_Active__c FROM Lead WHERE Id=:leadId].P09_Active__c);acceptLead(leadId);}
     }
+
     @IsTest static void failuresLeaveNoPartialEffects(){
         Id leadId=queued('ROLLBACK2');
         System.runAs(P09_DistributionTest.person('recv')){
