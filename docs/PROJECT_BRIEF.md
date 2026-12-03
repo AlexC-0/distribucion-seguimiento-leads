@@ -1,6 +1,6 @@
 # Alcance y contrato V1
 
-P09 pertenece a CHAMBA DIARIA y mantiene carpeta, repositorio, metadatos y datos propios. Las entregas 1 y 2 cubren distribución, aceptación y seguimiento sobre Lead estándar.
+P09 pertenece a CHAMBA DIARIA y mantiene carpeta, repositorio, metadatos y datos propios. La V1 implementa distribución, aceptación, seguimiento, supervisión y reasignación sobre Lead estándar. La validación pendiente se mantiene en STATUS.
 
 ## Distribución inicial
 
@@ -15,7 +15,7 @@ La regla inactiva `P09_Distribution` se evalúa en orden, primera coincidencia:
 | 3 | SUR | SERVICIOS | P09_Team_B |
 | 4 | Cualquier combinación válida restante | | P09_Incidents |
 
-La entrada inicial conserva en incidencias el resultado interno de falta de elegibles cuando Salesforce vuelve a evaluar su regla durante el guardado. Antes de reevaluar un pendiente NO_ELIGIBLE, el servicio retira exclusivamente esa marca para obtener otra vez su candidato. La marca NO_MATCH se conserva hasta que cambien las condiciones. La política desplegada tiene versión 3: conserva las rutas y configura el cierre nativo comprobado.
+La entrada inicial conserva en incidencias el resultado interno de falta de elegibles cuando Salesforce vuelve a evaluar su regla durante el guardado. Antes de reevaluar un pendiente NO_ELIGIBLE, el servicio retira exclusivamente esa marca para obtener otra vez su candidato. La marca NO_MATCH se conserva hasta que cambien las condiciones. La política desplegada tiene versión 4: conserva las rutas y configura el cierre nativo comprobado.
 
 NORTE/SERVICIOS y SUR/SOFTWARE son combinaciones válidas sin coincidencia comercial. No son errores de formato.
 
@@ -63,14 +63,14 @@ Una clave de solicitud se mantiene durante la misma pantalla. Su huella combina 
 Deshabilitar nuevas asignaciones no elimina la aceptación ni el derecho de gestión del propietario que conserve permisos. Puede registrar seguimientos aunque la reconciliación muestre ELIGIBILITY. Una discrepancia de propietario invalida la aceptación y bloquea actuaciones. Reenviar una solicitud de cierre ya completada devuelve su resultado; no admite una actuación nueva sobre el cerrado.
 
 
-## Supervisi?n y asignaci?n vigente
+## Supervisión y asignación vigente
 
-Los vencimientos mantienen comparaci?n estricta: la fecha l?mite debe ser anterior al instante de evaluaci?n. Las f?rmulas se consultan en tiempo real; las causas detectadas y su fecha son la ?ltima evaluaci?n persistida y pueden quedar pendientes de actualizar hasta la siguiente revisi?n. No son un temporizador al segundo.
+Los vencimientos mantienen comparación estricta: la fecha límite debe ser anterior al instante de evaluación. Las fórmulas se consultan en tiempo real; las causas detectadas y su fecha son la última evaluación persistida y pueden quedar pendientes de actualizar hasta la siguiente revisión. No son un temporizador al segundo.
 
-La revisi?n conserva simult?neamente causas de propietario, elegibilidad, criterios y vencimiento aplicables. OWNER_MISMATCH tiene prioridad de presentaci?n, sin sustituir el conjunto de causas. Una aceptaci?n incompatible se invalida sin legitimar al nuevo propietario externo. La fecha es de detecci?n; no atribuye autor ni momento desconocidos del cambio. Las fechas anteriores quedan en la decisi?n.
+La revisión conserva simultáneamente causas de propietario, elegibilidad, criterios y vencimiento aplicables. OWNER_MISMATCH tiene prioridad de presentación, sin sustituir el conjunto de causas. Una aceptación incompatible se invalida sin legitimar al nuevo propietario externo. La fecha es de detección; no atribuye autor ni momento desconocidos del cambio. Las fechas anteriores quedan en la decisión.
 
-La distribuci?n original conserva candidato, valores evaluados, versi?n y fecha. La asignaci?n vigente a?ade equipo efectivo, inicio, clave y criterios de su propia decisi?n. Un traslado de equipo es expl?citamente supervisado; no cambia el fundamento anterior ni la regla nativa. El seguimiento hist?rico conserva Task, actor, fecha y resultado; el seguimiento vigente se identifica por la nueva asignaci?n.
+La distribución original conserva candidato, valores evaluados, versión y fecha. La asignación vigente añade equipo efectivo, inicio, clave y criterios de su propia decisión. Un traslado de equipo es explícitamente supervisado; no cambia el fundamento anterior ni la regla nativa. El seguimiento histórico conserva Task, actor, fecha y resultado; el seguimiento vigente se identifica por la nueva asignación.
 
-La reasignaci?n a cola elegible o persona elegible requiere motivo de 1 a 255 caracteres, propietario/revisi?n esperados y una clave de solicitud. Cambia la asignaci?n, deja aceptaci?n pendiente, fija el nuevo plazo con la pol?tica actual y retira el vencimiento operativo anterior. Un destino equivalente no renueva plazos. Reenviar la solicitud devuelve su resultado original, incluso despu?s de otra asignaci?n posterior.
+La reasignación a cola elegible o persona elegible requiere motivo de 1 a 255 caracteres, propietario/revisión esperados y una clave de solicitud. Cambia la asignación, deja aceptación pendiente, fija el nuevo plazo con la política actual y retira el vencimiento operativo anterior. Un destino equivalente no renueva plazos. Reenviar la solicitud devuelve su resultado original, incluso después de otra asignación posterior.
 
-La supervisi?n, configuraci?n y recepci?n usan permisos separados. La revisi?n programada tiene otra autorizaci?n espec?fica y contexto de lote verificable. Ninguna de estas operaciones concede recepci?n o administraci?n global impl?citas.
+La supervisión, configuración y recepción usan permisos separados. La revisión programada tiene otra autorización específica y contexto de lote verificable. Ninguna de estas operaciones concede recepción o administración global implícitas.

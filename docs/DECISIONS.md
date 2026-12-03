@@ -32,7 +32,7 @@ La entrada invocable declara `with sharing`. El servicio interno declara `withou
 
 Los triggers rechazan escrituras externas de propietario, claves y campos de auditoría de leads P09, así como edición, borrado o creación libre de historial. La autorización interna compara el valor esperado de cada campo protegido para el registro concreto. La configuración de habilitación exige `P09_Admin`. El historial es privado: su actor tiene acceso y se comparte en lectura al grupo propio de supervisión; ese grupo no concede por sí solo CRUD.
 
-Las reglas que actúan después de triggers pueden superar la protección ordinaria de OwnerId. Las fórmulas detectan esa diferencia y deshabilitan la interpretación de aceptación vigente; el procesamiento de reconciliación conserva el propietario real, marca OWNER_MISMATCH y elimina la aceptación incompatible. No existe aún un trabajo programado de reconciliación: debe invocarse expresamente.
+Las reglas que actúan después de triggers pueden superar la protección ordinaria de OwnerId. Las fórmulas detectan esa diferencia y deshabilitan la interpretación de aceptación vigente; el procesamiento de reconciliación conserva el propietario real, marca OWNER_MISMATCH y elimina la aceptación incompatible. La revisión se invoca desde la acción supervisada o desde P09_ReviewBatch mediante la planificación propia; no reasigna automáticamente.
 
 No se otorga Modify All, View All ni transferencia global para facilitar el recorrido. Los perfiles operativos mínimos se verifican con Describe y DML USER_MODE, además de runAs. El acceso efectivo real y las restricciones por registro requieren pruebas en el destino.
 
@@ -91,32 +91,45 @@ Referencia: [distribuir un Flow mediante una pestaña web](https://help.salesfor
 La política versión 3 configura el estado nativo de cierre no convertido comprobado en el destino. La fórmula P09_Active__c usa esa misma lista delimitada por punto y coma, evitando que la vista ofrezca un Lead que el servicio ya considera cerrado. Una prueba específica comprueba exclusión de distribución y aceptación, bloqueo del seguimiento y ausencia de Task o desplazamiento del vencimiento. No se modifican valores globales de Status.
 
 
-## Supervisi?n, repetici?n y reasignaci?n
+## Supervisión, repetición y reasignación
 
-P09_Distribution conserva la autoridad de escritura. La revisi?n y la reasignaci?n utilizan el mismo bloqueo de Lead que aceptaci?n y seguimiento. Tras adquirirlo se relee el estado mediante USER_MODE y se comprueban de nuevo autorizaci?n, edici?n y elegibilidad cuando corresponde. Una pantalla obsoleta produce conflicto recuperable; no hay reintentos ilimitados.
+P09_Distribution conserva la autoridad de escritura. La revisión y la reasignación utilizan el mismo bloqueo de Lead que aceptación y seguimiento. Tras adquirirlo se relee el estado mediante USER_MODE y se comprueban de nuevo autorización, edición y elegibilidad cuando corresponde. Una pantalla obsoleta produce conflicto recuperable; no hay reintentos ilimitados.
 
-La revisi?n guarda todas las causas aplicables y una firma de estado. Sin cambio real no escribe otra decisi?n ni mueve fechas. La discrepancia de propietario queda pendiente de regularizaci?n aun cuando desaparezca accidentalmente la diferencia f?sica. Se retira la aceptaci?n incompatible; los vencimientos hist?ricos se conservan en el evento de detecci?n. Actor y momento identifican al detector, no al autor desconocido del cambio externo.
+La revisión guarda todas las causas aplicables y una firma de estado. Sin cambio real no escribe otra decisión ni mueve fechas. La discrepancia de propietario queda pendiente de regularización aun cuando desaparezca accidentalmente la diferencia física. Se retira la aceptación incompatible; los vencimientos históricos se conservan en el evento de detección. Actor y momento identifican al detector, no al autor desconocido del cambio externo.
 
-La reasignaci?n guarda una clave ?nica actor/Lead/solicitud y una huella de destino y motivo. Reenviar conserva el resultado original; cambiar contenido con la misma clave es conflicto. Una nueva solicitud requiere revisi?n actual y diferencia real. Propietario, equipo efectivo, nueva fecha l?mite, invalidaci?n de aceptaci?n, evento y comparticiones se confirman juntos o se revierten.
+La reasignación guarda una clave única actor/Lead/solicitud y una huella de destino y motivo. Reenviar conserva el resultado original; cambiar contenido con la misma clave es conflicto. Una nueva solicitud requiere revisión actual y diferencia real. Propietario, equipo efectivo, nueva fecha límite, invalidación de aceptación, evento y comparticiones se confirman juntos o se revierten.
 
-Los criterios y el candidato de la distribuci?n inicial se conservan. La asignaci?n vigente tiene su propia clave y sus criterios de referencia. Los seguimientos conservan esa clave, de modo que reenviar una actuaci?n de una asignaci?n anterior no cuenta como seguimiento de la actual. No se duplica la Task como decisi?n de seguimiento.
+Los criterios y el candidato de la distribución inicial se conservan. La asignación vigente tiene su propia clave y sus criterios de referencia. Los seguimientos conservan esa clave, de modo que reenviar una actuación de una asignación anterior no cuenta como seguimiento de la actual. No se duplica la Task como decisión de seguimiento.
 
-## Evaluaci?n del Flow diario y alternativa
+## Evaluación del Flow diario y alternativa
 
-En API 65, los Flows desencadenados por programaci?n utilizan Default Workflow User. Se inspeccion? el ajuste existente en Setup y sus asignaciones: es otra identidad compartida, sin asignaciones P09. La acci?n invocable exige negocio, CRUD/FLS y acceso actual; activarla bajo esa identidad no satisface el contrato. No se cambia el usuario global, no se conceden permisos a identidades ajenas y no se desactivan comprobaciones.
+En API 65, los Flows desencadenados por programación utilizan Default Workflow User. Se inspeccionó el ajuste existente en Setup y sus asignaciones: es otra identidad compartida, sin asignaciones P09. La acción invocable exige negocio, CRUD/FLS y acceso actual; activarla bajo esa identidad no satisface el contrato. No se cambia el usuario global, no se conceden permisos a identidades ajenas y no se desactivan comprobaciones.
 
-P09_DailyReview conserva el dise?o diario en Draft. La alternativa P09_ReviewSchedule crea solo P09_DailyReview como trabajo Apex a las 07:00 en la zona del instalador. En el destino comprobado es Europe/Paris, coincidente con la hora de Madrid en las fechas verificadas. La instalaci?n repetida conserva el trabajo; una configuraci?n distinta obliga a revisi?n y no se sustituye autom?ticamente.
+P09_DailyReview conserva el diseño diario en Draft. La alternativa P09_ReviewSchedule crea solo P09_DailyReview como trabajo Apex a las 07:00 en la zona del instalador. En el destino comprobado es Europe/Paris, coincidente con la hora de Madrid en las fechas verificadas. La instalación repetida conserva el trabajo; una configuración distinta obliga a revisión y no se sustituye automáticamente.
 
-El Schedulable verifica ejecuci?n programada, identidad y nombre de su CronTrigger. Inicia P09_ReviewBatch con scope 200. El lote vuelve a comprobar P09_Automation, su contexto y AsyncApexJob; selecciona ?nicamente P09 abiertos y visibles, relee cada lote bajo bloqueo y nunca reasigna, reinicia plazos o crea Tasks. Los cambios de pol?tica no recalculan fechas comprometidas. Si falta un control, registra la inconsistencia.
+El Schedulable verifica ejecución programada, identidad y nombre de su CronTrigger. Inicia P09_ReviewBatch con scope 200. El lote vuelve a comprobar P09_Automation, su contexto y AsyncApexJob; selecciona únicamente P09 abiertos y visibles, relee cada lote bajo bloqueo y nunca reasigna, reinicia plazos o crea Tasks. Los cambios de política no recalculan fechas comprometidas. Si falta un control, registra la inconsistencia.
 
-P09_ReviewProbe permite una comprobaci?n real de planificaci?n, una sola vez, mediante el mismo Schedulable, dos minutos despu?s. Sus resultados se distinguen de la primera ejecuci?n diaria. Un debug o invocaci?n manual no se presenta como ejecuci?n programada. Los resultados efectivos se mantienen en STATUS y evidencias.
+P09_ReviewProbe permite una comprobación real de planificación, una sola vez, mediante el mismo Schedulable, dos minutos después. Sus resultados se distinguen de la primera ejecución diaria. Un debug o invocación manual no se presenta como ejecución programada. Los resultados efectivos se mantienen en STATUS y evidencias.
 
-Referencias oficiales: [ejecutor de Flows programados](https://help.salesforce.com/s/articleView?id=002471425&language=en_US&type=1), [contexto Flow](https://help.salesforce.com/s/articleView?id=platform.flow_distribute_context.htm&language=en_US), [planificaci?n Apex](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-scheduler.html), [metadatos Flow](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html).
+Referencias oficiales: [ejecutor de Flows programados](https://help.salesforce.com/s/articleView?id=002471425&language=en_US&type=1), [contexto Flow](https://help.salesforce.com/s/articleView?id=platform.flow_distribute_context.htm&language=en_US), [planificación Apex](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-scheduler.html), [metadatos Flow](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html).
 
-## Evaluaci?n estricta de carreras
+## Evaluación estricta de carreras
 
-El evaluador anterior de followup-ownerchange admit?a ambas solicitudes fallidas y ninguna Task. La versi?n actual exige respuesta v?lida de seguimiento, exactamente una nueva Task coherente, conservaci?n de propietario/aceptaci?n y rechazo expl?cito de la transferencia ordinaria. Respuestas vac?as o malformadas son inconclusas; bloqueos y pantallas obsoletas son conflictos recuperables; otros errores son fallos t?cnicos.
+El evaluador anterior de followup-ownerchange admitía ambas solicitudes fallidas y ninguna Task. La versión actual exige respuesta válida de seguimiento, exactamente una nueva Task coherente, conservación de propietario/aceptación y rechazo explícito de la transferencia ordinaria. Respuestas vacías o malformadas son inconclusas; bloqueos y pantallas obsoletas son conflictos recuperables; otros errores son fallos técnicos.
 
-Las carreras de reasignaci?n autorizada utilizan otro evaluador y contrastan decisiones, Tasks, aceptaci?n y generaci?n de asignaci?n. Una carrera solo se acredita con un resultado permitido y efectos persistidos coherentes. El solapamiento observado incluye inicio de CLI y no demuestra contenci?n del bloqueo servidor ni todos los intercalados.
+Las carreras de reasignación autorizada utilizan otro evaluador y contrastan decisiones, Tasks, aceptación y generación de asignación. Una carrera solo se acredita con un resultado permitido y efectos persistidos coherentes. El solapamiento observado incluye inicio de CLI y no demuestra contención del bloqueo servidor ni todos los intercalados.
 
 Las escrituras REST nativas de Lead y la carga ficticia de colección desactivan la asignación implícita mediante Sforce-Auto-Assign: FALSE, sin modificar reglas globales. La acción de distribución conserva su invocación Apex explícita de la regla propia; no recibe ese encabezado de supresión. Referencia: [encabezado de asignación REST](https://developer.salesforce.com/docs/platform/api-rest/guide/headers-autoassign.html).
+
+
+## Instalación, actualización y demostración final
+
+La conversión local se comprueba por contenido. El convertidor expande los campos y las razones de compartición de los objetos propios incluidos en el manifiesto; el verificador contrasta esa expansión con las fuentes y examina también los subcomponentes dentro de los XML de objeto. La presencia de package.xml o de una única clase no acredita integridad del paquete.
+
+La carga final utiliza cinco claves P09-FINAL independientes de las demos anteriores. Inserta solo ausentes y conserva fases consumidas. La falta de elegibles se obtiene deshabilitando brevemente la habilitación propia, con precondición de ser el único elegible y restauración en finally; no modifica usuarios, licencias o terceros. El historial persistente permite repetir la consulta sin depender de un informe privado previo.
+
+La habilitación inicial inserta solo si falta y conserva una disponibilidad existente. Los conjuntos de operación/administración muestran Lead y recepción muestra Lead/Task explícitamente, para evitar depender de la visibilidad de un perfil previo. Esta configuración sigue necesitando demostración con sesiones mínimas persistentes.
+
+El disparo diario se observa separadamente del lote. La raíz ScheduledApex de un horario recurrente permanece en espera para el siguiente día; CronTrigger y el Batch terminado aportan evidencias distintas. El número de fragmentos terminados no se presenta como un contador individual de Leads. La comparación administrativa, USER_MODE y UserRecordAccess concreta el alcance actual; no se extrapola a otra compartición.
+
+La primera instalación sobre un destino vacío y las sesiones persistentes restringidas requieren recursos propios autorizados. Convertir o actualizar en un entorno existente no sustituye esas comprobaciones. La ausencia de esos recursos mantiene la V1 implementada con validación pendiente, sin eliminar criterios del contrato.

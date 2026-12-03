@@ -93,3 +93,7 @@ Lead y Task ajenos a P09 permanecen en cero. Regla Standard activa, regla P09 in
 Estado final de los ficticios: 12 Leads P09 y 10 Tasks completadas. Se conservan para inspección, sin reinicio o retirada automática.
 
 Continúan pendientes: interfaz comercial persistente de mínimo acceso, carrera entre dos comerciales distintos y denegación sobre un Lead realmente inaccesible. También faltan sesiones de responsables distintos y prueba directa de solapamiento Cron/actuación; los límites de identidad y compartición no se sustituyen con una demo administrativa. El bypass externo de propietario es un fixture de tests, no una vía externa real certificada. La instalación y verificación conjunta de V1 corresponden a la siguiente entrega.
+
+## Actualización observada el 3 de diciembre de 2026
+
+La ejecución diaria que figuraba como futura en esta evidencia histórica ya tiene un resultado observado. Disparó a las 07:05:53 Europe/Paris y el Batch terminó a las 07:06:00, un fragmento y cero errores. La validación y el mantenimiento posteriores se registran separadamente en [entrega 4](phase4-results.md).

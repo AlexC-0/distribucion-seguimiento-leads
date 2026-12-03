@@ -1,16 +1,37 @@
-# P09 · Distribución y seguimiento de leads
+# Distribución y seguimiento de leads
 
-Proyecto Salesforce independiente para clasificar leads ficticios y distribuirlos a colas de equipo. Entregas 1 y 2: distribución inicial, elegibilidad, incidencias, aceptación expresa, seguimiento completado y trazabilidad. No requiere servicios adicionales de ejecución.
+Circuito Salesforce para clasificar leads ficticios, enviarlos a una cola elegible y mantener una gestión comercial verificable: aceptación expresa, actuaciones completadas, vencimientos, supervisión y reasignación con motivo.
 
-**Estado:** entorno compartido Developer Edition identificado mediante `p09-leads-dev`. Las verificaciones y limitaciones reales de ambas entregas se mantienen en [STATUS](docs/STATUS.md).
+**Estado V1: implementada con validación pendiente.** El destino comprobado es una Developer Edition compartida identificada como `p09-leads-dev`. Faltan sesiones persistentes de acceso mínimo, la carrera entre dos comerciales distintos y la denegación sobre un Lead realmente inaccesible. Véanse [estado](docs/STATUS.md) y [matriz de los nueve criterios](docs/evidence/phase4-results.md).
 
-## Requisitos
+## Usuarios y recorrido
 
-- Salesforce CLI; Node.js 22 o superior; Python 3.12 o superior.
-- Developer Edition o sandbox con Apex, Lead, colas, Flow y API 65.0 o posterior.
-- Identidades Salesforce de acceso mínimo para operación y recepción, más una identidad administrativa. No se crean usuarios ni se reasignan licencias automáticamente.
+Operación distribuye; el comercial acepta y registra seguimientos; el responsable revisa incidencias y reasigna; administración configura habilitaciones y planificación. Los permisos son aditivos y las acciones comprueban los derechos efectivos al guardar.
 
-## Comprobaciones locales
+1. Un Lead con territorio y especialidad válidos se distribuye a equipo A o B mediante una regla estándar propia e inactiva, invocada expresamente.
+2. Sin coincidencia o sin destinatario elegible queda en incidencias. Corregir la causa permite resolverlo; repetir conserva la asignación existente.
+3. El comercial acepta expresamente desde **Gestión comercial P09**. Cada seguimiento válido crea una Task completada con actor, resultado y compromiso siguiente.
+4. Las listas y **Supervisión P09** explican estado, causas, plazos y última decisión. La revisión diaria detecta incidencias sin transferir ni crear comunicaciones.
+5. Reasignar exige destino elegible y motivo. Inicia otra asignación pendiente de aceptación, conserva las Tasks anteriores y exige una nueva actuación del destinatario.
+
+## Arquitectura real
+
+| Componente | Responsabilidad |
+| --- | --- |
+| Lead y campos P09 | Datos comerciales, asignación vigente, plazos y resumen operativo |
+| Colas y regla estándar `Lead.P09_Distribution` | Única configuración de rutas; resolución por nombre estable |
+| Screen Flow, pestañas y listas nativas | Distribución, aceptación, seguimiento y supervisión, sin LWC |
+| Task | Historial de actuaciones completadas, ligado a su generación de asignación |
+| `P09_Distribution` y triggers de integridad | Autorización, CRUD/FLS, USER_MODE, bloqueo, escritura atómica y reenvíos |
+| Decisiones y habilitaciones propias | Motivo y trazabilidad inmutables; disponibilidad de recepción |
+| Política versionada | Plazos naturales 24/72 horas y estados de cierre del destino |
+| `P09_ReviewSchedule` y `P09_ReviewBatch` | Revisión diaria a las 07:00 en la zona del instalador; Flow diario conservado Draft |
+
+No hay reparto por carga, reasignación automática, avisos comerciales ni servicios externos de ejecución. La instalación conserva los ajustes compartidos del destino.
+
+## Instalar y demostrar
+
+Requisitos declarados: Node.js 22+, Python 3.12+, Salesforce CLI y Developer Edition o sandbox con Lead, Apex, Flow, colas y API 65.0. La licencia operativa admitida es Salesforce; Salesforce Platform no sustituye el acceso a Lead.
 
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
@@ -18,29 +39,20 @@ npm test
 python scripts/check_package.py
 ```
 
-El analizador Apex es una dependencia de desarrollo. Comprobar sintaxis o convertir metadatos no equivale a compilar ni ejecutar en Salesforce.
+[INSTALLATION](docs/INSTALLATION.md) explica autenticación explícita, inspección, configuración inicial, actualización, repetición y retirada. No se incluye configuración privada en las fuentes.
 
-## Instalación y recorrido
+La [guía de demostración](docs/TESTING_AND_DEMO.md#demostración-final-independiente) usa cinco claves `P09-FINAL-`, diferentes de las demos anteriores. Repetir su carga conserva propietarios, aceptaciones, seguimientos y plazos. Los vencimientos de la demostración temporal utilizan pruebas aisladas; no se falsifican fechas protegidas del entorno.
 
-Siga [INSTALLATION](docs/INSTALLATION.md) para inspeccionar y preparar el destino, desplegar solo el manifiesto P09 y configurar identidades. Después ejecute [TESTING_AND_DEMO](docs/TESTING_AND_DEMO.md).
+## Verificaciones y límites
 
-1. Crear datos ficticios con claves estables.
-2. Procesar desde la acción Flow o el procedimiento de demostración.
-3. Revisar las listas **P09 Distribuidos**, **P09 Incidencias** y la pestaña **Decisiones P09** de la aplicación **P09 Distribución de leads**.
-4. Repetir y comprobar conservación de propietario, fechas e historial.
-5. Corregir una causa pendiente y volver a procesar; una asignación existente solo se revisa.
-6. Abrir **Gestión comercial P09**, elegir un lead y aceptar su gestión expresamente.
-7. Registrar un seguimiento con resultado y siguiente fecha; consultar la Task y el vencimiento.
-8. Revisar listas de supervisi?n y causas detectadas; los vencimientos calculados son visibles antes de la revisi?n diaria.
-9. Reasignar con motivo a cola o comercial elegible; comprobar nueva aceptaci?n y seguimiento sin alterar el historial.
+Las evidencias distinguen comprobaciones locales, validación de despliegue, actualización sobre el destino existente y primera instalación. Una conversión local o una actualización correcta no acreditan una primera instalación en una organización vacía. La demostración administrativa tampoco acredita permisos restringidos.
 
-La mesa operativa utiliza componentes estándar y Flows, sin LWC. La aceptación y el seguimiento tienen acciones propias desde el registro o la mesa; consulte [PERMISSIONS](docs/PERMISSIONS.md). La supervisión de desatención y la reasignación con motivo corresponden a la siguiente entrega.
+Los resultados actuales, las carreras ejecutadas y sus límites figuran en [evidencias finales](docs/evidence/phase4-results.md). Las evidencias históricas conservan sus fechas. La [ficha técnica](docs/PROJECT_EVIDENCE.md) reúne decisiones, resultados y material de presentación.
 
-## Mapa del proyecto
+## Mapa
 
-- `force-app/main/default`: componentes exclusivamente P09 y extensiones P09 de Lead.
-- `manifest/package.xml`: despliegue explícito; `manifest/inspection.xml`: recuperación previa aislada.
-- `scripts`: operaciones delimitadas, datos ficticios y comprobaciones.
-- `tests`: contratos locales de metadatos y protección del destino.
-- `docs`: alcance, decisiones, instalación, pruebas y estado.
-- `.local`: evidencias y configuración local excluidas de Git.
+- `force-app/main/default`: componentes propios y extensiones P09 de Lead/Activity.
+- `manifest/package.xml`: despliegue explícito; `inspection.xml`: recuperación previa separada.
+- `scripts` y `tests`: operaciones delimitadas, demostración y comprobaciones.
+- `docs`: contrato, permisos, instalación y evidencias.
+- `.local`: configuración, resultados e identidades privadas, excluidos de Git.

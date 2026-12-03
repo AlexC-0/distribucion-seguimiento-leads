@@ -17,3 +17,12 @@ La sintaxis/conversion no equivale a compilacion o ejecucion Salesforce.
 Despliegue, pruebas Apex, carreras, demo y planificacion: phase3-results.md.
 Los datos de ejecuciones anteriores se conservan en phase2-results.md.
 Evidencias privadas completas en .local, excluidas de Git.
+
+
+Actualización de entrega 4, 2026-12-03 (Europe/Madrid)
+Copia de fuentes sin .local ni node_modules previos; npm ci correcto.
+Batería local final: 35 pruebas Python; sintaxis de 27 archivos Apex.
+Conversión: 85 archivos, 17 clases y Flows; 162 miembros verificados.
+Validación dry-run y actualización: 162 componentes, 46 métodos Apex,
+cero errores. La primera instalación vacía permanece pendiente.
+Detalle y límites actuales: phase4-results.md.

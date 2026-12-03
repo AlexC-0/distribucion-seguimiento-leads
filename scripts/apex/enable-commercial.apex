@@ -1,5 +1,13 @@
-// Set the explicitly selected P09 identity locally. Never infer it from the current user.
+// Copy locally and select an explicitly designated P09 identity.
 Id commercialId = null;
 System.assertNotEquals(null,commercialId,'Indique una identidad P09 activa y comprobada.');
-P09_Commercial__c setting=new P09_Commercial__c(User__c=commercialId,UserKey__c=String.valueOf(commercialId),Enabled__c=true);
-upsert setting UserKey__c;
+User selected = [SELECT Id,IsActive,UserType,Profile.UserLicense.Name FROM User WHERE Id=:commercialId];
+System.assert(selected.IsActive && selected.UserType=='Standard' && selected.Profile.UserLicense.Name=='Salesforce','Se requiere licencia Salesforce compatible con Lead.');
+String keyValue=String.valueOf(selected.Id);
+List<P09_Commercial__c> existing=[SELECT Id,User__c,Enabled__c FROM P09_Commercial__c WHERE UserKey__c=:keyValue];
+if(existing.isEmpty()){
+    insert new P09_Commercial__c(User__c=selected.Id,UserKey__c=keyValue,Enabled__c=true);
+}else{
+    System.assertEquals(selected.Id,existing[0].User__c,'La clave pertenece a otra identidad.');
+    System.debug('P09: habilitación existente conservada, incluida su disponibilidad.');
+}

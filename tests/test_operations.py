@@ -34,6 +34,12 @@ class DestinationChecks(unittest.TestCase):
         self.config['noRealCommunicationsVerified']=False;self.save()
         with patch.object(p09,'query',return_value=[{'Id':'test-org','IsSandbox':False,'OrganizationType':'Developer Edition'}]):
             with self.assertRaisesRegex(RuntimeError,'comunicaciones'):p09.target('p09-dev','seed')
+    def test_schedule_maintenance_requires_communications_review(self):
+        self.config['automationReviewComplete']=False;self.save()
+        with patch.object(p09,'query',return_value=[{'Id':'test-org','IsSandbox':False,'OrganizationType':'Developer Edition'}]):
+            for operation in ['pause-review','install-review']:
+                with self.subTest(operation=operation),self.assertRaisesRegex(RuntimeError,'automatizaciones'):
+                    p09.target('p09-dev',operation)
     def test_explicit_development_target_is_accepted(self):
         self.save()
         with patch.object(p09,'query',return_value=[{'Id':'test-org','IsSandbox':False,'OrganizationType':'Developer Edition'}]):

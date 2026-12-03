@@ -25,18 +25,27 @@ Las pruebas aisladas utilizan Minimum Access - Salesforce y comprueban Describe,
 
 ## Entrega 3
 
-| Funci?n | Conjunto | Negocio y alcance |
+| Función | Conjunto | Negocio y alcance |
 | --- | --- | --- |
-| Responsable comercial | P09_Supervisor | P09_Supervise y P09_Reassign; revisi?n y reasignaci?n de Leads accesibles/editables |
-| Revisi?n autom?tica | P09_Automation | P09_Automation; contexto Batch verificado, Leads abiertos P09 visibles para el ejecutor |
-| Configurar planificaci?n | P09_Administrator + P09_Automation | P09_Admin y P09_Automation; instalaci?n idempotente del trabajo propio |
+| Responsable comercial | P09_Supervisor | P09_Supervise y P09_Reassign; revisión y reasignación de Leads accesibles/editables |
+| Revisión automática | P09_Automation | P09_Automation; contexto Batch verificado, Leads abiertos P09 visibles para el ejecutor |
+| Configurar planificación | P09_Administrator + P09_Automation | P09_Admin y P09_Automation; instalación idempotente del trabajo propio |
 
-P09_Supervisor no concede P09_Receive, P09_Followup ni P09_Admin. Ver una acci?n o pertenecer a P09_Supervisors no sustituye permisos de negocio, CRUD/FLS o acceso al Lead. El grupo concede lectura de decisiones seg?n sus comparticiones; configurar sus miembros y el acceso nativo al Lead de forma expl?cita.
+P09_Supervisor no concede P09_Receive, P09_Followup ni P09_Admin. Ver una acción o pertenecer a P09_Supervisors no sustituye permisos de negocio, CRUD/FLS o acceso al Lead. El grupo concede lectura de decisiones según sus comparticiones; configurar sus miembros y el acceso nativo al Lead de forma explícita.
 
-La planificaci?n usa la identidad designada, activa, Standard y con licencia Salesforce. La selecci?n de lotes y la lectura posterior al bloqueo usan USER_MODE. No hay View All, Modify All ni acceso global nuevo. En un entorno con compartici?n restrictiva, comprobar qu? Leads ve y puede editar el ejecutor antes de declarar cobertura completa; no se eleva silenciosamente esa visibilidad.
+La planificación usa la identidad designada, activa, Standard y con licencia Salesforce. La selección de lotes y la lectura posterior al bloqueo usan USER_MODE. No hay View All, Modify All ni acceso global nuevo. En un entorno con compartición restrictiva, comprobar qué Leads ve y puede editar el ejecutor antes de declarar cobertura completa; no se eleva silenciosamente esa visibilidad.
 
-Las nuevas columnas Lead, v?nculos de ?ltima decisi?n y campos hist?ricos son de lectura. Solo las acciones autorizadas escriben controles. El indicador protegido de regularizaci?n permite su valor inicial false y rechaza una inicializaci?n externa true. Los campos nuevos de Task mantienen la inmutabilidad del seguimiento y distinguen la asignaci?n a la que pertenece.
+Las nuevas columnas Lead, vínculos de última decisión y campos históricos son de lectura. Solo las acciones autorizadas escriben controles. El indicador protegido de regularización permite su valor inicial false y rechaza una inicialización externa true. Los campos nuevos de Task mantienen la inmutabilidad del seguimiento y distinguen la asignación a la que pertenece.
 
-El responsable nuevo recibe lectura del historial de decisiones a trav?s de la raz?n propia ya existente; se retiran los accesos propios del responsable anterior cuando corresponde. No se cambia propietario ni autor de Tasks o decisiones anteriores. La visibilidad de Task sigue las capacidades nativas y se prueba con USER_MODE.
+El responsable nuevo recibe lectura del historial de decisiones a través de la razón propia ya existente; se retiran los accesos propios del responsable anterior cuando corresponde. No se cambia propietario ni autor de Tasks o decisiones anteriores. La visibilidad de Task sigue las capacidades nativas y se prueba con USER_MODE.
 
-El Default Workflow User actual est? fuera del circuito designado y no tiene asignaciones P09. No se le conceden derechos ni se cambia el ajuste compartido. El Flow diario permanece inactivo. La identidad administrativa de demostraci?n combina roles propios expresamente asignados; esa combinaci?n no acredita la experiencia restringida pendiente.
+El Default Workflow User actual está fuera del circuito designado y no tiene asignaciones P09. No se le conceden derechos ni se cambia el ajuste compartido. El Flow diario permanece inactivo. La identidad administrativa de demostración combina roles propios expresamente asignados; esa combinación no acredita la experiencia restringida pendiente.
+
+
+## Verificación conjunta y recursos pendientes
+
+La configuración observada el 3 de diciembre mantiene cuatro licencias Salesforce usadas de cuatro; las plazas Salesforce Platform restantes no habilitan Lead para este contrato. Solo una identidad persistente tiene asignaciones P09 y combina roles para la demostración técnica. Los alias de otros proyectos no autorizan reutilizar sus organizaciones o usuarios. No se ha identificado otro destino P09 aislado autorizado.
+
+Los fixtures Minimum Access de Apex comprueban roles, CRUD/FLS e invocaciones directas; no se presentan como sesiones persistentes. Para cerrar la demostración restringida hacen falta dos comerciales Salesforce distintos, un responsable sin recepción/administración y el acceso de instalación separado; además, un desarrollo aislado autorizado con un Lead realmente inaccesible al comercial. Allí se verifican aceptación concurrente, interfaz mínima, denegación directa y separación efectiva. No se cambian OWD, perfiles ni usuarios de la organización compartida.
+
+El ejecutor actual coincide con la identidad técnica designada. Se comparan la selección administrativa de P09 abiertos, la selección USER_MODE y HasReadAccess/HasEditAccess. El resultado actual no otorga al permission set P09_Automation derechos globales ni acredita cobertura en otra compartición; cada instalación necesita contrastar su ámbito.

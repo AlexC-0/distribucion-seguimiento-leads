@@ -2,7 +2,7 @@
 
 ## Resultados y alcance
 
-El [resumen de evidencias](evidence/phase2-results.md) registra el despliegue final y los ensayos reales. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
+Los [resultados finales](evidence/phase4-results.md) registran la entrega actual; los resultados de [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md) conservan sus fechas y alcance. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
 
 ```powershell
 npm test
@@ -147,3 +147,47 @@ python scripts/supervision_race.py --mode review-accept --org-a RESPONSABLE_A --
 Cada fixture se conserva; no se restablece una asignación consumida. Las seis claves e IDs quedan en .local/phase3-race-leads.json. La carrera de reasignación nueva admite un ganador y un conflicto; repetir la misma clave conserva un único evento y resultado. Frente a seguimiento o aceptación, los efectos deben corresponder a la asignación ganadora. Ambas solicitudes fallidas nunca acreditan el recorrido.
 
 Las carreras de revisión REST usan la entrada manual del servicio que comparte la lógica y el bloqueo con el lote. Se distinguen de observar el disparo Cron real: no acreditan por sí solas un solapamiento real del trabajo programado con una actuación. Un intervalo CLI solapado tampoco demuestra contención del bloqueo ni todos los intercalados servidor. Resultados y limitaciones efectivamente observados figuran en las evidencias de entrega 3.
+
+
+## Demostración final independiente
+
+El conjunto `P09-FINAL-A`, `B`, `NONE`, `EMPTY` y `WAIT`, todos Company = P09 FICTICIO y sin contactos, se mantiene separado de las cuatro demos y de las carreras anteriores. El procedimiento no borra registros, no recrea actuaciones ni escribe fechas protegidas.
+
+```powershell
+python scripts/demo_final.py --org ALIAS_P09 --allow-own-availability-toggle
+python scripts/demo_final.py --org ALIAS_P09
+python scripts/demo_final.py --org ALIAS_P09 --observe
+```
+
+La primera ejecución necesita una identidad P09 explícita con los roles técnicos de operación, recepción, supervisión y configuración; no demuestra separación restringida. Debe ser el único elegible de la cola A de demostración. La opción permite deshabilitar temporalmente **solo su propia habilitación P09**, comprobar el caso sin elegibles y restaurarla en finally. Si hay otros elegibles, el procedimiento se detiene y no los modifica. No usarlo para deshabilitar comerciales ajenos ni durante una operación comercial real.
+
+| Paso | Registro y resultado que consultar |
+| --- | --- |
+| Clasificar | A y WAIT → equipo A; B → equipo B, pendientes de aceptación |
+| Sin coincidencia | NONE → NO_MATCH; corrección explícita de especialidad → cola A; se conserva el evento anterior |
+| Aceptar | A → propietario/actor de sesión, fecha y primer compromiso; repetir conserva el control |
+| Seguir | A → Task completada ligada a la asignación inicial |
+| Sin elegibles | EMPTY → NO_ELIGIBLE mientras está deshabilitado el único elegible; repetir conserva revisión; restaurar y procesar → cola A |
+| Detectar | A → ELIGIBILITY persistido sin mover propietario, aceptación o vencimientos; repetir no duplica |
+| Reasignar | A → cola B con motivo, nueva clave, aceptación pendiente y vencimiento nuevo; reenvío conserva la decisión |
+| Gestionar de nuevo | A → aceptación expresa y segunda Task completada; se conservan ambos actores/fechas y claves históricas |
+| Consultar | Última decisión desde Lead; Decisiones P09 y Task para origen, destino, motivo y dos asignaciones |
+| Repetir carga | Cero inserciones y conservación del recorrido ya completado; no se recrean los pasos consumidos |
+
+Los informes privados `phase4-demo-initial.json` y `phase4-demo-latest.json` contienen checkpoints, estados, Tasks y decisiones. El segundo se actualiza al observar; el primero conserva la ejecución inicial. La carga no depende de esos archivos para resolver identidades o preservar el estado: utiliza claves persistentes del destino. Si el recorrido se interrumpe, conserva lo completado y reanuda las fases restantes; los fallos no se presentan como demo terminada.
+
+### Vencimientos: prueba controlada y observación real
+
+Los métodos `acceptanceBoundaryRepeatedReviewAndResolution` y `followupBoundaryAndEligibilityRemainSeparate` de P09_SupervisionTest usan un reloj privado visible solo para tests: un segundo antes, exactamente en la fecha y un segundo después. Comprueban la comparación estricta, las causas, la repetición, la resolución y la conservación de fechas. Sus fixtures y usuarios son transaccionales; no alteran el reloj ni las fechas de los Leads persistentes.
+
+WAIT conserva su plazo real desde la distribución. Para observar posteriormente un vencimiento natural, consultar P09 Aceptaciones vencidas y revisar WAIT después de esa fecha, sin editar su control. La observación de hoy y los tests temporales se registran por separado en las evidencias finales. La detección real ELIGIBILITY del recorrido no se etiqueta como ACCEPTANCE_OVERDUE o FOLLOWUP_OVERDUE.
+
+### Guía breve por interfaz
+
+1. Abrir **P09 Distribución de leads → Candidatos → P09 Supervisión de leads abiertos**, localizar `P09-FINAL-A` y comprobar en su fila equipo operativo, propietario, aceptación y última decisión. B, NONE, EMPTY y WAIT explican los casos complementarios.
+2. Abrir **Decisiones P09** y filtrar por el Lead A: distribución, aceptaciones, revisión y reasignación con motivo. NONE y EMPTY conservan los eventos de incidencia y resolución.
+3. Consultar las Tasks de A: dos actuaciones completadas con claves de asignación diferentes; la anterior conserva propietario, autor y fecha.
+4. Abrir **Supervisión P09** para revisar estado/causas. Una reasignación adicional es otra decisión real: necesita motivo y nueva aceptación; no es necesaria para repetir la carga.
+5. Para demostrar restricciones reales, utilizar sesiones comerciales/responsable separadas y repetir las denegaciones directas de C7. La sesión administrativa de las evidencias actuales queda identificada como tal.
+
+La aceptación de los nueve criterios, la planificación observada y los límites de concurrencia están en [phase4-results](evidence/phase4-results.md).

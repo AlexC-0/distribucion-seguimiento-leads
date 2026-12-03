@@ -85,14 +85,14 @@ def target(org, operation):
         raise RuntimeError('La identidad de organización no coincide.')
     if not organization['IsSandbox'] and organization['OrganizationType'] != 'Developer Edition':
         raise RuntimeError('El destino no es Developer Edition ni sandbox; no se permite producción.')
-    if operation in ('seed','process','cleanup','deploy'):
+    if operation in ('seed','process','cleanup','deploy','pause-review','install-review'):
         if config.get('automationReviewComplete') is not True or config.get('noRealCommunicationsVerified') is not True:
             raise RuntimeError('Falta comprobar automatizaciones y ausencia de comunicaciones reales.')
     return config
 
 def main():
     parser=argparse.ArgumentParser(description='Operaciones delimitadas P09')
-    parser.add_argument('operation',choices=['inspect','validate','deploy','seed','process','cleanup','test','snapshot'])
+    parser.add_argument('operation',choices=['inspect','validate','deploy','seed','process','cleanup','test','snapshot','pause-review','install-review'])
     parser.add_argument('--org',required=True)
     args=parser.parse_args()
     if args.operation=='inspect':
@@ -106,11 +106,13 @@ def main():
         LOCAL.mkdir(exist_ok=True)
         (LOCAL/(args.operation+'-result.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print('Resultado guardado en .local/'+args.operation+'-result.json')
-    elif args.operation in ('seed','process','cleanup'):
-        filename={'seed':'demo-load.apex','process':'demo-process.apex','cleanup':'demo-cleanup.apex'}[args.operation]
+    elif args.operation in ('seed','process','cleanup','pause-review','install-review'):
+        filename={'seed':'demo-load.apex','process':'demo-process.apex','cleanup':'demo-cleanup.apex','pause-review':'pause-review.apex','install-review':'install-review.apex'}[args.operation]
         result=sf('apex','run','--target-org',args.org,'--file',str(ROOT/'scripts/apex'/filename),'--api-version','65.0')
         if not result.get('success') or not result.get('compiled'):
             raise RuntimeError('La ejecución Apex no terminó correctamente.')
+        LOCAL.mkdir(exist_ok=True)
+        (LOCAL/(args.operation+'-result.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         print('Operación Apex completada:',args.operation)
     elif args.operation=='test':
         result=sf('apex','run','test','--target-org',args.org,'--class-names','P09_DistributionTest,P09_SecurityTest,P09_EngagementTest,P09_SupervisionTest',

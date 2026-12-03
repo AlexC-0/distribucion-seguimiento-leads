@@ -1,49 +1,53 @@
-# Estado de las entregas 1 a 3
+# Estado V1
 
-Revisi?n: 2 de diciembre de 2026.
+Revisión: 3 de diciembre de 2026. **V1 implementada con validación pendiente.**
 
-## Carpeta, Git y destino
+## Referencia y destino
 
-Proyecto independiente en `C:/Users/kaosk/source/repos/distribucion-seguimiento-leads`, rama main, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. Al iniciar esta fase, HEAD, origin/main y main de GitHub coincid?an en `1ccaa2aa6fccd23b4ca27b1486122d338ac01402`, con ?rbol e ?ndice limpios. La entrega 2 ya estaba publicada; la referencia anterior a cambios a?n sin publicar era hist?rica y se corrige aqu?. Los cambios de entrega 3 permanecen en el ?rbol de trabajo.
+Proyecto independiente: `C:/Users/kaosk/source/repos/distribucion-seguimiento-leads`, rama `main`, remoto `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. Al iniciar entrega 4, HEAD y origin/main correspondían a `2699f5202e36b186220828b0cb2d239bfaf79e31`; árbol e índice estaban limpios. La entrega 3 ya estaba publicada. Las frases de estado anteriores sobre cambios sin publicar describían el inicio de aquella fase y se sustituyen por esta referencia actual.
 
-El destino expl?cito p09-leads-dev se contrast? con .local/target.json: misma Developer Edition compartida. API fuente 65.0. Se mantienen cuatro licencias Salesforce usadas de cuatro y Lead con OWD ReadWriteTransfer. No se crearon ni desactivaron usuarios persistentes, no se cambi? OWD ni el Default Workflow User.
+Destino explícito `p09-leads-dev`, contrastado con `.local/target.json`: misma Developer Edition compartida. API fuente 65.0. Licencias Salesforce: cuatro usadas de cuatro; las plazas Salesforce Platform restantes no sustituyen Lead. OWD Lead: ReadWriteTransfer. Solo una identidad persistente tiene asignaciones P09; combina los roles técnicos de demostración. Los alias de otros proyectos no autorizan reutilizar esos destinos o identidades.
 
-El artefacto .vs/slnx.sqlite era una base SQLite de cach? de IDE, no fuente ni parte del manifiesto. Se conserva copia privada y su retirada del ?rbol queda preparada; .vs/ est? excluida. No se modifica el ?ndice ni se reescribe historial.
+## Funcionalidad implementada
 
-## Entregas anteriores
+Distribución por regla estándar propia inactiva, incidencias sin coincidencia/elegibles, conservación al repetir, aceptación expresa, actuaciones Task completadas y plazos naturales, supervisión de causas simultáneas, reasignación con motivo y nueva aceptación. La asignación vigente mantiene otra generación sin cambiar Tasks, actores, fundamento original o fechas históricas. Las listas explican propietario, equipo, estado, causas, vencimientos y última decisión.
 
-La distribuci?n, aceptaci?n y seguimiento conservan sus evidencias hist?ricas en phase2-results.md: 109 componentes, 28 pruebas Apex y pruebas locales de aquella ejecuci?n. El n?cleo funcional anterior se mantiene en la regresi?n de esta fase.
+Apex mantiene autoridad transaccional, bloqueo, lectura USER_MODE posterior y permisos efectivos. Flow ofrece las operaciones guiadas y el servicio vuelve a comprobar al guardar. Supervisión, recepción, administración y automatización tienen permisos separados. La planificación diaria revisa, sin reasignación automática ni comunicaciones.
 
-El evaluador antiguo de followup-ownerchange pod?a acreditar ambas solicitudes fallidas sin Task. Se corrigi?: exige seguimiento correcto, una nueva Task v?lida, conservaci?n de propietario/aceptaci?n y rechazo expl?cito de transferencia. Cinco regresiones locales impiden el falso positivo; otras tres verifican la evaluaci?n de reasignaciones y generaciones de asignaci?n. Una respuesta vac?a o malformada no es ?xito.
+## Entrega 4
 
-## Entrega 3 implementada
+- README actualizado a la arquitectura y recorrido implementados; codificación reparada en documentación afectada y revisión de etiquetas propias.
+- Navegación nativa Lead/Task explícita por función; habilitación inicial que conserva una disponibilidad existente.
+- Verificación de todos los miembros del paquete convertido, incluidos los hijos de los objetos propios; rechazo de paquetes incompletos.
+- Procedimiento de actualización que pausa únicamente el horario P09 verificado, distingue validación/despliegue y restaura la planificación.
+- Cinco claves P09-FINAL independientes de las demos anteriores, carga repetible y recorrido conservado.
+- Matriz C1–C9 y ficha técnica de evidencia. Resultados actuales en [phase4-results](evidence/phase4-results.md); evidencias históricas en [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md).
 
-- Ocho listas nativas de supervisi?n para pendientes, vencimientos, incidencias, elegibilidad, criterios y discrepancias. Muestran equipo operativo, propietario, estado, causas, fechas, actividad vigente/hist?rica, ?ltima decisi?n y revisi?n.
-- Revisi?n con causas simult?neas, firma de estado, detecci?n/resoluci?n trazable y repetici?n sin duplicaciones. Los vencimientos son visibles por f?rmula sin esperar al lote. Comparaci?n temporal estricta: antes del instante evaluado.
-- Reasignaci?n supervisada a cola o comercial elegible, motivo obligatorio, control de pantalla obsoleta y clave de solicitud. Un destino equivalente no renueva plazos. El reenv?o devuelve el resultado original.
-- Nueva aceptaci?n obligatoria, incluso para destino individual; nuevo plazo seg?n pol?tica actual, sin recalcular retrospectivamente fechas previas. Se conservan Tasks, actores, fundamento de distribuci?n y fechas hist?ricas.
-- Permisos separados de responsable, configuraci?n y automatizaci?n. Lectura USER_MODE posterior al bloqueo y controles de escritura directa.
-- Planificaci?n Apex diaria acotada y dise?o de Flow diario conservado inactivo, sin modificar el ejecutor global. No hay reasignaci?n autom?tica ni Tasks o comunicaciones creadas por la revisi?n.
-- Compatibilidad con registros anteriores: el v?nculo de ?ltima decisi?n se recupera de eventos reales, sin inventar fecha ni crear otro evento.
+## Planificación observada
 
-## Verificaci?n y ejecuci?n
+La primera ejecución diaria ya se observó: CronTrigger registró un disparo el 3 de diciembre de 2026 a las 07:05:53 Europe/Paris y el Batch terminó a las 07:06:00, un fragmento de uno y cero errores. La raíz ScheduledApex recurrente permanecía Queued para futuras ejecuciones; no se interpreta como lote pendiente. La siguiente fecha observada era el 4 de diciembre a las 07:00. El disparo y la terminación del lote se documentan por separado de la sonda histórica.
 
-El resumen final de despliegue, pruebas, demo, carreras y planificaci?n se registra en [phase3-results](evidence/phase3-results.md). Los informes completos e identidades est?n en .local y no se versionan.
+Antes de la demostración final se compararon 12 P09 abiertos en selección administrativa, USER_MODE y acceso de lectura/edición: 12/12/12. Repetir instalación devolvió el mismo trabajo. Este resultado corresponde al ejecutor administrativo designado y a la compartición actual; no se extrapola a otra instalación. Después de la demo se contrastaron 17/17/17, con igual lectura y edición efectivas. La actualización retiró el trabajo propio anterior y reinstaló otro con la misma configuración; queda uno activo y su repetición conserva el nuevo ID. La ejecución de esta mañana pertenece al trabajo anterior; el nuevo espera al 4 de diciembre a las 07:00.
 
-Las pruebas Apex incluyen 18 m?todos de supervisi?n adem?s de los 28 anteriores. Las comprobaciones locales incluyen 27 pruebas Python, an?lisis de 25 archivos Apex y conversi?n con 85 archivos reales, 17 clases y Flows. Compilaci?n, tests aislados, demo administrativa y ejecuci?n Cron real se distinguen expresamente en las evidencias.
+Default Workflow User pertenece a otro ámbito compartido y no recibe permisos P09. P09_DailyReview Flow permanece Draft; el horario operativo corresponde a P09_ReviewSchedule/P09_ReviewBatch. Los trabajos ajenos se conservan.
 
-## Ejecutor y frecuencia
+## Pendientes materiales
 
-Default Workflow User es otra identidad compartida, sin asignaciones P09. La acci?n Flow exige autorizaci?n de negocio; no se cambia ese ajuste para activarla. P09_DailyReview permanece Draft. La alternativa P09_ReviewSchedule se instala con una identidad P09 expl?cita y P09_Automation.
+1. Interfaz con comercial persistente de mínimo acceso.
+2. Aceptación concurrente entre dos comerciales distintos, elegibles en la misma cola.
+3. Denegación directa y por interfaz sobre un Lead realmente inaccesible.
+4. Separación persistente efectiva entre comercial, responsable y administración.
+5. Primera instalación en un desarrollo vacío autorizado, diferenciada de conversión y actualización del destino actual.
 
-El horario diario instalado es 07:00 en Europe/Paris, zona de la identidad designada y coincidente con la hora de Madrid en las fechas comprobadas. La comprobaci?n ?nica P09_ReviewProbe_ permite observar un disparo real separado de la primera ejecuci?n diaria. CronTrigger y AsyncApexJob acreditan planificaci?n y lote por separado; la sonda se observó completada y persistió DATA_CHANGED sin mover propietario, fechas ni crear Tasks. La primera ejecución diaria del 3 de diciembre a las 07:00 permanece futura.
+Intervención mínima: un destino de desarrollo aislado expresamente autorizado con identidades Salesforce compatibles disponibles para dos comerciales y un responsable separado, además del acceso administrativo de instalación. Debe permitir un escenario de Lead privado inaccesible al comercial. No se reconvierten usuarios ajenos, compran licencias ni cambian perfiles/OWD del entorno compartido para fabricar las condiciones.
 
-## L?mites y pendientes
+Los fixtures Minimum Access de Apex comprueban roles, CRUD/FLS e invocables directos y desaparecen al terminar; no son sesiones persistentes. Las carreras REST históricas verifican efectos de transacciones independientes del mismo actor; no acreditan dos comerciales, contención interna medida ni todos los intercalados. El bypass externo de propietario se prueba en fixtures, sin atribuir un autor o momento desconocido a un cambio externo real.
 
-1. Contin?an pendientes la interfaz con comercial persistente de m?nimo acceso, carrera entre dos comerciales distintos y denegaci?n sobre un Lead realmente inaccesible. Faltan identidades compatibles disponibles y un entorno de desarrollo con compartici?n m?s restrictiva. No se fabrican esos casos cambiando usuarios ajenos u OWD.
-2. Una carrera ejecutada con dos solicitudes del mismo actor no acredita dos responsables distintos. Los fixtures Apex aislados comprueban separaci?n de roles; una demo administrativa no sustituye sesiones restringidas.
-3. La revisi?n REST concurrente usa la l?gica com?n, pero no acredita por s? sola el disparo Cron solapado con seguimiento/aceptaci?n. Los intervalos CLI tampoco prueban contenci?n efectiva ni todos los intercalados servidor.
-4. Un bypass externo de propietario simulado en fixtures no demuestra una v?a administrativa real que eluda el trigger. La detecci?n no inventa autor o momento del cambio y solicita regularizaci?n, sin legitimar autom?ticamente al nuevo propietario.
-5. La cobertura del ejecutor respeta acceso nativo al registro. Una instalaci?n con otra compartici?n necesita comprobar su ?mbito efectivo antes de declarar cobertura de todos los P09 abiertos.
+Los vencimientos de la demostración temporal utilizan reloj aislado de tests. No se han alterado fechas protegidas del entorno para simular una espera real. La falta de esos recursos no elimina criterios del contrato ni convierte cobertura alta en cierre.
 
-No se declara cerrada la V1. La siguiente entrega es instalaci?n reproducible, verificaci?n conjunta, resoluci?n de pendientes y cierre documentado.
+
+## Resultado final comprobado de entrega 4
+
+Copia limpia: npm ci, 35 pruebas locales, sintaxis de 27 archivos Apex y conversión de 85 archivos/162 miembros correctos. Validación y actualización real: 162 componentes y 46 métodos Apex, cero errores; cobertura 674/686 (98,25%). Son actualizaciones del destino existente, sin demostrar primera instalación vacía.
+
+Demo final: cinco Leads P09-FINAL y dos Tasks en dos asignaciones de A; repetición con cero inserciones y conservación exacta de Leads, Tasks e historial. Los 12 Leads y 10 Tasks anteriores permanecen iguales; total actual 17/12. Política, membresías, permisos asignados, licencias, OWD, estados, reglas y trabajos ajenos conservados. La matriz completa, el mantenimiento del horario y la corrección del cliente REST se registran en las evidencias finales. C7 y la primera instalación de C9 mantienen pendientes materiales.
