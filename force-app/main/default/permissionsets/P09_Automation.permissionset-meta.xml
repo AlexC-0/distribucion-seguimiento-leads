@@ -416,7 +416,7 @@
         <field>P09_Decision__c.TargetTeam__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <label>P09 Revisión programada</label>
+    <label>Revisión programada de leads</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>

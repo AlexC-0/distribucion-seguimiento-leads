@@ -436,7 +436,7 @@
         <enabled>true</enabled>
         <flow>P09_CommercialDesk</flow>
     </flowAccesses>
-    <label>P09 Recepción</label>
+    <label>Recepción de leads</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>

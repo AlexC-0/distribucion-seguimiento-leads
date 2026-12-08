@@ -2,7 +2,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
-from p09 import evidence_dir, query, records_without_transport, LOCAL
+from leads import evidence_dir, query, records_without_transport, LOCAL
 from engagement_race import API, session, http, invoke, response_kind
 
 CASES = {
@@ -10,6 +10,8 @@ CASES = {
     'NONE': ('NORTE', 'SERVICIOS'), 'EMPTY': ('NORTE', 'SOFTWARE'),
     'WAIT': ('NORTE', 'SOFTWARE'),
 }
+NAMES = {'A': 'Elena Rivas', 'B': 'Fabio Montes', 'NONE': 'Gloria Vidal',
+         'EMPTY': 'Hugo Campos', 'WAIT': 'Inés Soler'}
 PREFIX = 'P09-FINAL-'
 FIELDS = ('Id,Company,P09_Key__c,OwnerId,P09_Territory__c,P09_Specialty__c,'
           'P09_Situation__c,P09_Incident__c,P09_Candidate__c,P09_EffectiveTeam__c,'
@@ -36,7 +38,7 @@ def ensure(context):
     missing = [k for k in CASES if k not in existing]
     if missing:
         body = {'allOrNone': True, 'records': [
-            {'attributes': {'type': 'Lead'}, 'LastName': PREFIX + k, 'Company': 'P09 FICTICIO',
+            {'attributes': {'type': 'Lead'}, 'LastName': NAMES[k], 'Company': 'P09 FICTICIO',
              'P09_Key__c': PREFIX + k, 'P09_Territory__c': CASES[k][0], 'P09_Specialty__c': CASES[k][1]}
             for k in missing]}
         result = http(context, API + '/composite/sobjects', body)
@@ -91,7 +93,7 @@ def follow_once(context, key, nonce):
     action(context, 'P09_FollowupAction', {**snapshot(context, key), 'requestKey': nonce,
            'actionType': 'OTRA', 'outcome': 'CONTACTADO',
            'nextAt': (datetime.now(timezone.utc) + timedelta(hours=24)).replace(microsecond=0).isoformat(),
-           'notes': 'Demostración final ficticia P09.'})
+           'notes': 'Demostración de seguimiento ficticio.'})
 
 
 def run(org, allow_toggle=False, observe=False):
@@ -111,9 +113,9 @@ def run(org, allow_toggle=False, observe=False):
         require(allow_toggle, 'El recorrido inicial requiere --allow-own-availability-toggle para comprobar falta de elegibles propios; no se cambia ninguna otra identidad.')
         actor = http(context, '/services/oauth2/userinfo', method='GET')['user_id']
         settings = query(org, "SELECT Id,Enabled__c FROM P09_Commercial__c WHERE User__c='" + actor + "'")
-        require(len(settings) == 1 and settings[0]['Enabled__c'] is True, 'Se requiere disponibilidad P09 propia activa.')
+        require(len(settings) == 1 and settings[0]['Enabled__c'] is True, 'Se requiere disponibilidad comercial propia activa.')
         eligible = action(context, 'P09_DestinationsAction', {'teamName': 'P09_Team_A'}).get('members', [])
-        require({u['Id'] for u in eligible} == {actor}, 'La falta de elegibles exige un equipo de demo cuyo único elegible sea esta identidad P09; no se modifican terceros.')
+        require({u['Id'] for u in eligible} == {actor}, 'La falta de elegibles exige un equipo de demo cuyo único elegible sea esta identidad del circuito; no se modifican terceros.')
         for key in ['A', 'B', 'WAIT']:
             if not current(context, key)['P09_Situation__c']:
                 distribute(context, key)
@@ -177,24 +179,24 @@ def run(org, allow_toggle=False, observe=False):
     require(len(final_tasks) >= 2 and all(t['IsClosed'] for t in final_tasks) and len({t['P09_AssignmentKey__c'] for t in final_tasks}) >= 2, 'Falta el historial completado de dos asignaciones.')
     report = {'passed': True, 'observedAt': datetime.now(timezone.utc).isoformat(), 'inserted': inserted,
               'preservedCompletedJourney': completed, 'observeOnly': observe,
-              'scope': 'Recorrido técnico con identidad administrativa que combina roles P09. Vencimientos: pruebas Apex con reloj aislado; no se fabrican fechas en Salesforce.',
+              'scope': 'Recorrido técnico con identidad administrativa que combina roles del circuito. Vencimientos: pruebas Apex con reloj aislado; no se fabrican fechas en Salesforce.',
               'checkpoints': checkpoints, 'leads': final, 'tasks': final_tasks, 'history': final_events}
     evidence_dir().mkdir(parents=True,exist_ok=True)
     if checkpoints:
-        path = evidence_dir() / 'phase4-demo-initial.json'
-        if not path.exists():
+        path = evidence_dir() / 'lead-journey-initial.json'
+        if not path.exists() and not (evidence_dir() / 'phase4-demo-initial.json').exists():
             path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    (evidence_dir() / 'phase4-demo-latest.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(json.dumps({'passed': True, 'inserted': inserted, 'preservedCompletedJourney': completed, 'leads': len(final), 'tasksOnA': len(final_tasks), 'evidence': '.local/phase4-demo-latest.json'}))
+    (evidence_dir() / 'lead-journey-latest.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print(json.dumps({'passed': True, 'inserted': inserted, 'preservedCompletedJourney': completed, 'leads': len(final), 'tasksOnA': len(final_tasks), 'evidence': '.local/lead-journey-latest.json'}))
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Demostración final P09 sin borrado ni reinicio.')
+    parser = argparse.ArgumentParser(description='Demostración de leads sin borrado ni reinicio.')
     parser.add_argument('--org', required=True)
     parser.add_argument('--allow-own-availability-toggle', action='store_true')
     parser.add_argument('--observe', action='store_true')
     parser.add_argument('--target-config')
     args = parser.parse_args()
-    from p09 import select_target_config
+    from leads import select_target_config
     select_target_config(args.target_config)
     run(args.org, args.allow_own_availability_toggle, args.observe)

@@ -22,20 +22,20 @@ public without sharing class P09_Distribution {
     public static Boolean permitsHistoryDelete(Id decisionId) { return removableDecisions.contains(decisionId); }
     public static void authorize() {
         if (!FeatureManagement.checkPermission('P09_Process') || !Lead.SObjectType.getDescribe().isUpdateable()) {
-            throw new P09Exception('P09: sin permiso de procesamiento o edición de Lead.');
+            throw new P09Exception('Operación de leads: sin permiso de procesamiento o edición de Lead.');
         }
         if (!Lead.P09_Territory__c.getDescribe().isAccessible() || !Lead.P09_Specialty__c.getDescribe().isAccessible()) {
-            throw new P09Exception('P09: falta acceso de lectura a los criterios.');
+            throw new P09Exception('Operación de leads: falta acceso de lectura a los criterios.');
         }
     }
     public static Map<Id, String> process(List<Id> requested) {
         authorize();
-        if (running) { throw new P09Exception('P09: procesamiento recursivo no permitido.'); }
+        if (running) { throw new P09Exception('Operación de leads: procesamiento recursivo no permitido.'); }
         if (requested == null || requested.isEmpty() || requested.size() > 200 || requested.contains(null)) {
-            throw new P09Exception('P09: indique entre 1 y 200 identificadores de Lead.');
+            throw new P09Exception('Operación de leads: indique entre 1 y 200 identificadores de Lead.');
         }
         Set<Id> ids = new Set<Id>(requested);
-        if (ids.size() != requested.size()) { throw new P09Exception('P09: identificadores duplicados.'); }
+        if (ids.size() != requested.size()) { throw new P09Exception('Operación de leads: identificadores duplicados.'); }
         Savepoint checkpoint = Database.setSavepoint();
         running = true;
         try {
@@ -60,22 +60,22 @@ public without sharing class P09_Distribution {
             P09_ControlledOwner__c, P09_EvaluatedTerritory__c, P09_EvaluatedSpecialty__c,
             P09_ConfigVersion__c, P09_AssignedAt__c, P09_AcceptedAt__c, P09_LastDecisionKey__c, P09_Revision__c, P09_AcceptanceState__c, P09_AcceptedBy__c, P09_AcceptanceDue__c, P09_LastFollowupAt__c, P09_NextFollowupAt__c, P09_LastTaskId__c, P09_LastResult__c, P09_EffectiveTeam__c,P09_AssignmentAt__c,P09_AssignmentKey__c,P09_AssignmentTerritory__c,P09_AssignmentSpecialty__c,P09_CurrentFollowupAt__c,P09_ReviewCauses__c,P09_ReviewSignature__c,P09_DetectedAt__c,P09_ExternalMismatch__c,P09_LastDecisionAt__c,P09_LastDecision__c
             FROM Lead WHERE Id IN :ids WITH USER_MODE];
-        if (visible.size() != ids.size()) { throw new P09Exception('P09: lead inexistente o sin acceso.'); }
+        if (visible.size() != ids.size()) { throw new P09Exception('Operación de leads: lead inexistente o sin acceso.'); }
         locked=visible;
         Set<Id> editable = new Set<Id>();
         for (UserRecordAccess access : [SELECT RecordId, HasEditAccess FROM UserRecordAccess WHERE UserId = :UserInfo.getUserId() AND RecordId IN :ids]) {
-            if (!access.HasEditAccess) { throw new P09Exception('P09: falta acceso de edición a un lead.'); }
+            if (!access.HasEditAccess) { throw new P09Exception('Operación de leads: falta acceso de edición a un lead.'); }
             editable.add(access.RecordId);
         }
-        if (editable.size() != ids.size()) { throw new P09Exception('P09: no se pudo verificar el acceso de edición.'); }
+        if (editable.size() != ids.size()) { throw new P09Exception('Operación de leads: no se pudo verificar el acceso de edición.'); }
         Map<Id, Group> queues = new Map<Id, Group>([SELECT Id, DeveloperName FROM Group WHERE Type = 'Queue' AND DeveloperName IN ('P09_Team_A','P09_Team_B','P09_Incidents')]);
         Id incidents;
         for (Group queue : queues.values()) { if (queue.DeveloperName == 'P09_Incidents') { incidents = queue.Id; } }
-        if (queues.size() != 3 || incidents == null) { throw new P09Exception('P09: faltan las colas de instalación.'); }
+        if (queues.size() != 3 || incidents == null) { throw new P09Exception('Operación de leads: faltan las colas de instalación.'); }
         List<AssignmentRule> rules = [SELECT Id, Name FROM AssignmentRule WHERE SobjectType = 'Lead' AND Name = 'P09_Distribution'];
-        if (rules.size() != 1 && routeFixture == null) { throw new P09Exception('P09: falta la regla propia de distribución.'); }
+        if (rules.size() != 1 && routeFixture == null) { throw new P09Exception('Operación de leads: falta la regla propia de distribución.'); }
         P09_Policy__mdt policy = P09_Policy__mdt.getInstance('Default');
-        if (policy == null || String.isBlank(policy.Version__c)) { throw new P09Exception('P09: falta la política versionada.'); }
+        if (policy == null || String.isBlank(policy.Version__c)) { throw new P09Exception('Operación de leads: falta la política versionada.'); }
         Set<String> closedStatuses = new Set<String>();
         if (!String.isBlank(policy.ClosedStatuses__c)) { closedStatuses.addAll(policy.ClosedStatuses__c.split(';')); }
         Map<Id, Lead> original = new Map<Id, Lead>();
@@ -83,7 +83,7 @@ public without sharing class P09_Distribution {
         Map<Id, String> summaries = new Map<Id, String>();
         for (Lead lead : locked) {
             original.put(lead.Id, lead.clone(true, false, false, false));
-            if (String.isBlank(lead.P09_Key__c)) { throw new P09Exception('P09: el lote contiene un lead ajeno al proyecto.'); }
+            if (String.isBlank(lead.P09_Key__c)) { throw new P09Exception('Operación de leads: el lote contiene un lead ajeno al circuito.'); }
             if (lead.IsConverted || lead.P09_Closed__c || closedStatuses.contains(lead.Status)) {
                 summaries.put(lead.Id, 'EXCLUDED: lead cerrado o convertido.'); continue;
             }
@@ -141,7 +141,7 @@ public without sharing class P09_Distribution {
                     result = 'PRESERVED'; reason = 'Revisión resuelta; asignación conservada.'; patch.P09_Incident__c = null;
                 }
             } else {
-                if (!queues.containsKey(finalOwner)) { throw new P09Exception('P09: una automatización dejó un propietario ajeno a las colas previstas.'); }
+                if (!queues.containsKey(finalOwner)) { throw new P09Exception('Operación de leads: una automatización dejó un propietario ajeno a las colas previstas.'); }
                 candidate = finalOwner == incidents ? null : queues.get(finalOwner).DeveloperName;
                 criterion = candidate == null ? 'SIN_COINCIDENCIA' : 'REGLA:' + candidate;
                 patch.P09_ControlledOwner__c = String.valueOf(finalOwner);
@@ -196,12 +196,12 @@ public without sharing class P09_Distribution {
         for (Lead actual : finalRecords.values()) {
             Lead prior = original.get(actual.Id);
             if (actual.OwnerId != plannedOwners.get(actual.Id) || actual.P09_Territory__c != prior.P09_Territory__c || actual.P09_Specialty__c != prior.P09_Specialty__c) {
-                throw new P09Exception('P09: propietario o criterios alterados por otra automatización; se revierte el lote.');
+                throw new P09Exception('Operación de leads: propietario o criterios alterados por otra automatización; se revierte el lote.');
             }
         }
         for (P09_Decision__c event : events) {
             if (String.valueOf(finalRecords.get(event.Lead__c).OwnerId) != event.FinalOwner__c || finalRecords.get(event.Lead__c).P09_LastDecisionKey__c != signatures.get(event.Lead__c)) {
-                throw new P09Exception('P09: discrepancia después de las automatizaciones; se revierte el lote.');
+                throw new P09Exception('Operación de leads: discrepancia después de las automatizaciones; se revierte el lote.');
             }
         }
         saveHistory(events);
@@ -219,7 +219,7 @@ public without sharing class P09_Distribution {
                 writeControlled(links,decisionBaseline,silentOptions());
                 assertControl(links,decisionBaseline);
                 List<Group> supervisors = [SELECT Id FROM Group WHERE DeveloperName = 'P09_Supervisors' AND Type = 'Regular'];
-                if (supervisors.size() != 1) { throw new P09Exception('P09: falta el grupo de supervisión.'); }
+                if (supervisors.size() != 1) { throw new P09Exception('Operación de leads: falta el grupo de supervisión.'); }
                 List<P09_Decision__Share> shares = new List<P09_Decision__Share>();
                 for (P09_Decision__c event : events) { shares.add(new P09_Decision__Share(ParentId=event.Id, UserOrGroupId=supervisors[0].Id, AccessLevel='Read', RowCause=Schema.P09_Decision__Share.RowCause.Manual)); }
                 insert shares;
@@ -247,7 +247,7 @@ public without sharing class P09_Distribution {
     }
     private static void validate(Lead lead) {
         if (!new Set<String>{'NORTE','SUR'}.contains(lead.P09_Territory__c) || !new Set<String>{'SOFTWARE','SERVICIOS'}.contains(lead.P09_Specialty__c)) {
-            throw new P09Exception('P09: territorio o especialidad ausente o fuera del dominio.');
+            throw new P09Exception('Operación de leads: territorio o especialidad ausente o fuera del dominio.');
         }
     }
     private static Database.DMLOptions silentOptions() {
@@ -270,12 +270,12 @@ public without sharing class P09_Distribution {
             }
             List<Database.SaveResult> results = Database.update(patches, options);
             for (Database.SaveResult result : results) {
-                if (!result.isSuccess()) { throw new P09Exception('P09: error técnico de escritura: ' + result.getErrors()[0].getStatusCode() + '. ' + result.getErrors()[0].getMessage()); }
+                if (!result.isSuccess()) { throw new P09Exception('Operación de leads: error técnico de escritura: ' + result.getErrors()[0].getStatusCode() + '. ' + result.getErrors()[0].getMessage()); }
             }
         } finally { expected.clear(); routingLeads.clear(); routingQueues.clear(); }
     }
     public static Integer cleanupDemo() {
-        if (!FeatureManagement.checkPermission('P09_Admin')) { throw new P09Exception('P09: limpieza reservada a administración.'); }
+        if (!FeatureManagement.checkPermission('P09_Admin')) { throw new P09Exception('Operación de leads: limpieza reservada a administración.'); }
         List<Lead> demo = [SELECT Id FROM Lead WHERE P09_Key__c IN ('P09-DEMO-A','P09-DEMO-B','P09-DEMO-NONE','P09-DEMO-EMPTY') AND Company = 'P09 FICTICIO' FOR UPDATE];
         Set<Id> ids = new Map<Id, Lead>(demo).keySet();
         List<P09_Decision__c> history = [SELECT Id FROM P09_Decision__c WHERE Lead__c IN :ids];
@@ -343,7 +343,7 @@ public without sharing class P09_Distribution {
     }
     public static Boolean permitsTaskDelete(Id taskId) { return removableTasks.contains(taskId); }
     private static Integer policyHours(Decimal hours) {
-        if(hours==null || hours<=0 || hours>8760 || hours!=hours.setScale(0)) {throw new P09Exception('P09: el plazo configurado debe ser un número entero positivo de horas.');}
+        if(hours==null || hours<=0 || hours>8760 || hours!=hours.setScale(0)) {throw new P09Exception('Operación de leads: el plazo configurado debe ser un número entero positivo de horas.');}
         return hours.intValue();
     }
     private static Datetime nowSecond(){return secondPrecision(System.now());}
@@ -352,17 +352,17 @@ public without sharing class P09_Distribution {
     private static String digest(String value) {return EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256',Blob.valueOf(value)));}
     private static void commercialPermission(String permission, Boolean tasks) {
         if(!FeatureManagement.checkPermission(permission) || !Lead.SObjectType.getDescribe().isAccessible() || !Lead.SObjectType.getDescribe().isUpdateable()) {
-            throw new P09Exception('P09: sin permiso de negocio o acceso de lectura/edición a Lead.');
+            throw new P09Exception('Operación de leads: sin permiso de negocio o acceso de lectura/edición a Lead.');
         }
         List<User> actors=[SELECT Id FROM User WHERE Id=:UserInfo.getUserId() AND IsActive=true AND UserType='Standard' AND Profile.UserLicense.Name='Salesforce'];
-        if(actors.isEmpty()){throw new P09Exception('P09: la identidad no está activa o su licencia no es compatible.');}
+        if(actors.isEmpty()){throw new P09Exception('Operación de leads: la identidad no está activa o su licencia no es compatible.');}
         if(tasks && (!Task.SObjectType.getDescribe().isCreateable() || !Task.SObjectType.getDescribe().isAccessible() || !Task.Description.getDescribe().isCreateable())) {
-            throw new P09Exception('P09: faltan permisos efectivos de creación/lectura de Task o de sus observaciones.');
+            throw new P09Exception('Operación de leads: faltan permisos efectivos de creación/lectura de Task o de sus observaciones.');
         }
         if(tasks){
             Map<String,Schema.SObjectField> fields=Task.SObjectType.getDescribe().fields.getMap();
             for(String field:new List<String>{'WhoId','Description','P09_LeadKey__c','P09_RequestKey__c','P09_PayloadHash__c','P09_Type__c','P09_Result__c','P09_CompletedAt__c','P09_NextAt__c','P09_PolicyVersion__c','P09_AssignmentKey__c'}){
-                if(!fields.get(field).getDescribe().isAccessible()){throw new P09Exception('P09: falta acceso de lectura a los campos de seguimiento.');}
+                if(!fields.get(field).getDescribe().isAccessible()){throw new P09Exception('Operación de leads: falta acceso de lectura a los campos de seguimiento.');}
             }
         }
     }
@@ -370,39 +370,39 @@ public without sharing class P09_Distribution {
         return controlLeads(ids,lockRows,true);
     }
     @TestVisible private static List<Lead> controlLeads(Set<Id> ids,Boolean lockRows,Boolean userAccess){
-        List<String> fields=new List<String>{'Id','Status','IsConverted','P09_Closed__c','P09_Territory__c','P09_Specialty__c'};fields.addAll(protectedFields());
+        List<String> fields=new List<String>{'Id','Name','Status','IsConverted','P09_Closed__c','P09_Territory__c','P09_Specialty__c'};fields.addAll(protectedFields());
         String queryText='SELECT '+String.join(fields,',')+' FROM Lead WHERE Id IN :ids';
         List<Lead> rows=(List<Lead>)Database.queryWithBinds(queryText+(lockRows?' FOR UPDATE':''),new Map<String,Object>{'ids'=>ids},AccessLevel.SYSTEM_MODE);
-        if(rows.size()!=ids.size()){throw new P09Exception('P09: lead inexistente.');}
+        if(rows.size()!=ids.size()){throw new P09Exception('Operación de leads: lead inexistente.');}
         if(userAccess){
             List<Lead> visible=(List<Lead>)Database.queryWithBinds(queryText,new Map<String,Object>{'ids'=>ids},AccessLevel.USER_MODE);
-            if(visible.size()!=ids.size()){throw new P09Exception('P09: el lead ya no está disponible o su acceso/propietario cambió. Actualice la pantalla.');}
+            if(visible.size()!=ids.size()){throw new P09Exception('Operación de leads: el lead ya no está disponible o su acceso/propietario cambió. Actualice la pantalla.');}
             rows=visible;
             Set<Id> editable=new Set<Id>();
             for(UserRecordAccess access:[SELECT RecordId,HasEditAccess FROM UserRecordAccess WHERE UserId=:UserInfo.getUserId() AND RecordId IN :ids]){if(access.HasEditAccess){editable.add(access.RecordId);}}
-            if(editable.size()!=ids.size()){throw new P09Exception('P09: falta acceso de edición a un lead.');}
+            if(editable.size()!=ids.size()){throw new P09Exception('Operación de leads: falta acceso de edición a un lead.');}
         }
         return rows;
     }
     private static void checkBatch(List<Id> ids) {
         if(ids==null || ids.isEmpty() || ids.size()>200 || ids.contains(null) || new Set<Id>(ids).size()!=ids.size()){
-            throw new P09Exception('P09: indique entre 1 y 200 leads distintos.');
+            throw new P09Exception('Operación de leads: indique entre 1 y 200 leads distintos.');
         }
     }
     @TestVisible private static P09_Policy__mdt policyFixture;
     private static P09_Policy__mdt engagementPolicy() {
         P09_Policy__mdt policy=policyFixture==null?P09_Policy__mdt.getInstance('Default'):policyFixture;
-        if(policy==null || String.isBlank(policy.Version__c)){throw new P09Exception('P09: falta la política versionada.');}
+        if(policy==null || String.isBlank(policy.Version__c)){throw new P09Exception('Operación de leads: falta la política versionada.');}
         policyHours(policy.AcceptanceHours__c);policyHours(policy.FollowupHours__c);return policy;
     }
     private static void activeLead(Lead item,P09_Policy__mdt policy) {
-        if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('P09: lead ajeno al proyecto.');}
+        if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('Operación de leads: lead ajeno al circuito.');}
         Boolean closedStatus=!String.isBlank(policy.ClosedStatuses__c) && new Set<String>(policy.ClosedStatuses__c.split(';')).contains(item.Status);
-        if(item.IsConverted || item.P09_Closed__c || closedStatus){throw new P09Exception('P09: el lead está cerrado o convertido.');}
+        if(item.IsConverted || item.P09_Closed__c || closedStatus){throw new P09Exception('Operación de leads: el lead está cerrado o convertido.');}
     }
     private static void currentScreen(Lead item,Id owner,Decimal revision) {
         if(owner==null || revision==null || item.OwnerId!=owner || revisionOf(item)!=revision){
-            throw new P09Exception('P09: la pantalla está obsoleta. Actualice el lead y vuelva a intentarlo.');
+            throw new P09Exception('Operación de leads: la pantalla está obsoleta. Actualice el lead y vuelva a intentarlo.');
         }
     }
     private static Receipt receipt(Lead item,String status,String text,Id taskId) {
@@ -413,26 +413,26 @@ public without sharing class P09_Distribution {
     private static P09Exception recoverable(Exception problem) {
         String message=problem.getMessage();
         if(message!=null && (message.contains('UNABLE_TO_LOCK_ROW') || message.toLowerCase().contains('exclusive access') || message.toLowerCase().contains('unable to lock'))){
-            return new P09Exception('P09: otro proceso está trabajando sobre este lead. Actualice y vuelva a intentarlo; no se ha aplicado esta solicitud.');
+            return new P09Exception('Operación de leads: otro proceso está trabajando sobre este lead. Actualice y vuelva a intentarlo; no se ha aplicado esta solicitud.');
         }
         return new P09Exception(message);
     }
     public static List<Snapshot> prepare(List<Id> ids) {
-        if(!FeatureManagement.checkPermission('P09_Receive') && !FeatureManagement.checkPermission('P09_Followup')){throw new P09Exception('P09: sin permiso comercial.');}
+        if(!FeatureManagement.checkPermission('P09_Receive') && !FeatureManagement.checkPermission('P09_Followup')){throw new P09Exception('Operación de leads: sin permiso comercial.');}
         checkBatch(ids);commercialPermission(FeatureManagement.checkPermission('P09_Receive')?'P09_Receive':'P09_Followup',false);
         Map<Id,Lead> rows=new Map<Id,Lead>(engagementLeads(new Set<Id>(ids),false));List<Snapshot> result=new List<Snapshot>();
         for(Id leadId:ids){
             Lead item=rows.get(leadId);Snapshot snapshot=new Snapshot();snapshot.expectedOwnerId=item.OwnerId;snapshot.expectedRevision=revisionOf(item);
             snapshot.requestKey=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
             snapshot.decisionId=item.P09_LastDecision__c;
-            snapshot.summary='Lead '+item.P09_Key__c+'. Aceptación: '+(item.P09_AcceptanceState__c==null?'pendiente de distribución':item.P09_AcceptanceState__c)+'. Próximo seguimiento: '+String.valueOf(item.P09_NextFollowupAt__c);
+            snapshot.summary='Lead '+item.Name+'. Aceptación: '+(item.P09_AcceptanceState__c==null?'pendiente de distribución':item.P09_AcceptanceState__c)+'. Próximo seguimiento: '+String.valueOf(item.P09_NextFollowupAt__c);
             result.add(snapshot);
         }
         return result;
     }
     public static List<Receipt> accept(List<AcceptRequest> requests) {
         commercialPermission('P09_Receive',false);
-        if(running){throw new P09Exception('P09: operación recursiva no permitida.');}
+        if(running){throw new P09Exception('Operación de leads: operación recursiva no permitida.');}
         List<Id> ids=new List<Id>();if(requests!=null){for(AcceptRequest request:requests){ids.add(request==null?null:request.leadId);}}checkBatch(ids);
         Savepoint checkpoint=Database.setSavepoint();running=true;
         try{return acceptLocked(requests,new Map<Id,Lead>(engagementLeads(new Set<Id>(ids),true)));}
@@ -448,18 +448,18 @@ public without sharing class P09_Distribution {
             Lead item=rows.get(request.leadId);activeLead(item,policy);
             Boolean validAcceptance=item.P09_AcceptanceState__c=='ACCEPTED' && item.P09_AcceptedAt__c!=null && item.P09_AcceptedBy__c==item.OwnerId && item.P09_ControlledOwner__c==String.valueOf(item.OwnerId);
             if(validAcceptance){
-                if(item.OwnerId!=actor){throw new P09Exception('P09: otro comercial ya ha aceptado este lead.');}
+                if(item.OwnerId!=actor){throw new P09Exception('Operación de leads: otro comercial ya ha aceptado este lead.');}
                 results.put(item.Id,receipt(item,'PRESERVED','La aceptación ya estaba completada. Se conservan las fechas y el vencimiento.',null));continue;
             }
             currentScreen(item,request.expectedOwnerId,request.expectedRevision);
             Id assignedTeam=teamId(item,teams);
             Boolean directPending=item.OwnerId==actor && assignedTeam!=null && item.P09_AcceptanceState__c=='PENDING';
             if((!teams.containsKey(item.OwnerId) && !directPending) || item.P09_Situation__c!='QUEUED' || item.P09_AssignedAt__c==null || item.P09_AcceptanceDue__c==null || item.P09_ControlledOwner__c!=String.valueOf(item.OwnerId) || (!String.isBlank(item.P09_Incident__c) && item.P09_Incident__c!='ACCEPTANCE_OVERDUE')){
-                throw new P09Exception('P09: el lead no está disponible en una cola P09 o requiere revisión.');
+                throw new P09Exception('Operación de leads: el lead no está disponible en una cola del circuito o requiere revisión.');
             }
-            if(assignmentDataChanged(item)){throw new P09Exception('P09: los criterios han cambiado y requieren revisión.');}
-            if(assignedTeam==null || !eligible.get(assignedTeam).contains(actor)){throw new P09Exception('P09: no es miembro directo elegible y habilitado de esta cola.');}
-            if(item.P09_AcceptedAt__c!=null || item.P09_AcceptedBy__c!=null){throw new P09Exception('P09: existe una aceptación incompatible; se requiere revisión.');}
+            if(assignmentDataChanged(item)){throw new P09Exception('Operación de leads: los criterios han cambiado y requieren revisión.');}
+            if(assignedTeam==null || !eligible.get(assignedTeam).contains(actor)){throw new P09Exception('Operación de leads: no es miembro directo elegible y habilitado de esta cola.');}
+            if(item.P09_AcceptedAt__c!=null || item.P09_AcceptedBy__c!=null){throw new P09Exception('Operación de leads: existe una aceptación incompatible; se requiere revisión.');}
             Lead patch=new Lead(Id=item.Id,OwnerId=actor,P09_ControlledOwner__c=String.valueOf(actor),P09_AcceptanceState__c='ACCEPTED',
                 P09_AcceptedBy__c=actor,P09_AcceptedAt__c=nowValue,P09_NextFollowupAt__c=nowValue.addHours(policyHours(policy.FollowupHours__c)),P09_Revision__c=revisionOf(item)+1);
 
@@ -472,12 +472,12 @@ public without sharing class P09_Distribution {
         }
         if(!patches.isEmpty()){
             writeControlled(patches,rows,silentOptions());
-            if(engagementFault=='AFTER_ACCEPT_WRITE'){throw new P09Exception('P09: fallo transaccional de prueba.');}
+            if(engagementFault=='AFTER_ACCEPT_WRITE'){throw new P09Exception('Operación de leads: fallo transaccional de prueba.');}
             Map<Id,Lead> finalRows=new Map<Id,Lead>(engagementLeads(new Set<Id>(new Map<Id,Lead>(patches).keySet()),false));
             for(Lead patch:patches){
                 Lead actual=finalRows.get(patch.Id);
                 if(actual.OwnerId!=actor || actual.P09_ControlledOwner__c!=String.valueOf(actor) || actual.P09_AcceptedBy__c!=actor || actual.P09_AcceptedAt__c!=nowValue || actual.P09_NextFollowupAt__c!=patch.P09_NextFollowupAt__c || revisionOf(actual)!=patch.P09_Revision__c || actual.P09_AcceptanceState__c!='ACCEPTED'){
-                    throw new P09Exception('P09: otra automatización alteró la aceptación; se revierte la operación.');
+                    throw new P09Exception('Operación de leads: otra automatización alteró la aceptación; se revierte la operación.');
                 }
                 activeLead(actual,policy);results.put(actual.Id,receipt(actual,'ACCEPTED','Aceptación registrada. Primer seguimiento: '+String.valueOf(actual.P09_NextFollowupAt__c),null));
             }
@@ -487,7 +487,7 @@ public without sharing class P09_Distribution {
     }
     public static List<Receipt> followup(List<FollowupRequest> requests) {
         commercialPermission('P09_Followup',true);
-        if(running){throw new P09Exception('P09: operación recursiva no permitida.');}
+        if(running){throw new P09Exception('Operación de leads: operación recursiva no permitida.');}
         List<Id> ids=new List<Id>();if(requests!=null){for(FollowupRequest request:requests){ids.add(request==null?null:request.leadId);}}checkBatch(ids);
         Savepoint checkpoint=Database.setSavepoint();running=true;
         try{return followupLocked(requests,new Map<Id,Lead>(engagementLeads(new Set<Id>(ids),true)));}
@@ -500,34 +500,34 @@ public without sharing class P09_Distribution {
         for(FollowupRequest request:requests){
             request.nextAt=secondPrecision(request.nextAt);
             request.notes=String.isBlank(request.notes)?null:request.notes.trim();
-            if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('P09: identificador de solicitud no válido.');}
-            if(!new Set<String>{'LLAMADA','REUNION','OTRA'}.contains(request.actionType) || !new Set<String>{'CONTACTADO','SIN_RESPUESTA','CERRADO'}.contains(request.outcome)){throw new P09Exception('P09: tipo y resultado son obligatorios y deben pertenecer a los valores admitidos.');}
-            if(request.notes!=null && request.notes.length()>2000){throw new P09Exception('P09: la observación admite hasta 2000 caracteres.');}
+            if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('Operación de leads: identificador de solicitud no válido.');}
+            if(!new Set<String>{'LLAMADA','REUNION','OTRA'}.contains(request.actionType) || !new Set<String>{'CONTACTADO','SIN_RESPUESTA','CERRADO'}.contains(request.outcome)){throw new P09Exception('Operación de leads: tipo y resultado son obligatorios y deben pertenecer a los valores admitidos.');}
+            if(request.notes!=null && request.notes.length()>2000){throw new P09Exception('Operación de leads: la observación admite hasta 2000 caracteres.');}
             keys.put(request.leadId,digest(String.valueOf(request.leadId)+'|'+String.valueOf(actor)+'|'+request.requestKey));allKeys.add(keys.get(request.leadId));
             fingerprints.put(request.leadId,digest(JSON.serialize(new List<String>{request.actionType,request.outcome,request.nextAt==null?null:String.valueOf(request.nextAt.getTime()),request.notes==null?null:request.notes.trim()})));
         }
         Map<String,Task> previous=new Map<String,Task>();
         for(Task task:[SELECT Id,WhoId,OwnerId,CreatedById,IsClosed,P09_RequestKey__c,P09_PayloadHash__c,P09_AssignmentKey__c FROM Task WHERE P09_RequestKey__c IN :allKeys]){previous.put(task.P09_RequestKey__c,task);}
         List<TaskStatus> closedStatuses=[SELECT ApiName FROM TaskStatus WHERE IsClosed=true ORDER BY SortOrder LIMIT 1];
-        if(closedStatuses.isEmpty()){throw new P09Exception('P09: falta un estado de Task completado.');}
+        if(closedStatuses.isEmpty()){throw new P09Exception('Operación de leads: falta un estado de Task completado.');}
         List<Task> tasks=new List<Task>();Map<Id,Receipt> results=new Map<Id,Receipt>();Map<Id,FollowupRequest> pending=new Map<Id,FollowupRequest>();
         for(FollowupRequest request:requests){
             Lead item=rows.get(request.leadId);
-            if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('P09: lead ajeno al proyecto.');}
+            if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('Operación de leads: lead ajeno al circuito.');}
             if(item.OwnerId!=actor || item.P09_ControlledOwner__c!=String.valueOf(actor) || item.P09_AcceptedBy__c!=actor || item.P09_AcceptedAt__c==null || item.P09_AcceptanceState__c!='ACCEPTED' || item.P09_Incident__c=='OWNER_MISMATCH'){
-                throw new P09Exception('P09: solo el propietario con aceptación vigente puede registrar el seguimiento.');
+                throw new P09Exception('Operación de leads: solo el propietario con aceptación vigente puede registrar el seguimiento.');
             }
             Task replay=previous.get(keys.get(item.Id));
             if(replay!=null){
-                if(replay.P09_AssignmentKey__c!=item.P09_AssignmentKey__c){throw new P09Exception('P09: conflicto de solicitud de una asignación anterior. Abra una nueva pantalla.');}
-                if(replay.WhoId!=item.Id || replay.OwnerId!=actor || replay.CreatedById!=actor || !replay.IsClosed || replay.P09_PayloadHash__c!=fingerprints.get(item.Id)){throw new P09Exception('P09: conflicto de solicitud; la clave ya corresponde a otra actuación.');}
+                if(replay.P09_AssignmentKey__c!=item.P09_AssignmentKey__c){throw new P09Exception('Operación de leads: conflicto de solicitud de una asignación anterior. Abra una nueva pantalla.');}
+                if(replay.WhoId!=item.Id || replay.OwnerId!=actor || replay.CreatedById!=actor || !replay.IsClosed || replay.P09_PayloadHash__c!=fingerprints.get(item.Id)){throw new P09Exception('Operación de leads: conflicto de solicitud; la clave ya corresponde a otra actuación.');}
                 results.put(item.Id,receipt(item,'PRESERVED','La solicitud ya estaba registrada. Se conserva el vencimiento actual.',replay.Id));continue;
             }
             activeLead(item,policy);currentScreen(item,request.expectedOwnerId,request.expectedRevision);
             Boolean closing=request.outcome=='CERRADO';
-            if(closing && request.nextAt!=null){throw new P09Exception('P09: un cierre no admite siguiente fecha.');}
-            if(!closing && (request.nextAt==null || request.nextAt<=nowValue || request.nextAt>nowValue.addHours(policyHours(policy.FollowupHours__c)))){throw new P09Exception('P09: la siguiente fecha debe ser futura y no superar el plazo configurado desde esta actuación.');}
-            Task task=new Task(WhoId=item.Id,OwnerId=actor,Subject='P09 '+request.actionType+' '+request.outcome,Status=closedStatuses[0].ApiName,
+            if(closing && request.nextAt!=null){throw new P09Exception('Operación de leads: un cierre no admite siguiente fecha.');}
+            if(!closing && (request.nextAt==null || request.nextAt<=nowValue || request.nextAt>nowValue.addHours(policyHours(policy.FollowupHours__c)))){throw new P09Exception('Operación de leads: la siguiente fecha debe ser futura y no superar el plazo configurado desde esta actuación.');}
+            Task task=new Task(WhoId=item.Id,OwnerId=actor,Subject='Seguimiento '+request.actionType+' '+request.outcome,Status=closedStatuses[0].ApiName,
                 ActivityDate=Date.today(),IsReminderSet=false,Description='Resultado: '+request.outcome+'\nPróxima fecha: '+String.valueOf(request.nextAt)+'\n'+(request.notes==null?'':request.notes.trim()),
                 P09_LeadKey__c=item.P09_Key__c,P09_RequestKey__c=keys.get(item.Id),P09_PayloadHash__c=fingerprints.get(item.Id),P09_Type__c=request.actionType,
                 P09_Result__c=request.outcome,P09_CompletedAt__c=nowValue,P09_NextAt__c=request.nextAt,P09_PolicyVersion__c=policy.Version__c,P09_AssignmentKey__c=item.P09_AssignmentKey__c);
@@ -536,15 +536,15 @@ public without sharing class P09_Distribution {
         }
         if(!tasks.isEmpty()){
             List<Database.SaveResult> saves=Database.insert(tasks,silentOptions());
-            for(Database.SaveResult saved:saves){if(!saved.isSuccess()){throw new P09Exception('P09: no se pudo registrar la actuación: '+saved.getErrors()[0].getStatusCode());}}
+            for(Database.SaveResult saved:saves){if(!saved.isSuccess()){throw new P09Exception('Operación de leads: no se pudo registrar la actuación: '+saved.getErrors()[0].getStatusCode());}}
             expectedTasks.clear();
-            if(engagementFault=='AFTER_TASK_INSERT'){throw new P09Exception('P09: fallo transaccional de prueba.');}
+            if(engagementFault=='AFTER_TASK_INSERT'){throw new P09Exception('Operación de leads: fallo transaccional de prueba.');}
             List<Lead> patches=new List<Lead>();Set<Id> taskIds=new Map<Id,Task>(tasks).keySet();
             Map<Id,Task> effectiveTasks=new Map<Id,Task>([SELECT Id,WhoId,OwnerId,CreatedById,IsClosed,P09_RequestKey__c,P09_PayloadHash__c,P09_CompletedAt__c,P09_NextAt__c FROM Task WHERE Id IN :taskIds WITH USER_MODE]);
-            if(effectiveTasks.size()!=tasks.size()){throw new P09Exception('P09: no se pudo consultar la actuación registrada.');}
+            if(effectiveTasks.size()!=tasks.size()){throw new P09Exception('Operación de leads: no se pudo consultar la actuación registrada.');}
             for(Task task:tasks){
                 Task actual=effectiveTasks.get(task.Id);Id leadId=task.WhoId;FollowupRequest request=pending.get(leadId);
-                if(actual.WhoId!=leadId || actual.OwnerId!=actor || actual.CreatedById!=actor || !actual.IsClosed || actual.P09_RequestKey__c!=keys.get(leadId) || actual.P09_PayloadHash__c!=fingerprints.get(leadId) || actual.P09_CompletedAt__c!=nowValue || actual.P09_NextAt__c!=request.nextAt){throw new P09Exception('P09: otra automatización alteró la actuación.');}
+                if(actual.WhoId!=leadId || actual.OwnerId!=actor || actual.CreatedById!=actor || !actual.IsClosed || actual.P09_RequestKey__c!=keys.get(leadId) || actual.P09_PayloadHash__c!=fingerprints.get(leadId) || actual.P09_CompletedAt__c!=nowValue || actual.P09_NextAt__c!=request.nextAt){throw new P09Exception('Operación de leads: otra automatización alteró la actuación.');}
                 patches.add(new Lead(Id=leadId,P09_LastFollowupAt__c=nowValue,P09_NextFollowupAt__c=request.nextAt,P09_LastTaskId__c=String.valueOf(task.Id),P09_LastResult__c=request.outcome,
                     P09_CurrentFollowupAt__c=nowValue,P09_Closed__c=request.outcome=='CERRADO',P09_Revision__c=revisionOf(rows.get(leadId))+1));
             }
@@ -552,7 +552,7 @@ public without sharing class P09_Distribution {
             Map<Id,Lead> finalRows=new Map<Id,Lead>(engagementLeads(new Set<Id>(pending.keySet()),false));
             for(Task task:tasks){
                 Lead actual=finalRows.get(task.WhoId);FollowupRequest request=pending.get(task.WhoId);
-                if(actual.OwnerId!=actor || actual.P09_ControlledOwner__c!=String.valueOf(actor) || actual.P09_AcceptedBy__c!=actor || actual.P09_LastTaskId__c!=String.valueOf(task.Id) || actual.P09_LastFollowupAt__c!=nowValue || actual.P09_NextFollowupAt__c!=request.nextAt || actual.IsConverted || actual.P09_Closed__c!=(request.outcome=='CERRADO')){throw new P09Exception('P09: el propietario o el estado cambió durante el seguimiento.');}
+                if(actual.OwnerId!=actor || actual.P09_ControlledOwner__c!=String.valueOf(actor) || actual.P09_AcceptedBy__c!=actor || actual.P09_LastTaskId__c!=String.valueOf(task.Id) || actual.P09_LastFollowupAt__c!=nowValue || actual.P09_NextFollowupAt__c!=request.nextAt || actual.IsConverted || actual.P09_Closed__c!=(request.outcome=='CERRADO')){throw new P09Exception('Operación de leads: el propietario o el estado cambió durante el seguimiento.');}
                 results.put(actual.Id,receipt(actual,'RECORDED',request.outcome=='CERRADO'?'Actuación completada y cierre registrado.':'Actuación completada. Próximo seguimiento: '+String.valueOf(actual.P09_NextFollowupAt__c),task.Id));
             }
         }
@@ -585,7 +585,7 @@ public without sharing class P09_Distribution {
     private static Map<Id,Group> commercialTeams(){return new Map<Id,Group>([SELECT Id,DeveloperName FROM Group WHERE Type='Queue' AND DeveloperName IN ('P09_Team_A','P09_Team_B')]);}
     private static void supervisorPermission(String permission){
         commercialPermission(permission,false);
-        if(permission=='P09_Reassign' && !FeatureManagement.checkPermission('P09_Supervise')){throw new P09Exception('P09: falta autorización de supervisión.');}
+        if(permission=='P09_Reassign' && !FeatureManagement.checkPermission('P09_Supervise')){throw new P09Exception('Operación de leads: falta autorización de supervisión.');}
     }
     public static void automationPermission(){commercialPermission('P09_Automation',false);}
     public static List<Snapshot> prepareSupervision(List<Id> ids){
@@ -598,14 +598,14 @@ public without sharing class P09_Distribution {
     public static List<Receipt> review(List<Id> ids){supervisorPermission('P09_Supervise');return reviewTransaction(ids,false);}
     public static void scheduledReview(List<Id> ids,Database.BatchableContext context){
         automationPermission();
-        if(!System.isBatch() || context==null){throw new P09Exception('P09: entrada exclusiva del lote de revisión programada.');}
+        if(!System.isBatch() || context==null){throw new P09Exception('Operación de leads: entrada exclusiva del lote de revisión programada.');}
         Id jobId=context.getJobId();
         List<AsyncApexJob> jobs=[SELECT Id FROM AsyncApexJob WHERE Id=:jobId AND ApexClass.Name='P09_ReviewBatch' AND CreatedById=:UserInfo.getUserId()];
-        if(jobs.size()!=1){throw new P09Exception('P09: contexto de revisión programada no verificable.');}
+        if(jobs.size()!=1){throw new P09Exception('Operación de leads: contexto de revisión programada no verificable.');}
         reviewTransaction(ids,true);
     }
     private static List<Receipt> reviewTransaction(List<Id> ids,Boolean automatic){
-        checkBatch(ids);if(running){throw new P09Exception('P09: operación recursiva no permitida.');}
+        checkBatch(ids);if(running){throw new P09Exception('Operación de leads: operación recursiva no permitida.');}
         Savepoint checkpoint=Database.setSavepoint();running=true;
         try{
             Map<Id,Lead> rows=new Map<Id,Lead>(engagementLeads(new Set<Id>(ids),true));
@@ -614,7 +614,7 @@ public without sharing class P09_Distribution {
             P09_Policy__mdt policy=engagementPolicy();Datetime atTime=reviewClock==null?nowSecond():reviewClock;
             List<Lead> patches=new List<Lead>();List<P09_Decision__c> events=new List<P09_Decision__c>();Map<Id,Receipt> results=new Map<Id,Receipt>();
             for(Id idValue:ids){Lead item=rows.get(idValue);
-                if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('P09: lead ajeno al proyecto.');}
+                if(String.isBlank(item.P09_Key__c) || !item.P09_Key__c.startsWith('P09-')){throw new P09Exception('Operación de leads: lead ajeno al circuito.');}
                 if(item.IsConverted || item.P09_Closed__c || (!String.isBlank(policy.ClosedStatuses__c) && new Set<String>(policy.ClosedStatuses__c.split(';')).contains(item.Status))){results.put(item.Id,receipt(item,'EXCLUDED','Lead cerrado o convertido; sin cambios.',null));continue;}
                 List<String> causes=new List<String>();Boolean mismatch=item.P09_ExternalMismatch__c || (item.P09_ControlledOwner__c!=null && item.P09_ControlledOwner__c!=String.valueOf(item.OwnerId));
                 if(mismatch){causes.add('OWNER_MISMATCH');}
@@ -648,7 +648,7 @@ public without sharing class P09_Distribution {
             recoverDecisionLinks(rows,results);
             if(!patches.isEmpty()){
                 writeControlled(patches,rows,silentOptions());assertControl(patches,rows);
-                if(failReview){throw new P09Exception('P09: fallo transaccional de prueba.');}saveHistory(events);
+                if(failReview){throw new P09Exception('Operación de leads: fallo transaccional de prueba.');}saveHistory(events);
                 Map<Id,Lead> saved=new Map<Id,Lead>(controlLeads(new Map<Id,Lead>(patches).keySet(),false,false));
                 for(Lead patch:patches){results.put(patch.Id,receipt(saved.get(patch.Id),'REVIEWED',patch.P09_Reason__c,null));}
             }
@@ -666,7 +666,7 @@ public without sharing class P09_Distribution {
         Map<Id,Lead> after=new Map<Id,Lead>(controlLeads(new Map<Id,Lead>(patches).keySet(),false,false));
         for(Lead patch:patches){for(String field:protectedFields()){
             Object wanted=patch.isSet(field)?patch.get(field):before.get(patch.Id).get(field);
-            if(after.get(patch.Id).get(field)!=wanted){throw new P09Exception('P09: una automatización alteró '+field+'; se revierte la operación.');}
+            if(after.get(patch.Id).get(field)!=wanted){throw new P09Exception('Operación de leads: una automatización alteró '+field+'; se revierte la operación.');}
         }}
     }
 
@@ -675,11 +675,11 @@ public without sharing class P09_Distribution {
         supervisorPermission('P09_Reassign');List<Id> ids=new List<Id>();if(requests!=null){for(ReassignRequest request:requests){ids.add(request==null?null:request.leadId);}}checkBatch(ids);
         for(ReassignRequest request:requests){
             request.reason=String.isBlank(request.reason)?null:request.reason.trim();
-            if(request.reason==null || request.reason.length()>255){throw new P09Exception('P09: motivo obligatorio de hasta 255 caracteres.');}
-            if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('P09: identificador de solicitud no válido.');}
-            if(!new Set<String>{'P09_Team_A','P09_Team_B'}.contains(request.destinationTeam)){throw new P09Exception('P09: equipo no permitido.');}
+            if(request.reason==null || request.reason.length()>255){throw new P09Exception('Operación de leads: motivo obligatorio de hasta 255 caracteres.');}
+            if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('Operación de leads: identificador de solicitud no válido.');}
+            if(!new Set<String>{'P09_Team_A','P09_Team_B'}.contains(request.destinationTeam)){throw new P09Exception('Operación de leads: equipo no permitido.');}
         }
-        if(running){throw new P09Exception('P09: operación recursiva no permitida.');}Savepoint checkpoint=Database.setSavepoint();running=true;
+        if(running){throw new P09Exception('Operación de leads: operación recursiva no permitida.');}Savepoint checkpoint=Database.setSavepoint();running=true;
         try{
             Map<Id,Lead> rows=new Map<Id,Lead>(engagementLeads(new Set<Id>(ids),true));supervisorPermission('P09_Reassign');
             Map<Id,Group> teams=commercialTeams();Map<String,Id> teamNames=new Map<String,Id>();for(Group team:teams.values()){teamNames.put(team.DeveloperName,team.Id);}
@@ -687,8 +687,8 @@ public without sharing class P09_Distribution {
             Map<Id,String> keys=new Map<Id,String>();Map<Id,String> hashes=new Map<Id,String>();
             for(ReassignRequest request:requests){
                 request.reason=String.isBlank(request.reason)?null:request.reason.trim();
-                if(request.reason==null || request.reason.length()>255){throw new P09Exception('P09: motivo obligatorio de hasta 255 caracteres.');}
-                if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('P09: identificador de solicitud no válido.');}
+                if(request.reason==null || request.reason.length()>255){throw new P09Exception('Operación de leads: motivo obligatorio de hasta 255 caracteres.');}
+                if(String.isBlank(request.requestKey) || !Pattern.matches('[A-Za-z0-9_-]{16,80}',request.requestKey)){throw new P09Exception('Operación de leads: identificador de solicitud no válido.');}
                 keys.put(request.leadId,digest(String.valueOf(request.leadId)+'|'+String.valueOf(UserInfo.getUserId())+'|REASSIGN|'+request.requestKey));
                 hashes.put(request.leadId,digest(JSON.serialize(new List<String>{request.destinationTeam,String.valueOf(request.destinationUserId),request.reason})));
             }
@@ -697,18 +697,18 @@ public without sharing class P09_Distribution {
             List<Lead> patches=new List<Lead>();List<P09_Decision__c> events=new List<P09_Decision__c>();Map<Id,Receipt> results=new Map<Id,Receipt>();
             for(ReassignRequest request:requests){Lead item=rows.get(request.leadId);P09_Decision__c completed=previous.get(keys.get(item.Id));
                 if(completed!=null){
-                    if(completed.Lead__c!=item.Id || completed.Actor__c!=UserInfo.getUserId() || completed.Operation__c!='REASSIGN' || completed.PayloadHash__c!=hashes.get(item.Id)){throw new P09Exception('P09: conflicto de solicitud; la clave ya corresponde a otra reasignación.');}
+                    if(completed.Lead__c!=item.Id || completed.Actor__c!=UserInfo.getUserId() || completed.Operation__c!='REASSIGN' || completed.PayloadHash__c!=hashes.get(item.Id)){throw new P09Exception('Operación de leads: conflicto de solicitud; la clave ya corresponde a otra reasignación.');}
                     Receipt replay=new Receipt();replay.leadId=item.Id;replay.status='PRESERVED';replay.summary='Solicitud de reasignación ya completada; se conserva su resultado original.';
                     replay.assignedOwnerId=(Id)completed.FinalOwner__c;replay.assignedAt=completed.OccurredAt__c;replay.acceptanceDue=completed.AcceptanceDue__c;replay.revision=completed.Revision__c;replay.assignmentKey=completed.AssignmentKey__c;replay.decisionId=completed.Id;results.put(item.Id,replay);continue;
                 }
                 activeLead(item,policy);validate(item);currentScreen(item,request.expectedOwnerId,request.expectedRevision);
-                Id team=teamNames.get(request.destinationTeam);if(team==null || eligible.get(team).isEmpty()){throw new P09Exception('P09: equipo no permitido o sin comerciales elegibles.');}
+                Id team=teamNames.get(request.destinationTeam);if(team==null || eligible.get(team).isEmpty()){throw new P09Exception('Operación de leads: equipo no permitido o sin comerciales elegibles.');}
                 Id owner=team;
                 if(request.destinationUserId!=null){
-                    if(request.destinationUserId.getSObjectType()!=User.SObjectType || !eligible.get(team).contains(request.destinationUserId)){throw new P09Exception('P09: destinatario no elegible para el equipo seleccionado.');}owner=request.destinationUserId;
+                    if(request.destinationUserId.getSObjectType()!=User.SObjectType || !eligible.get(team).contains(request.destinationUserId)){throw new P09Exception('Operación de leads: destinatario no elegible para el equipo seleccionado.');}owner=request.destinationUserId;
                 }
                 Boolean controlled=item.P09_ControlledOwner__c==String.valueOf(item.OwnerId) && !item.P09_ExternalMismatch__c;
-                if(owner==item.OwnerId && assignmentTeam(item)==request.destinationTeam && controlled){throw new P09Exception('P09: destino equivalente a la asignación vigente; no se reinician los plazos.');}
+                if(owner==item.OwnerId && assignmentTeam(item)==request.destinationTeam && controlled){throw new P09Exception('Operación de leads: destino equivalente a la asignación vigente; no se reinician los plazos.');}
                 Decimal revision=revisionOf(item)+1;String assignment=digest('REASSIGN|'+keys.get(item.Id));
                 Lead patch=new Lead(Id=item.Id,OwnerId=owner,P09_ControlledOwner__c=String.valueOf(owner),P09_EffectiveTeam__c=request.destinationTeam,
                     P09_AssignmentAt__c=atTime,P09_AssignmentKey__c=assignment,P09_AssignmentTerritory__c=item.P09_Territory__c,P09_AssignmentSpecialty__c=item.P09_Specialty__c,
@@ -723,7 +723,7 @@ public without sharing class P09_Distribution {
             }
             if(!patches.isEmpty()){
                 writeControlled(patches,rows,silentOptions());assertControl(patches,rows);
-                if(failReassignment){throw new P09Exception('P09: fallo transaccional de prueba.');}saveHistory(events);
+                if(failReassignment){throw new P09Exception('Operación de leads: fallo transaccional de prueba.');}saveHistory(events);
                 Map<Id,Lead> saved=new Map<Id,Lead>(controlLeads(new Map<Id,Lead>(patches).keySet(),false,false));
                 for(Lead patch:patches){Lead item=saved.get(patch.Id);results.put(item.Id,receipt(item,'REASSIGNED','Reasignación registrada. Se requiere nueva aceptación antes de '+String.valueOf(item.P09_AcceptanceDue__c)+'.',null));}
             }

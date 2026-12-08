@@ -3,6 +3,6 @@
     <fullName>P09_AcceptanceOverdue__c</fullName>
     <formula>AND(P09_AcceptanceState__c = "PENDING", P09_Active__c, NOT(ISBLANK(P09_AcceptanceDue__c)), P09_AcceptanceDue__c &lt; NOW())</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Aceptación vencida P09</label>
+    <label>Aceptación vencida</label>
     <type>Checkbox</type>
 </CustomField>

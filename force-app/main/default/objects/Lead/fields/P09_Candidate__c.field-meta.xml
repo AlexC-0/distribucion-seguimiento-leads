@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_Candidate__c</fullName>
-    <label>Equipo candidato P09</label>
+    <label>Equipo candidato</label>
     <length>255</length>
     <type>Text</type>
 </CustomField>

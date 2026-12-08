@@ -25,5 +25,5 @@
         <operation>equals</operation>
         <value>NO_ELIGIBLE</value>
     </filters>
-    <label>P09 Sin elegibles</label>
+    <label>Sin elegibles</label>
 </ListView>

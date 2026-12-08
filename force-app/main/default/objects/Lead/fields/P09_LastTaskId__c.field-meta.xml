@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_LastTaskId__c</fullName>
-    <label>Última Task histórica P09</label>
+    <label>Última Task histórica</label>
     <length>255</length>
     <type>Text</type>
 </CustomField>

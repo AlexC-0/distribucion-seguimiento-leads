@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_Specialty__c</fullName>
-    <label>Especialidad P09</label>
+    <label>Especialidad</label>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

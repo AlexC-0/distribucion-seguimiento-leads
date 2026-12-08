@@ -163,7 +163,7 @@ private class P09_EngagementTest {
     @IsTest static void missingFlsIsCheckedByUserMode(){
         User limited=P09_DistributionTest.person('denied');
         System.runAs(new User(Id=UserInfo.getUserId())){
-            PermissionSet minimal=new PermissionSet(Name='P09_FlsFixture',Label='P09 FLS fixture');insert minimal;
+            PermissionSet minimal=new PermissionSet(Name='P09_FlsFixture',Label='Acceso limitado a campos comerciales');insert minimal;
             insert new ObjectPermissions(ParentId=minimal.Id,SobjectType='Lead',PermissionsRead=true,PermissionsEdit=true);
             insert new SetupEntityAccess(ParentId=minimal.Id,SetupEntityId=[SELECT Id FROM CustomPermission WHERE DeveloperName='P09_Receive' LIMIT 1].Id);
             insert new PermissionSetAssignment(AssigneeId=limited.Id,PermissionSetId=minimal.Id);
@@ -179,7 +179,7 @@ private class P09_EngagementTest {
     @IsTest static void taskCrudIsCheckedSeparatelyFromBusinessPermission(){
         User operator=P09_DistributionTest.person('op');
         System.runAs(new User(Id=UserInfo.getUserId())){
-            PermissionSet grant=new PermissionSet(Name='P09_FollowupWithoutTasks',Label='P09 business only fixture');insert grant;
+            PermissionSet grant=new PermissionSet(Name='P09_FollowupWithoutTasks',Label='Seguimiento sin permisos de Task');insert grant;
             insert new SetupEntityAccess(ParentId=grant.Id,SetupEntityId=[SELECT Id FROM CustomPermission WHERE DeveloperName='P09_Followup' LIMIT 1].Id);
             insert new PermissionSetAssignment(AssigneeId=operator.Id,PermissionSetId=grant.Id);
         }

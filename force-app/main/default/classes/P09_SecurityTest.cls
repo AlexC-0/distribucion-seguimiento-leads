@@ -34,18 +34,19 @@ private class P09_SecurityTest {
         }
     }
     @IsTest static void deletionAuthorityAndScopedCleanup(){
-        P09_DistributionTest.availability();P09_Distribution.routeFixture=new P09_DistributionTest.Routes();Id protectedLead;
+        P09_DistributionTest.availability();P09_Distribution.routeFixture=new P09_DistributionTest.Routes();Id protectedLead;Id foreignCompany;
         System.runAs(P09_DistributionTest.person('op')){
             protectedLead=P09_DistributionTest.lead('KEEP','NORTE','SOFTWARE').Id;
             System.assertEquals(false,Database.delete(new Lead(Id=protectedLead),false).isSuccess());
-            Lead demo=new Lead(LastName='Ficticio de limpieza',Company='P09 FICTICIO',P09_Key__c='P09-DEMO-A',P09_Territory__c='NORTE',P09_Specialty__c='SOFTWARE');insert demo;
+            Lead demo=new Lead(LastName='P09-DEMO-A',Company='P09 FICTICIO',P09_Key__c='P09-DEMO-A',P09_Territory__c='NORTE',P09_Specialty__c='SOFTWARE');insert demo;
             P09_Distribution.process(new List<Id>{demo.Id});
+            Lead outside=new Lead(LastName='Alba Serrano',Company='OTRA COMPAÑÍA',P09_Key__c='P09-DEMO-B',P09_Territory__c='SUR',P09_Specialty__c='SERVICIOS');insert outside;foreignCompany=outside.Id;
         }
         System.runAs(P09_DistributionTest.person('admin')){
             P09_Commercial__c fixture=[SELECT Id FROM P09_Commercial__c WHERE Enabled__c=false LIMIT 1];delete fixture;
             System.assertEquals(1,P09_Distribution.cleanupDemo());
         }
-        System.assertEquals(1,[SELECT COUNT() FROM Lead WHERE Id=:protectedLead]);System.assertEquals(0,[SELECT COUNT() FROM Lead WHERE P09_Key__c='P09-DEMO-A']);System.assertEquals(0,[SELECT COUNT() FROM P09_Decision__c]);
+        System.assertEquals(1,[SELECT COUNT() FROM Lead WHERE Id=:foreignCompany]);System.assertEquals(1,[SELECT COUNT() FROM Lead WHERE Id=:protectedLead]);System.assertEquals(0,[SELECT COUNT() FROM Lead WHERE P09_Key__c='P09-DEMO-A']);System.assertEquals(0,[SELECT COUNT() FROM P09_Decision__c]);
     }
     @IsTest static void eligibilityDisabledAndInactive() {
         P09_DistributionTest.availability();

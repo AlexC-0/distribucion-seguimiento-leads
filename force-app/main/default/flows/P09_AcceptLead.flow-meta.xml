@@ -59,13 +59,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <interviewLabel>P09 Aceptar lead {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Aceptar lead</label>
+    <interviewLabel>Aceptar lead {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Aceptar lead</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>Input</name>
-        <label>P09 Aceptar lead</label>
+        <label>Aceptar lead</label>
         <locationX>176</locationX>
         <locationY>220</locationY>
         <allowBack>false</allowBack>

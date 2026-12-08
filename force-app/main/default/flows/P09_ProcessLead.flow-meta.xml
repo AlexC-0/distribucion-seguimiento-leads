@@ -24,13 +24,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <interviewLabel>Procesamiento P09 {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Procesar lead</label>
+    <interviewLabel>Procesamiento {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Procesar lead</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>Confirm</name>
-        <label>Distribuir o revisar P09</label>
+        <label>Distribuir o revisar</label>
         <locationX>176</locationX>
         <locationY>100</locationY>
         <allowBack>false</allowBack>
@@ -49,7 +49,7 @@
     </screens>
     <screens>
         <name>Outcome</name>
-        <label>Resultado P09</label>
+        <label>Resultado</label>
         <locationX>176</locationX>
         <locationY>340</locationY>
         <allowBack>false</allowBack>

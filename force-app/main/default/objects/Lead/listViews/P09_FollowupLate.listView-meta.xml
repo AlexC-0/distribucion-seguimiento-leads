@@ -25,5 +25,5 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
-    <label>P09 Seguimientos vencidos</label>
+    <label>Seguimientos vencidos</label>
 </ListView>

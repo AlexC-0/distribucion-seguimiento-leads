@@ -25,5 +25,5 @@
         <operation>contains</operation>
         <value>ELIGIBILITY</value>
     </filters>
-    <label>P09 Elegibilidad perdida</label>
+    <label>Elegibilidad perdida</label>
 </ListView>

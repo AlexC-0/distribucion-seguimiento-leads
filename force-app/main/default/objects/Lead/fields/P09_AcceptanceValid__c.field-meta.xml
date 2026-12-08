@@ -3,6 +3,6 @@
     <fullName>P09_AcceptanceValid__c</fullName>
     <formula>AND(P09_AcceptanceState__c = "ACCEPTED", NOT(ISBLANK(P09_AcceptedAt__c)), NOT(ISBLANK(P09_AcceptedBy__c)), CASESAFEID(OwnerId) = CASESAFEID(P09_AcceptedBy__c), CASESAFEID(OwnerId) = P09_ControlledOwner__c, P09_Incident__c &lt;&gt; "OWNER_MISMATCH")</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Aceptación vigente P09</label>
+    <label>Aceptación vigente</label>
     <type>Checkbox</type>
 </CustomField>

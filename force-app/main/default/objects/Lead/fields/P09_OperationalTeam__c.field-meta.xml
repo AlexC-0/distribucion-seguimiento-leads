@@ -3,6 +3,6 @@
     <fullName>P09_OperationalTeam__c</fullName>
     <formula>BLANKVALUE(P09_EffectiveTeam__c,P09_Candidate__c)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Equipo operativo P09</label>
+    <label>Equipo operativo</label>
     <type>Text</type>
 </CustomField>

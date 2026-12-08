@@ -84,7 +84,7 @@ Referencias: [bloqueo FOR UPDATE](https://developer.salesforce.com/docs/atlas.en
 
 La prueba real detectó que el guardado de NO_ELIGIBLE podía volver a aplicar la regla y devolver el Lead al equipo sin elegibles. La primera entrada de la misma regla conserva esa incidencia en P09_Incidents. Al reevaluar un pendiente se retira solo NO_ELIGIBLE antes de invocar la regla, sin borrar NO_MATCH ni reiniciar asignaciones existentes. La corrección se introdujo en la versión 2 y la regresión se prueba invocando la regla desplegada, además de los fixtures.
 
-La aplicación usa una pestaña web nativa P09_CommercialActions con URL relativa /flow/P09_CommercialDesk. El Flow selecciona Lead y operación y llama a los dos Screen Flows. Las listas están en la pestaña Candidatos y el historial en Decisiones P09 y Tareas. No se asignan layouts compartidos ni se incorpora LWC.
+La aplicación usa una pestaña web nativa P09_CommercialActions con URL relativa /flow/P09_CommercialDesk. El Flow selecciona Lead y operación y llama a los dos Screen Flows. Las listas están en la pestaña Candidatos y el historial en Decisiones de leads y Tareas. No se asignan layouts compartidos ni se incorpora LWC.
 
 Referencia: [distribuir un Flow mediante una pestaña web](https://help.salesforce.com/s/articleView?id=platform.automate_flow_distribute_internal_url_web_tab.htm&language=en_US&type=5).
 
@@ -132,4 +132,4 @@ La habilitación inicial inserta solo si falta y conserva una disponibilidad exi
 
 El disparo diario se observa separadamente del lote. La raíz ScheduledApex de un horario recurrente permanece en espera para el siguiente día; CronTrigger y el Batch terminado aportan evidencias distintas. El número de fragmentos terminados no se presenta como un contador individual de Leads. La comparación administrativa, USER_MODE y UserRecordAccess concreta el alcance actual; no se extrapola a otra compartición.
 
-La primera instalación sobre un destino vacío y las sesiones persistentes restringidas requieren recursos propios autorizados. Convertir o actualizar en un entorno existente no sustituye esas comprobaciones. La ausencia de esos recursos mantiene la V1 implementada con validación pendiente, sin eliminar criterios del contrato.
+La primera instalación sobre un destino vacío y las sesiones persistentes restringidas requieren recursos propios autorizados. Convertir o actualizar en un entorno existente no sustituye esas comprobaciones. Esa carencia limitó la validación histórica compartida. La validación aislada posterior del 03/12/2026 acreditó primera instalación, actores separados, interfaz restringida y Lead privado; [STATUS](STATUS.md) conserva el cierre C1–C9 y sus límites.

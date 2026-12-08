@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_AssignmentTerritory__c</fullName>
-    <label>Territorio de asignación vigente P09</label>
+    <label>Territorio de asignación vigente</label>
     <length>80</length>
     <type>Text</type>
 </CustomField>

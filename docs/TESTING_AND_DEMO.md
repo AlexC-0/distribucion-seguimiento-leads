@@ -2,18 +2,18 @@
 
 ## Resultados y alcance
 
-La [validación aislada](evidence/isolated-validation-results.md) registra el estado actual. Los [resultados de entrega 4](evidence/phase4-results.md) conservan su alcance compartido; los resultados de [entrega 2](evidence/phase2-results.md) y [entrega 3](evidence/phase3-results.md) conservan sus fechas y alcance. [STATUS](STATUS.md) distingue resultados ejecutados y aceptación pendiente. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
+La [validación aislada](evidence/isolated-validation-results.md) registra el estado actual. Los [resultados de instalación y demostración final](evidence/phase4-results.md) conservan su alcance compartido; los resultados de [aceptación y seguimiento](evidence/phase2-results.md) y [supervisión y planificación](evidence/phase3-results.md) conservan sus fechas y alcance. [STATUS](STATUS.md) distingue el cierre técnico acreditado, las verificaciones locales y sus límites. Los informes completos de Salesforce, IDs, identidades y capturas se conservan en `.local`, excluida de Git.
 
 ```powershell
 npm test
 python scripts/check_package.py
 ```
 
-Resultado local de entrega 3: 27 pruebas Python y análisis de 25 archivos Apex, sin errores. La conversión se realiza fuera de `.local` y comprueba contenido real: 85 archivos, 17 clases y Flows. Estas comprobaciones no sustituyen la compilación ni la ejecución de Salesforce.
+Resultado local de supervisión y planificación: 27 pruebas Python y análisis de 25 archivos Apex, sin errores. La conversión se realiza fuera de `.local` y comprueba contenido real: 85 archivos, 17 clases y Flows. Estas comprobaciones no sustituyen la compilación ni la ejecución de Salesforce.
 
 ## Pruebas Apex ejecutadas
 
-La ejecución histórica de entrega 2 verificó tres clases y 28 métodos. La regresión de entrega 3 añade P09_SupervisionTest: cuatro clases, 46 métodos y sin SeeAllData para datos de negocio. El detalle de la ampliación figura más abajo:
+La ejecución histórica de aceptación y seguimiento verificó tres clases y 28 métodos. La regresión de supervisión y planificación añade P09_SupervisionTest: cuatro clases, 46 métodos y sin SeeAllData para datos de negocio. El detalle de la ampliación figura más abajo:
 
 | Grupo | Verificado en Salesforce |
 | --- | --- |
@@ -27,19 +27,19 @@ La ejecución histórica de entrega 2 verificó tres clases y 28 métodos. La re
 | Integridad | Inmutabilidad de decisiones y Tasks P09, autoridad de borrado limitada y reversión tras fallo intermedio |
 | Disponibilidad | Deshabilitar recepción no elimina la gestión existente ni altera el historial |
 
-Los fixtures utilizan Minimum Access - Salesforce, no un perfil administrativo como sustituto de restricciones. Los usuarios y datos son transaccionales y desaparecen al terminar. Las pruebas de rutas simuladas se distinguen expresamente de la prueba de regla real. El caso de falta de acceso por registro permanece pendiente por OWD; runAs por sí solo no se presenta como prueba de CRUD/FLS.
+Los fixtures utilizan Minimum Access - Salesforce, no un perfil administrativo como sustituto de restricciones. Los usuarios y datos son transaccionales y desaparecen al terminar. Las pruebas de rutas simuladas se distinguen expresamente de la prueba de regla real. El caso de falta de acceso por registro no pudo acreditarse en el entorno compartido por su OWD ReadWriteTransfer; posteriormente se verificó en la scratch org aislada con Lead privado y actores restringidos; runAs por sí solo no se presenta como prueba de CRUD/FLS.
 
 Para repetir solo cuando haya cambios relevantes:
 
 ```powershell
-python scripts/p09.py test --org ALIAS_P09
+python scripts/leads.py test --org ALIAS_P09
 ```
 
 ## Datos ficticios y distribución
 
 ```powershell
-python scripts/p09.py seed --org ALIAS_P09
-python scripts/p09.py seed --org ALIAS_P09
+python scripts/leads.py seed --org ALIAS_P09
+python scripts/leads.py seed --org ALIAS_P09
 ```
 
 Se conservan cuatro claves estables, Company = P09 FICTICIO, sin correos ni teléfonos. Cargar de nuevo inserta solo ausentes; no restaura criterios, asignaciones ni actuaciones.
@@ -58,15 +58,15 @@ En esta ejecución se verificaron esas rutas y la recuperación conservando dato
 
 Usar un comercial con P09_Receiver directo, licencia compatible, membresía directa y habilitación, conforme a [PERMISSIONS](PERMISSIONS.md). Las cuatro demos actuales ya están aceptadas y conservan cuatro Tasks completadas en total. Para observar una transición nueva, crear un ficticio con Company = P09 FICTICIO, clave P09- única, territorio NORTE y especialidad SOFTWARE, sin datos de contacto; procesarlo mediante el Flow de distribución y conservarlo identificado para su revisión. La carga repetida no restablece las cuatro demos. Con un Lead distribuido aún no aceptado:
 
-1. Abrir **P09 Distribución de leads → Candidatos → P09 Pendientes de aceptar**. Las listas respetan la visibilidad nativa; la autorización de cola se vuelve a comprobar al guardar. La base ReadWriteTransfer puede mostrar registros de más equipos sin autorizar su aceptación.
-2. Abrir **Gestión comercial P09**, elegir Lead y **Aceptar gestión**. Leer el estado y confirmar en la siguiente pantalla. Comprobar propiedad, actor, fecha y primer vencimiento.
-3. Volver a **Gestión comercial P09**, elegir el mismo Lead y **Registrar seguimiento completado**. Seleccionar tipo, resultado y fecha futura hasta el máximo configurado; observación opcional. Para Cierre comercial dejar vacía la próxima fecha.
-4. Comprobar éxito; consultar **P09 Mis leads aceptados**, su último resultado y vencimiento, **Tareas** para la actuación y **Decisiones P09** para distribución/aceptación. Una Task sin marcas del circuito no altera el resumen.
+1. Abrir **Distribución y seguimiento de leads → Candidatos → Pendientes de aceptar**. Las listas respetan la visibilidad nativa; la autorización de cola se vuelve a comprobar al guardar. La base ReadWriteTransfer puede mostrar registros de más equipos sin autorizar su aceptación.
+2. Abrir **Gestión comercial**, elegir Lead y **Aceptar gestión**. Leer el estado y confirmar en la siguiente pantalla. Comprobar propiedad, actor, fecha y primer vencimiento.
+3. Volver a **Gestión comercial**, elegir el mismo Lead y **Registrar seguimiento completado**. Seleccionar tipo, resultado y fecha futura hasta el máximo configurado; observación opcional. Para Cierre comercial dejar vacía la próxima fecha.
+4. Comprobar éxito; consultar **Mis leads aceptados**, su último resultado y vencimiento, **Tareas** para la actuación y **Decisiones de leads** para distribución/aceptación. Una Task sin marcas del circuito no altera el resumen.
 5. Reabrir aceptación ya realizada: no debe reiniciar fechas. Una pantalla obsoleta o una operación indebida debe mostrar rechazo sin efectos parciales.
 
 La pestaña web usa `/flow/P09_CommercialDesk`, sin dominio incrustado ni LWC. También se pueden abrir los Flows individuales con `recordId`. No hace falta modificar páginas Lead compartidas.
 
-Se completó este recorrido con B desde el Chrome existente: aceptación y seguimiento, además del rechazo visible de resultado vacío. La captura privada es `.local/ui-followup.png`. El marco nativo requirió activar su botón mediante el evento del elemento durante la automatización. La sesión era administrativa; la experiencia persistente restringida queda pendiente. Los avisos CSP/unload de la plataforma/extensiones se conservaron como contexto, sin cambiar CSP global. No se declara una auditoría completa de accesibilidad o dispositivos móviles.
+Se completó este recorrido con B desde el Chrome existente: aceptación y seguimiento, además del rechazo visible de resultado vacío. La captura privada es `.local/ui-followup.png`. El marco nativo requirió activar su botón mediante el evento del elemento durante la automatización. La sesión era administrativa; la experiencia persistente restringida se acreditó posteriormente en la scratch org aislada. Los avisos CSP/unload de la plataforma/extensiones se conservaron como contexto, sin cambiar CSP global. No se declara una auditoría completa de accesibilidad o dispositivos móviles.
 
 ## Demostración técnica complementaria
 
@@ -91,22 +91,22 @@ Cada ensayo usa un ficticio identificado P09-RACE o una de las cuatro demos; ace
 
 Para aceptación, con dos actores distintos debe haber una transición y un conflicto; con el mismo actor, dos respuestas correctas y un solo evento. Para seguimiento repetido debe existir una sola Task. Distribución frente a aceptación debe conservar propietario y aceptación. El último modo intenta una transferencia ordinaria protegida: su rechazo acredita ese guard, no una reasignación supervisada autorizada ni un bypass administrativo.
 
-Los resultados actuales figuran por modo en las evidencias. La carrera histórica del entorno compartido usó el mismo actor. La validación aislada posterior sí acredita A/B persistentes distintos, con un ganador y un conflicto recuperable. El procedimiento `scripts/concurrency.py` anterior sigue destinado solo a distribución con administración; no sustituye estos escenarios de la entrega 2.
+Los resultados históricos figuran por modo en las evidencias. La carrera histórica del entorno compartido usó el mismo actor. La validación aislada posterior sí acredita A/B persistentes distintos, con un ganador y un conflicto recuperable. El procedimiento `scripts/concurrency.py` anterior sigue destinado solo a distribución con administración; no sustituye estos escenarios de aceptación y seguimiento.
 
 ## Conservación de la organización
 
 Se compararon antes/después los registros no P09 de Lead/Task, regla nativa Standard, estados Lead, OWD y licencias Salesforce. Permanecen iguales. Se revisaron automatizaciones antes de cargar, con Flow nativo previo inactivo, sin triggers/workflows Lead/Task aplicables anteriores. Los datos no tienen destinatarios reales y las colas no envían notificaciones. No se ejecutó retirada de demos; las opciones de limpieza requieren una decisión expresa de retirada en el entorno compartido.
 
 
-## Entrega 3: recorrido supervisado
+## Recorrido supervisado
 
 Con P09_Supervisor y acceso efectivo al Lead:
 
-1. Revisar **P09 Supervisión de leads abiertos**, **P09 Aceptaciones vencidas**, **P09 Seguimientos vencidos**, **P09 Sin coincidencia**, **P09 Sin elegibles**, **P09 Elegibilidad perdida**, **P09 Criterios modificados** y **P09 Propiedad por regularizar**. Las vistas muestran propietario, equipo operativo, causas, vencimientos, actividad vigente/histórica, última decisión y revisión.
-2. Abrir **Supervisión P09**, elegir Lead y **Revisar incidencias**. Confirmar; repetir y comprobar que no se duplica una situación persistida sin cambios. No confundir la última detección con las fórmulas consultadas en este instante.
+1. Revisar **Supervisión de leads abiertos**, **Aceptaciones vencidas**, **Seguimientos vencidos**, **Sin coincidencia**, **Sin elegibles**, **Elegibilidad perdida**, **Criterios modificados** y **Propiedad por regularizar**. Las vistas muestran propietario, equipo operativo, causas, vencimientos, actividad vigente/histórica, última decisión y revisión.
+2. Abrir **Supervisión de leads**, elegir Lead y **Revisar incidencias**. Confirmar; repetir y comprobar que no se duplica una situación persistida sin cambios. No confundir la última detección con las fórmulas consultadas en este instante.
 3. Elegir **Reasignar con motivo**. Seleccionar equipo; dejar comercial vacío para su cola o elegir uno de los elegibles devueltos por el servidor. Escribir motivo de hasta 255 caracteres y confirmar. Una pantalla obsoleta, destino equivalente o destinatario no elegible debe rechazarse sin efectos parciales.
 4. Comprobar aceptación pendiente, nueva fecha límite y ausencia de vencimiento operativo anterior. La decisión mantiene origen, destino, autor, momento, motivo y fechas históricas. El fundamento de distribución no cambia.
-5. Con el destinatario, abrir **Gestión comercial P09**, aceptar expresamente y registrar una nueva actuación completada. Una asignación directa a persona tampoco equivale a aceptación. Comprobar que Tasks previas conservan actor/propietario y que el seguimiento vigente tiene otra clave de asignación.
+5. Con el destinatario, abrir **Gestión comercial**, aceptar expresamente y registrar una nueva actuación completada. Una asignación directa a persona tampoco equivale a aceptación. Comprobar que Tasks previas conservan actor/propietario y que el seguimiento vigente tiene otra clave de asignación.
 
 Demostración técnica complementaria, conservando datos:
 
@@ -114,7 +114,7 @@ Demostración técnica complementaria, conservando datos:
 python scripts/demo_supervision.py --org ALIAS_P09
 ```
 
-Usa el ficticio estable P09-RACE-F3-DEMO. Demuestra distribución → aceptación → seguimiento → pérdida de elegibilidad propia detectada sin reasignación automática → restauración de habilitación → reasignación con motivo → nueva aceptación → nuevo seguimiento. No fabrica un vencimiento temporal ni cambia usuarios ajenos. Restaura la habilitación propia mediante finally y conserva las dos Tasks. Si el recorrido ya fue reasignado, no lo reinicia; remite a su historial. Es una demo administrativa, no la experiencia restringida pendiente.
+Usa el ficticio estable P09-RACE-F3-DEMO. Demuestra distribución → aceptación → seguimiento → pérdida de elegibilidad propia detectada sin reasignación automática → restauración de habilitación → reasignación con motivo → nueva aceptación → nuevo seguimiento. No fabrica un vencimiento temporal ni cambia usuarios ajenos. Restaura la habilitación propia mediante finally y conserva las dos Tasks. Si el recorrido ya fue reasignado, no lo reinicia; remite a su historial. Es una demo administrativa, su alcance se distingue de la experiencia restringida acreditada posteriormente en la scratch org aislada.
 
 ## Pruebas de supervisión
 
@@ -144,9 +144,9 @@ python scripts/supervision_race.py --mode review-followup --org-a RESPONSABLE_A 
 python scripts/supervision_race.py --mode review-accept --org-a RESPONSABLE_A --org-b COMERCIAL --lead-id ID_PENDIENTE
 ```
 
-Cada fixture se conserva; no se restablece una asignación consumida. Las seis claves e IDs quedan en .local/phase3-race-leads.json. La carrera de reasignación nueva admite un ganador y un conflicto; repetir la misma clave conserva un único evento y resultado. Frente a seguimiento o aceptación, los efectos deben corresponder a la asignación ganadora. Ambas solicitudes fallidas nunca acreditan el recorrido.
+Cada fixture se conserva; no se restablece una asignación consumida. Las seis claves e IDs quedan en .local/supervision-race-leads.json. La carrera de reasignación nueva admite un ganador y un conflicto; repetir la misma clave conserva un único evento y resultado. Frente a seguimiento o aceptación, los efectos deben corresponder a la asignación ganadora. Ambas solicitudes fallidas nunca acreditan el recorrido.
 
-Las carreras de revisión REST usan la entrada manual del servicio que comparte la lógica y el bloqueo con el lote. Se distinguen de observar el disparo Cron real: no acreditan por sí solas un solapamiento real del trabajo programado con una actuación. Un intervalo CLI solapado tampoco demuestra contención del bloqueo ni todos los intercalados servidor. Resultados y limitaciones efectivamente observados figuran en las evidencias de entrega 3.
+Las carreras de revisión REST usan la entrada manual del servicio que comparte la lógica y el bloqueo con el lote. Se distinguen de observar el disparo Cron real: no acreditan por sí solas un solapamiento real del trabajo programado con una actuación. Un intervalo CLI solapado tampoco demuestra contención del bloqueo ni todos los intercalados servidor. Resultados y limitaciones efectivamente observados figuran en las evidencias históricas de supervisión.
 
 
 ## Demostración final independiente
@@ -171,26 +171,26 @@ La primera ejecución necesita una identidad P09 explícita con los roles técni
 | Detectar | A → ELIGIBILITY persistido sin mover propietario, aceptación o vencimientos; repetir no duplica |
 | Reasignar | A → cola B con motivo, nueva clave, aceptación pendiente y vencimiento nuevo; reenvío conserva la decisión |
 | Gestionar de nuevo | A → aceptación expresa y segunda Task completada; se conservan ambos actores/fechas y claves históricas |
-| Consultar | Última decisión desde Lead; Decisiones P09 y Task para origen, destino, motivo y dos asignaciones |
+| Consultar | Última decisión desde Lead; Decisiones de leads y Task para origen, destino, motivo y dos asignaciones |
 | Repetir carga | Cero inserciones y conservación del recorrido ya completado; no se recrean los pasos consumidos |
 
-Los informes privados `phase4-demo-initial.json` y `phase4-demo-latest.json` contienen checkpoints, estados, Tasks y decisiones. El segundo se actualiza al observar; el primero conserva la ejecución inicial. La carga no depende de esos archivos para resolver identidades o preservar el estado: utiliza claves persistentes del destino. Si el recorrido se interrumpe, conserva lo completado y reanuda las fases restantes; los fallos no se presentan como demo terminada.
+Las nuevas ejecuciones escriben los informes privados `lead-journey-initial.json` y `lead-journey-latest.json`, con checkpoints, estados, Tasks y decisiones. El segundo se actualiza al observar; el primero conserva la ejecución inicial. Los informes históricos `phase4-demo-initial.json` y `phase4-demo-latest.json` no se trasladan ni sobrescriben. Si existe el inicial histórico, se conserva como fuente de esa ejecución. La carga no depende de esos archivos para resolver identidades o preservar el estado: utiliza claves persistentes del destino. Si el recorrido se interrumpe, conserva lo completado y reanuda las fases restantes; los fallos no se presentan como demo terminada.
 
 ### Vencimientos: prueba controlada y observación real
 
 Los métodos `acceptanceBoundaryRepeatedReviewAndResolution` y `followupBoundaryAndEligibilityRemainSeparate` de P09_SupervisionTest usan un reloj privado visible solo para tests: un segundo antes, exactamente en la fecha y un segundo después. Comprueban la comparación estricta, las causas, la repetición, la resolución y la conservación de fechas. Sus fixtures y usuarios son transaccionales; no alteran el reloj ni las fechas de los Leads persistentes.
 
-WAIT conserva su plazo real desde la distribución. Para observar posteriormente un vencimiento natural, consultar P09 Aceptaciones vencidas y revisar WAIT después de esa fecha, sin editar su control. La observación de hoy y los tests temporales se registran por separado en las evidencias finales. La detección real ELIGIBILITY del recorrido no se etiqueta como ACCEPTANCE_OVERDUE o FOLLOWUP_OVERDUE.
+WAIT conserva su plazo real desde la distribución. Para observar posteriormente un vencimiento natural, consultar Aceptaciones vencidas y revisar WAIT después de esa fecha, sin editar su control. La observación de hoy y los tests temporales se registran por separado en las evidencias finales. La detección real ELIGIBILITY del recorrido no se etiqueta como ACCEPTANCE_OVERDUE o FOLLOWUP_OVERDUE.
 
 ### Guía breve por interfaz
 
-1. Abrir **P09 Distribución de leads → Candidatos → P09 Supervisión de leads abiertos**, localizar `P09-FINAL-A` y comprobar en su fila equipo operativo, propietario, aceptación y última decisión. B, NONE, EMPTY y WAIT explican los casos complementarios.
-2. Abrir **Decisiones P09** y filtrar por el Lead A: distribución, aceptaciones, revisión y reasignación con motivo. NONE y EMPTY conservan los eventos de incidencia y resolución.
+1. Abrir **Distribución y seguimiento de leads → Candidatos → Supervisión de leads abiertos**, localizar `P09-FINAL-A` y comprobar en su fila equipo operativo, propietario, aceptación y última decisión. B, NONE, EMPTY y WAIT explican los casos complementarios.
+2. Abrir **Decisiones de leads** y filtrar por el Lead A: distribución, aceptaciones, revisión y reasignación con motivo. NONE y EMPTY conservan los eventos de incidencia y resolución.
 3. Consultar las Tasks de A: dos actuaciones completadas con claves de asignación diferentes; la anterior conserva propietario, autor y fecha.
-4. Abrir **Supervisión P09** para revisar estado/causas. Una reasignación adicional es otra decisión real: necesita motivo y nueva aceptación; no es necesaria para repetir la carga.
-5. Para demostrar restricciones reales, utilizar sesiones comerciales/responsable separadas y repetir las denegaciones directas de C7. La sesión administrativa de las evidencias actuales queda identificada como tal.
+4. Abrir **Supervisión de leads** para revisar estado/causas. Una reasignación adicional es otra decisión real: necesita motivo y nueva aceptación; no es necesaria para repetir la carga.
+5. Para demostrar restricciones reales, utilizar sesiones comerciales/responsable separadas y repetir las denegaciones directas de C7. La sesión administrativa compartida conserva su alcance histórico; la validación aislada posterior acredita las sesiones restringidas.
 
-La aceptación de los nueve criterios, la planificación observada y los límites de concurrencia están en [phase4-results](evidence/phase4-results.md).
+La aceptación de los nueve criterios, la planificación observada y los límites de concurrencia están en [resultados históricos de instalación](evidence/phase4-results.md).
 
 
 ## Validación aislada completada
@@ -200,3 +200,18 @@ La [guía reproducible](ISOLATED_VALIDATION.md) utiliza siete ficticios P09-RACE
 Resultados: 56 pruebas locales, 27 fuentes Apex sin errores de sintaxis, conversión 85 archivos/162 miembros; primera instalación 162 componentes/46 métodos y regresión final 46/46, cobertura propia 673/686. Las cuatro clases finales se ejecutan secuencialmente para evitar la colisión observada de GroupMember en testSetup. Los fixtures mínimos realizan las acciones de negocio; una identidad transaccional administrativa solo prepara compartición acotada de esos fixtures.
 
 JOURNEY se completó por interfaz A → responsable → B con dos Tasks cerradas; INELIGIBLE completa el circuito API con cinco reenvíos conservados. La matriz negativa contiene 31 casos y un Lead existente inaccesible a ambos comerciales. La carrera A/B deja una aceptación y un evento; B puede perder acceso legítimamente sin ampliar sus permisos. La planificación aislada disparó tanto una sonda como su horario diario real y ambos lotes terminaron sin errores. [Matriz C1–C9 y evidencia pública](evidence/isolated-validation-results.md).
+
+## Etiquetas locales y muestras compatibles
+
+Los metadatos locales usan **Distribución y seguimiento de leads**, **Gestión comercial** y **Supervisión de leads**. Las evidencias de `docs/evidence` conservan las etiquetas observadas en sus sesiones originales; esta revisión no acredita una actualización de interfaz en Salesforce. Las guías actuales usan `scripts/leads.py` y `config/leads-validation-scratch-def.json`; las rutas antiguas de las evidencias se reproducen desde sus referencias Git históricas.
+
+| Clave estable de demo | Nombre de una muestra nueva |
+| --- | --- |
+| `P09-DEMO-A` | Alba Serrano |
+| `P09-DEMO-B` | Bruno Molina |
+| `P09-DEMO-NONE` | Clara Vega |
+| `P09-DEMO-EMPTY` | Diego Santos |
+
+El recorrido independiente usa Elena Rivas (A), Fabio Montes (B), Gloria Vidal (NONE), Hugo Campos (EMPTY) e Inés Soler (WAIT), manteniendo `P09-FINAL-` como prefijo. La carga supervisada usa Sofía Torres con sus claves históricas. Consultar por la clave o por el ID conservado, ya que las muestras existentes pueden seguir mostrando la clave como nombre. Cargar de nuevo solo inserta ausentes y nunca renombra ni reinicia registros existentes.
+
+`P09_Integrity` y `P09_Distribution` conservan el prefijo `P09-` como límite del circuito. La limpieza exige simultáneamente una de las cuatro claves exactas de demo y Company = `P09 FICTICIO`; el nombre visible no participa. Los conjuntos FINAL y RACE, una clave diferente o una compañía ajena quedan fuera de esa limpieza. Esta selección se comprueba localmente; no se ejecutaron cargas ni retiradas en esta revisión.

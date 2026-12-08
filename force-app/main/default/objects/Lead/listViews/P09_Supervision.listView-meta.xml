@@ -20,5 +20,5 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
-    <label>P09 Supervisión de leads abiertos</label>
+    <label>Supervisión de leads de leads abiertos</label>
 </ListView>

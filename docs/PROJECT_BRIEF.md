@@ -1,6 +1,6 @@
 # Alcance y contrato V1
 
-P09 pertenece a CHAMBA DIARIA y mantiene carpeta, repositorio, metadatos y datos propios. La V1 implementa distribución, aceptación, seguimiento, supervisión y reasignación sobre Lead estándar. La validación pendiente se mantiene en STATUS.
+El circuito de distribución y seguimiento mantiene repositorio, metadatos y datos propios. La V1 implementa distribución, aceptación, seguimiento, supervisión y reasignación sobre Lead estándar. El cierre técnico de V1, acreditado el 03/12/2026, y sus límites se mantienen en [STATUS](STATUS.md).
 
 ## Distribución inicial
 
@@ -46,7 +46,7 @@ Los leads convertidos, los marcados `P09_Closed__c` y los estados de cierre conf
 - Reasignación individual o a cola mediante acción supervisada, motivo obligatorio, historial y nueva aceptación.
 - Plazos configurables en `P09_Policy__mdt`; sin calendarios laborales en V1.
 
-La aceptación, el registro de actuaciones completadas y sus vencimientos están implementados. La entrega 3 incorpora revisión diaria acotada y reasignación supervisada con motivo. No hay avisos comerciales automáticos, reparto por carga ni reasignación automática. Las transferencias ordinarias permanecen protegidas.
+La aceptación, el registro de actuaciones completadas y sus vencimientos están implementados. La supervisión y planificación incorpora revisión diaria acotada y reasignación supervisada con motivo. No hay avisos comerciales automáticos, reparto por carga ni reasignación automática. Las transferencias ordinarias permanecen protegidas.
 
 ## Contrato de aceptación y seguimiento
 

@@ -32,7 +32,7 @@ def verify_isolated(config, organization, shared, query):
     proof = rows[0]
     require(sf_id(proof.get('ScratchOrg'))[:15] == org_id[:15], 'El registro del Dev Hub corresponde a otra organización.')
     require(proof.get('Status') == 'Active' and proof.get('Edition') == 'Enterprise' and proof.get('OrgName') == 'P09 Validation V1',
-            'El destino no es la scratch org P09 Enterprise activa.')
+            'El destino no es la scratch org Enterprise activa del circuito de leads.')
     require(proof.get('DurationDays') == 30, 'La vigencia solicitada no es de 30 días.')
     require(proof.get('ExpirationDate') == config.get('expirationDate'), 'La caducidad registrada no coincide.')
     require(date.fromisoformat(proof['ExpirationDate']) >= date.today(), 'La scratch org ha caducado.')

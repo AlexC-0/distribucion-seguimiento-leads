@@ -34,6 +34,8 @@ const FIELDS = ['Id','Company','P09_Key__c','OwnerId','Status','P09_Territory__c
   'P09_AcceptanceState__c','P09_AcceptanceValid__c','P09_AcceptedBy__c','P09_AcceptedAt__c','P09_AcceptanceDue__c','P09_LastFollowupAt__c','P09_LastResult__c',
   'P09_NextFollowupAt__c','P09_CurrentFollowupAt__c','P09_LastTaskId__c','P09_Revision__c','P09_ReviewCauses__c','P09_DetectedAt__c','P09_LastDecision__c',
   'P09_Reason__c','P09_EvaluatedTerritory__c','P09_EvaluatedSpecialty__c','P09_ConfigVersion__c','P09_LastDecisionKey__c','P09_AssignmentTerritory__c','P09_AssignmentSpecialty__c','P09_ReviewSignature__c','P09_ExternalMismatch__c','P09_LastDecisionAt__c','LastModifiedDate','LastModifiedById','SystemModstamp'];
+const NAMES = {'ACCEPT':'Julia Robles', 'JOURNEY':'Lucas Ferrer', 'OTHER-QUEUE':'Marta Salas',
+  'INELIGIBLE':'Nicolás Pardo', 'HIDDEN':'Olga Marín', 'SCHEDULE':'Pablo Cuesta', 'NO-MATCH':'Rocío León'};
 const KEYS = ['ACCEPT','JOURNEY','OTHER-QUEUE','INELIGIBLE','HIDDEN','SCHEDULE','NO-MATCH'].map(x => 'P09-RACE-ISO-' + x);
 let admin, users, connections, identities;
 async function query(c, soql) { const r = await c.query(soql); requireThat(r.done, 'Consulta incompleta; no se acepta evidencia truncada.'); return clean(r.records); }
@@ -50,14 +52,14 @@ function success(r, status) { requireThat(r && r.isSuccess === true && r.outputV
 async function rows() { return query(admin, `SELECT ${FIELDS.join(',')} FROM Lead WHERE P09_Key__c LIKE 'P09-RACE-ISO-%' ORDER BY P09_Key__c`); }
 async function lead(suffix) { const row = (await rows()).find(x => x.P09_Key__c === 'P09-RACE-ISO-' + suffix); requireThat(row && row.Company === 'P09 FICTICIO', 'No existe el ficticio esperado.'); return row; }
 function screen(row) { return {leadId:row.Id, expectedOwnerId:row.OwnerId, expectedRevision:row.P09_Revision__c || 0}; }
-function follow(row) { return {...screen(row), requestKey:randomUUID().replaceAll('-',''), actionType:'LLAMADA', outcome:'CONTACTADO', nextAt:new Date(Date.now()+86400000).toISOString(), notes:'Comprobación ficticia P09.'}; }
+function follow(row) { return {...screen(row), requestKey:randomUUID().replaceAll('-',''), actionType:'LLAMADA', outcome:'CONTACTADO', nextAt:new Date(Date.now()+86400000).toISOString(), notes:'Comprobación de seguimiento ficticio.'}; }
 async function snapshot(id) {
   return {lead:(await query(admin, `SELECT ${FIELDS.join(',')} FROM Lead WHERE Id='${id}'`))[0],
     tasks:await query(admin, `SELECT Id,WhoId,OwnerId,CreatedById,IsClosed,P09_Type__c,P09_Result__c,P09_RequestKey__c,P09_CompletedAt__c,P09_NextAt__c,P09_AssignmentKey__c FROM Task WHERE WhoId='${id}' ORDER BY Id`),
     decisions:await query(admin, `SELECT Id,Operation__c,Actor__c,FinalOwner__c,OccurredAt__c,Result__c,Reason__c,Revision__c,AssignmentKey__c FROM P09_Decision__c WHERE Lead__c='${id}' ORDER BY CreatedDate,Id`)};
 }
 async function connect() {
-  const guard = spawnSync('python', ['-c', "import sys;sys.path.insert(0,'scripts');import p09;p09.select_target_config(sys.argv[2]);p09.target(sys.argv[1],'process')", cfg.alias, configFile], {cwd:ROOT, encoding:'utf8', windowsHide:true});
+  const guard = spawnSync('python', ['-c', "import sys;sys.path.insert(0,'scripts');import leads;leads.select_target_config(sys.argv[2]);leads.target(sys.argv[1],'process')", cfg.alias, configFile], {cwd:ROOT, encoding:'utf8', windowsHide:true});
   requireThat(guard.status === 0, 'El control vivo del destino aislado rechazó la operación; revisar la configuración y el Dev Hub.');
   users = read(path.join(output, 'users.json'));
   const {Org} = core(); connections = {}; identities = {};
@@ -116,7 +118,7 @@ async function seed() {
   for (const key of KEYS) {
     if(prior.some(x=>x.P09_Key__c===key)) continue;
     const b = key.endsWith('OTHER-QUEUE'); const none=key.endsWith('NO-MATCH');
-    const r=await request(admin,'/sobjects/Lead','POST',{LastName:key,Company:'P09 FICTICIO',P09_Key__c:key,P09_Territory__c:b||none?'SUR':'NORTE',P09_Specialty__c:b?'SERVICIOS':'SOFTWARE',...optionalContactGuards});
+    const r=await request(admin,'/sobjects/Lead','POST',{LastName:NAMES[key.slice('P09-RACE-ISO-'.length)],Company:'P09 FICTICIO',P09_Key__c:key,P09_Territory__c:b||none?'SUR':'NORTE',P09_Specialty__c:b?'SERVICIOS':'SOFTWARE',...optionalContactGuards});
     save('persistent-seed-last-request',{key,response:r});requireThat(r && r.success===true,'No se insertó el ficticio previsto; consultar persistent-seed-last-request.'); created.push(r.id);
   }
   const beforeExisting={};for(const row of prior)beforeExisting[row.Id]=await snapshot(row.Id);
@@ -136,7 +138,7 @@ async function negatives() {
     const before=await snapshot(row.Id); const response=await invoke(role,action,body); const after=await snapshot(row.Id);save('persistent-negative-last-case',{name,role,action,body,response,before,after});
     requireThat(response && response.isSuccess===false && Array.isArray(response.errors) && response.errors.length && pattern.test(JSON.stringify(response.errors)), 'El rechazo no acredita la causa esperada: '+name);
     requireThat(equal(before,after),'Un rechazo dejó efectos persistidos: '+name);
-    requireThat(!JSON.stringify(response).includes('P09 FICTICIO') && !JSON.stringify(response).includes('P09-RACE-ISO-HIDDEN'), 'El rechazo filtró datos comerciales.');
+    requireThat(!JSON.stringify(response).includes('P09 FICTICIO') && !JSON.stringify(response).includes('P09-RACE-ISO-HIDDEN') && !JSON.stringify(response).includes(NAMES.HIDDEN), 'El rechazo filtró datos comerciales.');
     cases.push({name,role,response,unchanged:true});save('persistent-negative-progress',{identities,cases,complete:false});
   }
   const other=await lead('OTHER-QUEUE'), own=await lead('JOURNEY'), eligible=await lead('INELIGIBLE'), hidden=await lead('HIDDEN');

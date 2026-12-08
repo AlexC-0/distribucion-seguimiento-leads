@@ -440,7 +440,7 @@
         <enabled>true</enabled>
         <flow>P09_ReviewLead</flow>
     </flowAccesses>
-    <label>P09 Responsable comercial</label>
+    <label>Supervisión de leads</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>

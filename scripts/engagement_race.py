@@ -9,7 +9,7 @@ from threading import Barrier
 import time
 import tempfile
 import uuid
-from p09 import query,sf,target,LOCAL,records_without_transport
+from leads import query,sf,target,LOCAL,records_without_transport
 
 API='/services/data/v65.0'
 
@@ -107,7 +107,7 @@ def run(mode,org_a,org_b,lead_id,observer_org=None):
         raise RuntimeError('La primera sesión debe ser su propietario con aceptación vigente.')
     baseline={'leadId':lead_id,'expectedOwnerId':before['OwnerId'],'expectedRevision':before['P09_Revision__c']}
     follow={**baseline,'requestKey':uuid.uuid4().hex,'actionType':'OTRA','outcome':'CONTACTADO',
-        'nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Ensayo concurrente ficticio P09.'}
+        'nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Ensayo concurrente de leads ficticios.'}
     operations=[]
     if mode=='accept':operations=[lambda:invoke(contexts[0],'P09_AcceptAction',baseline),lambda:invoke(contexts[1],'P09_AcceptAction',baseline)]
     elif mode=='followup':operations=[lambda:invoke(contexts[0],'P09_FollowupAction',follow),lambda:invoke(contexts[1],'P09_FollowupAction',follow)]
@@ -134,7 +134,7 @@ def run(mode,org_a,org_b,lead_id,observer_org=None):
     report={'observerAlias':observer,'separateObserver':observer_org is not None,'mode':mode,'actors':actors,'sameActor':actors[0]==actors[1],'overlappingRequests':overlapping,'before':before,'after':after,
         'evaluation':evaluation,'requests':outcomes,'newTasks':new_tasks,'newAcceptances':new_accepts,'passed':passed,
         'scope':'Transacciones REST independientes. Un ensayo no prueba todos los intercalados posibles.'}
-    from p09 import evidence_dir
+    from leads import evidence_dir
     output=evidence_dir();output.mkdir(parents=True,exist_ok=True);name='race-'+mode+'-'+lead_id+'.json';(output/name).write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     print(json.dumps({'mode':mode,'sameActor':report['sameActor'],'overlap':overlapping,'passed':passed,'evidence':str((output/name).relative_to(LOCAL.parent))}))
     if not passed:raise RuntimeError('El ensayo ha fallado o es inconcluso; revisar evidencia.')
@@ -142,7 +142,7 @@ def run(mode,org_a,org_b,lead_id,observer_org=None):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['accept','followup','distribution-accept','followup-ownerchange'],required=True)
     parser.add_argument('--org-a',required=True);parser.add_argument('--org-b',required=True);parser.add_argument('--lead-id',required=True);parser.add_argument('--target-config');parser.add_argument('--observer-org');args=parser.parse_args()
-    from p09 import select_target_config
+    from leads import select_target_config
     select_target_config(args.target_config)
     if not re.fullmatch(r'00Q[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?',args.lead_id):parser.error('Identificador de Lead no válido.')
     run(args.mode,args.org_a,args.org_b,args.lead_id,args.observer_org)

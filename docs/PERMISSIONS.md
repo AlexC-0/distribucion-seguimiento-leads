@@ -18,12 +18,12 @@ Los triggers protegen propiedad, clave, fechas, aceptación y resumen de seguimi
 
 El historial de decisiones es privado y de solo lectura operativa. El grupo P09_Supervisors recibe lectura de los eventos; el responsable actual recibe acceso al historial previo mediante una razón de compartición propia. Esa compartición se sincroniza en aceptación/reconciliación. Una vía externa que eluda las protecciones exige reconciliación para revisar propiedad y compartición. Cada actor conserva el acceso nativo que corresponda a los eventos de los que sea propietario.
 
-La cola otorga acceso a sus miembros según la configuración nativa. La organización compartida comprobada tiene Lead con InternalSharingModel ReadWriteTransfer: no es posible demostrar allí un caso de Lead inaccesible por compartir menos que esa base, sin cambiar una configuración global. La implementación comprueba acceso; esa prueba negativa específica necesita otro entorno con acceso más restrictivo. No se cambia OWD para fabricarla.
+La cola otorga acceso a sus miembros según la configuración nativa. La organización compartida comprobada tiene Lead con InternalSharingModel ReadWriteTransfer: no es posible demostrar allí un caso de Lead inaccesible por compartir menos que esa base, sin cambiar una configuración global. La implementación comprueba acceso; esa prueba negativa específica se acreditó posteriormente en la scratch org aislada con Lead privado. No se cambia OWD para fabricarla.
 
-Las pruebas aisladas utilizan Minimum Access - Salesforce y comprueban Describe, consultas USER_MODE y escrituras directas; no usan un administrador como sustituto de restricciones. La interfaz comercial persistente y la carrera entre dos identidades distintas requieren plazas/identidades compatibles disponibles.
+Las pruebas aisladas utilizan Minimum Access - Salesforce y comprueban Describe, consultas USER_MODE y escrituras directas; no usan un administrador como sustituto de restricciones. La interfaz comercial persistente y la carrera entre dos identidades distintas quedaron acreditadas en la scratch org aislada, con plazas e identidades propias.
 
 
-## Entrega 3: contexto histórico
+## Supervisión y planificación
 
 | Función | Conjunto | Negocio y alcance |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ El Default Workflow User actual está fuera del circuito designado y no tiene as
 
 La configuración observada el 3 de diciembre mantiene cuatro licencias Salesforce usadas de cuatro; las plazas Salesforce Platform restantes no habilitan Lead para este contrato. Solo una identidad persistente tiene asignaciones P09 y combina roles para la demostración técnica. Los alias de otros proyectos no autorizan reutilizar sus organizaciones o usuarios. Esta limitación corresponde al entorno compartido; la validación aislada posterior usa otro destino autorizado.
 
-Los fixtures Minimum Access de Apex comprueban roles, CRUD/FLS e invocaciones directas; no se presentan como sesiones persistentes. Para cerrar la demostración restringida hacen falta dos comerciales Salesforce distintos, un responsable sin recepción/administración y el acceso de instalación separado; además, un desarrollo aislado autorizado con un Lead realmente inaccesible al comercial. Allí se verifican aceptación concurrente, interfaz mínima, denegación directa y separación efectiva. No se cambian OWD, perfiles ni usuarios de la organización compartida.
+Los fixtures Minimum Access de Apex comprueban roles, CRUD/FLS e invocaciones directas; no se presentan como sesiones persistentes. La demostración restringida, completada posteriormente en la scratch org aislada, requiere dos comerciales Salesforce distintos, un responsable sin recepción/administración y el acceso de instalación separado; además, un desarrollo aislado autorizado con un Lead realmente inaccesible al comercial. Allí se verifican aceptación concurrente, interfaz mínima, denegación directa y separación efectiva. No se cambian OWD, perfiles ni usuarios de la organización compartida.
 
 El ejecutor actual coincide con la identidad técnica designada. Se comparan la selección administrativa de P09 abiertos, la selección USER_MODE y HasReadAccess/HasEditAccess. El resultado actual no otorga al permission set P09_Automation derechos globales ni acredita cobertura en otra compartición; cada instalación necesita contrastar su ámbito.
 

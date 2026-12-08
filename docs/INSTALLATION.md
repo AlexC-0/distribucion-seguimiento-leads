@@ -2,15 +2,15 @@
 
 Los comandos se ejecutan desde la raíz de P09 y usan un alias explícito. El remoto es `https://github.com/AlexC-0/distribucion-seguimiento-leads.git`. El desarrollo comprobado usa `p09-leads-dev`, alias propio de la Developer Edition abierta y compartida con proyectos anteriores.
 
-Para una primera instalación y validación con actores mínimos, seguir la [guía aislada](ISOLATED_VALIDATION.md). Su instalación adapta la política en una copia fuente al destino; no usar el despliegue habitual para reinstalar la política compartida en la scratch org. Los [resultados aislados](evidence/isolated-validation-results.md) acreditan la instalación y la candidatura V1. Los pasos generales siguientes conservan el procedimiento del destino compartido.
+Para una primera instalación y validación con actores mínimos, seguir la [guía aislada](ISOLATED_VALIDATION.md). Su instalación adapta la política en una copia fuente al destino; no usar el despliegue habitual para reinstalar la política compartida en la scratch org. Los [resultados aislados](evidence/isolated-validation-results.md) acreditan la instalación; [STATUS](STATUS.md) documenta el cierre técnico V1 posterior. Los pasos generales siguientes conservan el procedimiento del destino compartido.
 
-## 1. Identificar e inspeccionar
+## Identificar e inspeccionar
 
 El destino debe estar designado para P09 y ser Developer Edition o sandbox. No usar una organización de otro proyecto solo porque esté autenticada. Si es compartida, confirmar qué identidades propias P09 pueden utilizarse; no crear o desactivar usuarios ajenos ni cambiar sus licencias.
 
 ```powershell
 sf org list
-python scripts/p09.py inspect --org ALIAS_P09
+python scripts/leads.py inspect --org ALIAS_P09
 ```
 
 La inspección guarda organización, capacidades, licencias, identidades sin direcciones de correo, permisos de Lead, reglas, duplicados, validaciones, triggers y referencias de Flow en `.local/inspection.json`. Conserva los errores de consulta: cualquier consulta fallida necesita resolverse o inspeccionarse desde Setup antes de declarar completa la revisión.
@@ -22,12 +22,12 @@ Crear `.local/target.json` a partir de `config/target.example.json`: alias expl�
 Para recuperar el estado pertinente antes de desplegar:
 
 ```powershell
-python scripts/p09.py snapshot --org ALIAS_P09
+python scripts/leads.py snapshot --org ALIAS_P09
 ```
 
 El manifiesto de inspección recupera reglas y estructura Lead, workflows, Flows, triggers y acceso, exclusivamente a `.local/baseline`. Completar desde Setup la información no soportada por la edición o API y las reglas de duplicados. Nunca copiar esta recuperación completa a `force-app` ni desplegarla. El acceso a perfiles, licencias y permisos reales se revisa en la inspección y Setup, sin reemplazar perfiles.
 
-## 2. Revisar requisitos y colisiones
+## Revisar requisitos y colisiones
 
 - API 65.0 disponible; Lead estándar, Apex, Flow, colas, objetos y campos propios admitidos. Edición y límites suficientes.
 - Ausencia de colisiones previas con nombres P09. Si existe P09, recuperar sus componentes antes de actualizarlos y conservar sus membresías.
@@ -38,20 +38,20 @@ El manifiesto de inspección recupera reglas y estructura Lead, workflows, Flows
 
 Si faltan plazas o identidades, no crear ni reconvertir usuarios ajenos. El despliegue y los ensayos ficticios con la identidad administrativa expresamente designada pueden comprobar el comportamiento técnico; no acreditan la experiencia comercial restringida. Mantener pendientes esas pruebas hasta disponer de identidades P09 compatibles.
 
-## 3. Validar y desplegar solo P09
+## Validar y desplegar el circuito
 
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
-python scripts/p09.py validate --org ALIAS_P09
-python scripts/p09.py deploy --org ALIAS_P09
+python scripts/leads.py validate --org ALIAS_P09
+python scripts/leads.py deploy --org ALIAS_P09
 ```
 
 La validación usa dry-run y pruebas especificadas; no instala. El despliegue usa únicamente `manifest/package.xml`, con `AssignmentRule:Lead.P09_Distribution` singular e inactiva. No se activa ni reemplaza la regla global, ni se cambian permisos globales, OWD o jerarquías. Los resultados completos quedan en `.local/validate-result.json` y `.local/deploy-result.json`. Comprobar éxito, componentes y resultados de pruebas; un archivo de resultado no acredita por sí solo un despliegue correcto.
 
 Las pruebas crean identidades ficticias transaccionales con el perfil mínimo Salesforce. Requieren que exista ese perfil estándar; si está traducido con otro nombre, resolver su identidad mínima comprobada en el fixture, sin sustituirlo por un administrador. Los usuarios de test no se conservan tras las pruebas. Las pruebas que usan rutas simuladas no validan la regla desplegada; existe un método separado que sí la invoca.
 
-## 4. Configurar identidades y acceso
+## Configurar identidades y acceso
 
 Solo después de comprobar licencias e identidades seleccionadas:
 
@@ -59,26 +59,26 @@ Solo después de comprobar licencias e identidades seleccionadas:
 2. Añadir miembros directos a `P09_Team_A` y `P09_Team_B`. Añadir a operación/supervisión a las colas necesarias, incluida `P09_Incidents`, para que mantengan acceso al repetir. Un operador miembro de cola no es elegible si carece del permiso receptor y habilitación.
 3. Añadir supervisores al grupo público `P09_Supervisors`. El grupo recibe lectura de historial; sus usuarios también necesitan el conjunto de permisos correspondiente y acceso Lead por las colas existentes.
 4. Crear `P09_Commercial__c` con `User__c`, `UserKey__c` igual al ID de usuario de 18 caracteres y `Enabled__c`. Usar la pestaña propia o una copia local de `scripts/apex/enable-commercial.apex` con una identidad P09 explícita. Resolver el ID en ese destino, nunca copiarlo de otro. El ejemplo inserta solo si falta y conserva una disponibilidad existente, incluso deshabilitada. No ejecutar el ejemplo con el ID nulo.
-5. Abrir la aplicación **P09 Distribución de leads** y su pestaña **Gestión comercial P09**. La pestaña web nativa contiene selección de Lead y operaciones guiadas; las listas de pendientes/propios se consultan desde Candidatos. Usar sus pestañas Lead, Decisiones P09 y Habilitaciones P09, según rol. Si la organización no asigna automáticamente los layouts nuevos a los objetos propios, asignar los layouts `P09` únicamente para esos dos objetos; no reemplazar layouts de Lead ni perfiles completos.
+5. Abrir la aplicación **Distribución y seguimiento de leads** y su pestaña **Gestión comercial**. La pestaña web nativa contiene selección de Lead y operaciones guiadas; las listas de pendientes/propios se consultan desde Candidatos. Usar sus pestañas Lead, Decisiones de leads y Habilitaciones comerciales, según rol. Si la organización no asigna automáticamente los layouts nuevos a los objetos propios, asignar los layouts `P09` únicamente para esos dos objetos; no reemplazar layouts de Lead ni perfiles completos.
 6. Ejecutar el Flow con una URL de acción estándar `/flow/P09_ProcessLead?recordId=ID_LEAD`, o incorporar la acción rápida `Lead.P09_Process` exclusivamente en una página Lead destinada a P09. Las acciones de aceptación y seguimiento están accesibles desde la mesa operativa propia, que permite demostrar sin modificar una página compartida. Las listas P09 muestran criterios, propietario, estado, incidencias y motivo; las pestañas propias permiten consultar el historial estándar. En Salesforce, la URL del Flow se abre bajo el dominio de la organización autenticada.
 7. Con cada identidad real, comprobar lectura/edición Lead, lectura de campos, acceso a clase/Flow y registros accesibles e inaccesibles. El servicio no confía en la visibilidad de la acción.
 
 Conservar las identidades y evidencias privadas en `.local`. Los archivos versionados no contienen IDs de organización ni personas reales.
 
-## 5. Datos, demo y retirada
+## Datos, demo y retirada
 
 Seguir [TESTING_AND_DEMO](TESTING_AND_DEMO.md). La retirada de datos se limita a las cuatro claves exactas de demo y a Company = P09 FICTICIO:
 
 ```powershell
-python scripts/p09.py cleanup --org ALIAS_P09
+python scripts/leads.py cleanup --org ALIAS_P09
 ```
 
 Requiere `P09_Admin`. Elimina sus Tasks P09 completadas, esos leads y sus decisiones, incluidos sus permisos de compartición por borrado del registro padre. No elimina usuarios, membresías, habilitaciones, componentes ni otros datos P09. Las pruebas de carreras usan claves distintas y requieren una retirada específica de sus registros ficticios identificados, con revisión de su historial; no quedan incluidas en la limpieza de demo.
 
 
-## Actualización a la entrega 2
+## Actualización de aceptación y seguimiento
 
-El manifiesto incluye los nuevos campos Lead y Activity, las acciones de aceptación/seguimiento/preparación, los Flows, la pestaña web propia y los permisos actualizados. El paquete actual ejecuta P09_DistributionTest, P09_SecurityTest, P09_EngagementTest y P09_SupervisionTest. No usar una copia antigua de un permission set: deben conservar sus campos y accesos de ambas entregas.
+El manifiesto incluye los nuevos campos Lead y Activity, las acciones de aceptación/seguimiento/preparación, los Flows, la pestaña web propia y los permisos actualizados. El paquete actual ejecuta P09_DistributionTest, P09_SecurityTest, P09_EngagementTest y P09_SupervisionTest. No usar una copia antigua de un permission set: deben conservar sus campos y accesos de distribución, aceptación y seguimiento.
 
 Actualizar explícitamente la política y conservar su versión. Los plazos iniciales siguen siendo 24 y 72 horas. Un control de vencimiento ausente se identifica como inconsistencia y no se completa inventando una fecha. La regularización requiere una decisión autorizada; repetir no crea un nuevo inicio.
 
@@ -89,7 +89,7 @@ La carga de demo conserva sus cuatro claves y no restablece los leads ya aceptad
 La conversión local se debe realizar a una carpeta temporal situada fuera de `.local`: esa carpeta está excluida por forceignore y puede producir un resultado incompleto si se utiliza como destino del convertidor. Comprobar que el paquete contiene componentes además de package.xml; un estado de salida 0 sin contenido no demuestra instalación.
 
 
-## Actualización a la entrega 3
+## Actualización de supervisión y planificación
 
 1. Confirmar destino, copia previa y árbol de trabajo. Desplegar solo manifest/package.xml. Validación/despliegue ejecutan las cuatro clases: DistributionTest, SecurityTest, EngagementTest y SupervisionTest con prefijo P09_.
 2. Asignar P09_Supervisor a responsables designados. No confiere recepción ni administración de configuración. Añadirlos al grupo P09_Supervisors para lectura de historial y comprobar acceso nativo al Lead. El grupo no sustituye los permisos de negocio.
@@ -108,29 +108,29 @@ La frecuencia es diaria, 07:00 en la zona del instalador, Europe/Paris en la com
 
 ```apex
 Id probeJob = P09_ReviewSchedule.scheduleProbe();
-System.debug('P09 one-time review: ' + probeJob);
+System.debug('Sonda de revisión: ' + probeJob);
 ```
 
 El trabajo P09_ReviewProbe_ se programa dos minutos después. Esperar su ejecución nativa; un debug no acredita el disparo. No instalar nuevas comprobaciones si ya existe una pendiente. Distinguir su ejecución de la primera ejecución del horario diario.
 
 7. Observar desde Setup → Scheduled Jobs / Apex Jobs con la identidad que tenga acceso nativo a esas páginas. Consultar CronTrigger (nombre, propietario, zona, NextFireTime, PreviousFireTime y TimesTriggered) y AsyncApexJob (clase, JobType, Status, NumberOfErrors, JobItemsProcessed y TotalJobItems). Una raíz Schedulable correcta no demuestra por sí sola que terminó su Batch; comprobar ambos. Los fallos del lote son visibles en Apex Jobs y sus diagnósticos autorizados. No se concede View Setup global al responsable únicamente para observarlos.
-8. Abrir **Supervisión P09** y las listas P09 de Candidatos. Las fechas calculadas indican vencimiento al consultar; Causas detectadas y Fecha de detección corresponden a la evaluación persistida. La revisión diaria procesa scope 200, no reasigna, no crea Tasks ni comunicaciones y no reinicia fechas. Una inconsistencia de control se identifica sin inventar su fecha.
+8. Abrir **Supervisión de leads** y las listas P09 de Candidatos. Las fechas calculadas indican vencimiento al consultar; Causas detectadas y Fecha de detección corresponden a la evaluación persistida. La revisión diaria procesa scope 200, no reasigna, no crea Tasks ni comunicaciones y no reinicia fechas. Una inconsistencia de control se identifica sin inventar su fecha.
 
 El ejecutor respeta acceso por registro mediante USER_MODE. En la organización actual, ReadWriteTransfer permite inspeccionar todos los P09 abiertos. En otra instalación, demostrar acceso efectivo al ámbito antes de declarar cobertura; la instalación no cambia OWD ni perfiles.
 
-La actualización conserva las cuatro demos iniciales. Los ejemplos de entrega 3 usan claves P09-RACE-F3- y Company P09 FICTICIO; no están incluidos en la limpieza de las cuatro demos ni se eliminan automáticamente. `.vs/` se excluye por ser caché local de IDE; no contiene fuente del despliegue.
+La actualización conserva las cuatro demos iniciales. Los ejemplos de supervisión y planificación usan claves P09-RACE-F3- y Company P09 FICTICIO; no están incluidos en la limpieza de las cuatro demos ni se eliminan automáticamente. `.vs/` se excluye por ser caché local de IDE; no contiene fuente del despliegue.
 
 
 ## Reproducción desde fuentes limpias
 
-Versiones de la comprobación de entrega 4: Node.js 24.13.0, Python 3.12.10 y Salesforce CLI 2.158.7; API fuente 65.0. Son versiones comprobadas, sin afirmar que sean mínimos absolutos de todas las herramientas. `package-lock.json` fija las dependencias de desarrollo; no se necesita instalar paquetes npm globales del proyecto.
+Versiones de la comprobación de instalación y demostración final: Node.js 24.13.0, Python 3.12.10 y Salesforce CLI 2.158.7; API fuente 65.0. Son versiones comprobadas, sin afirmar que sean mínimos absolutos de todas las herramientas. `package-lock.json` fija las dependencias de desarrollo; no se necesita instalar paquetes npm globales del proyecto.
 
 1. Obtener una copia limpia del repositorio y entrar en su raíz. Debe contener `sfdx-project.json`, `package-lock.json`, `force-app`, `manifest`, `scripts` y `tests`; no copiar `.local`, `.sf`, sesiones ni `node_modules` de otra máquina.
 2. Ejecutar `npm ci --ignore-scripts --no-audit --no-fund`, `npm test` y `python scripts/check_package.py`. La conversión verifica todos los miembros y los hijos de los objetos propios; rechaza archivos vacíos, clases ausentes y campos omitidos. El convertidor expande campos y razones de compartición de los objetos incluidos: esa expansión se contrasta con las fuentes.
 3. Autenticar el desarrollo seleccionado con `sf org login web --alias ALIAS_P09 --instance-url URL_LOGIN_DEL_DESTINO`. Esta es una autenticación de instalación explícita. Las fuentes no contienen un dominio de organización concreto. Comprobar `Organization.Id`, edición y condición sandbox con la inspección; el alias por sí solo no basta.
 4. Crear `.local` y copiar `config/target.example.json` como `.local/target.json`. Completar el alias y el ID obtenido del destino. Mantener los indicadores en falso hasta terminar la inspección. Revisar automatizaciones, comunicaciones, colisiones y acceso; registrar después los indicadores reales. Autenticar comerciales por separado y añadir únicamente sus alias autorizados a `commercialAliases` cuando corresponda.
 5. Comparar el manifiesto con componentes existentes. En una actualización, recuperar y conservar política, asignaciones de permisos, miembros de las tres colas/grupo y habilitaciones. Comparar `P09_Policy.Default` con las horas, cierre y versión pretendidos: el despliegue actualiza esa configuración. No sobreescribir silenciosamente una política personalizada. Las fechas ya asignadas no se recalculan.
-6. Ejecutar validación dry-run y después despliegue. Comprobar ambos resultados por separado. Asignar permisos/membresías y habilitaciones según la sección 4; instalar el ejecutor según la sección de entrega 3; ejecutar la demo final.
+6. Ejecutar validación dry-run y después despliegue. Comprobar ambos resultados por separado. Asignar permisos/membresías y habilitaciones según la sección 4; instalar el ejecutor según la sección de supervisión y planificación; ejecutar la demo final.
 
 ### Configuración por función sin IDs transportados
 
@@ -144,11 +144,11 @@ sf org assign permset --name P09_Receiver --on-behalf-of USUARIO_COMERCIAL_P09 -
 
 La identidad de instalación necesita capacidad nativa para asignarlo; también puede realizarse desde Setup con administración, seleccionando esa identidad explícita. USUARIO_COMERCIAL_P09 es el usuario de ese destino, no un ID transportado. Añadir sus miembros directos desde Setup → Queues → P09_Team_A/B. Para responsables, asignar P09_Supervisor, añadir P09_Supervisors y comprobar el acceso Lead que corresponda. Para el ejecutor, P09_Automation; para instalar el horario, además P09_Administrator. Conservar otras asignaciones y membresías.
 
-Operación y administración tienen visible Lead; recepción también Task y Gestión comercial; supervisión tiene Lead y Supervisión P09. Los permisos de clase, Flow, objeto y campos siguen siendo necesarios. La pestaña visible no otorga por sí sola autorización al servicio. Las listas públicas propias respetan el acceso nativo al registro.
+Operación y administración tienen visible Lead; recepción también Task y Gestión comercial; supervisión tiene Lead y Supervisión de leads. Los permisos de clase, Flow, objeto y campos siguen siendo necesarios. La pestaña visible no otorga por sí sola autorización al servicio. Las listas públicas propias respetan el acceso nativo al registro.
 
 ### Actualización con trabajos Apex existentes
 
-Antes de desplegar consultar el trabajo propio y sus lotes. Salesforce puede rechazar el manifiesto por trabajos pendientes incluso cuando las clases incluidas no cambian. Se observó este rechazo en el dry-run inicial de entrega 4. No habilitar ajustes globales ni abortar trabajos ajenos. Registrar nombre, propietario, zona y expresión; esperar lotes P09 en curso y retirar exclusivamente el trabajo P09 verificado con su propietario autorizado. Después del despliegue reinstalarlo y contrastar la configuración guardada. El procedimiento también restaura la planificación si la validación o el despliegue falla. Una reinstalación tras retirada puede cambiar su ID; una repetición ordinaria sin retirada debe devolver el mismo trabajo.
+Antes de desplegar consultar el trabajo propio y sus lotes. Salesforce puede rechazar el manifiesto por trabajos pendientes incluso cuando las clases incluidas no cambian. Se observó este rechazo en el dry-run inicial de instalación y demostración final. No habilitar ajustes globales ni abortar trabajos ajenos. Registrar nombre, propietario, zona y expresión; esperar lotes P09 en curso y retirar exclusivamente el trabajo P09 verificado con su propietario autorizado. Después del despliegue reinstalarlo y contrastar la configuración guardada. El procedimiento también restaura la planificación si la validación o el despliegue falla. Una reinstalación tras retirada puede cambiar su ID; una repetición ordinaria sin retirada debe devolver el mismo trabajo.
 
 La pausa es una operación propia delimitada: exige P09_Admin/P09_Automation, comprueba propietario, expresión, zona y WAITING, rechaza sondas pendientes y lotes P09 en curso. No retira trabajos por una búsqueda amplia ni por IDs transportados. En una primera instalación todavía sin esas clases se ejecuta validación/despliegue sin pausa y se instala el horario al configurar el ejecutor.
 
@@ -156,15 +156,15 @@ Para actualizar un destino donde ya existe el trabajo:
 
 ```powershell
 $phaseOrg = 'ALIAS_P09'
-python scripts/p09.py pause-review --org $phaseOrg
+python scripts/leads.py pause-review --org $phaseOrg
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo pausar el trabajo P09.' }
 try {
-    python scripts/p09.py validate --org $phaseOrg
+    python scripts/leads.py validate --org $phaseOrg
     if ($LASTEXITCODE -ne 0) { throw 'Validación fallida.' }
-    python scripts/p09.py deploy --org $phaseOrg
+    python scripts/leads.py deploy --org $phaseOrg
     if ($LASTEXITCODE -ne 0) { throw 'Despliegue fallido.' }
 } finally {
-    python scripts/p09.py install-review --org $phaseOrg
+    python scripts/leads.py install-review --org $phaseOrg
     if ($LASTEXITCODE -ne 0) { throw 'Revisar y restaurar la planificación P09.' }
 }
 ```
@@ -193,7 +193,7 @@ Repetir carga inserta solo ausentes; repetir habilitación conserva su valor; re
 
 No se ejecuta limpieza para demostrar instalación. `cleanup` sigue limitado a las cuatro claves antiguas exactas; excluye P09-FINAL y P09-RACE. Para retirar esos conjuntos, inventariar primero sus IDs, Tasks y decisiones y preparar una retirada expresamente delimitada. No borrar por un prefijo amplio. La retirada de metadatos requiere otro plan de dependencias y retención; no se incluyen comandos de eliminación global. Retirar la planificación propia o accesos P09 exige verificar sus identidades y conservar trabajos/asignaciones ajenos.
 
-La entrega 4 distingue expresamente en [sus resultados](evidence/phase4-results.md) conversión local, validación, actualización y primera instalación. La primera instalación quedó pendiente en aquella entrega; la [validación aislada posterior](evidence/isolated-validation-results.md) ya la acredita en un destino vacío autorizado.
+La instalación y demostración final distingue expresamente en [sus resultados](evidence/phase4-results.md) conversión local, validación, actualización y primera instalación. La primera instalación quedó pendiente en aquella entrega; la [validación aislada posterior](evidence/isolated-validation-results.md) ya la acredita en un destino vacío autorizado.
 
 
 ## Entorno aislado de validación

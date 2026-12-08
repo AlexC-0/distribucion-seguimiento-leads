@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import uuid
-from p09 import evidence_dir, query,sf,target,LOCAL,ROOT,records_without_transport
+from leads import evidence_dir, query,sf,target,LOCAL,ROOT,records_without_transport
 from engagement_race import session,invoke
 
 KEYS=['P09-DEMO-A','P09-DEMO-B','P09-DEMO-NONE','P09-DEMO-EMPTY']
@@ -51,7 +51,7 @@ def run(org):
     action('P09_AcceptAction',accept);accepted=leads()['P09-DEMO-A'];action('P09_AcceptAction',accept);assert accepted==leads()['P09-DEMO-A']
     if not accepted['P09_LastTaskId__c']:
         follow={'leadId':current['Id'],'expectedOwnerId':accepted['OwnerId'],'expectedRevision':accepted['P09_Revision__c'],'requestKey':uuid.uuid4().hex,'actionType':'LLAMADA','outcome':'CONTACTADO',
-            'nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Demostración ficticia de seguimiento P09.'}
+            'nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Demostración ficticia de seguimiento de leads.'}
         action('P09_FollowupAction',follow);completed=leads()['P09-DEMO-A'];action('P09_FollowupAction',follow);assert completed==leads()['P09-DEMO-A']
         changed={**follow,'outcome':'SIN_RESPUESTA'};action('P09_FollowupAction',changed,success=False)
         invalid={**follow,'requestKey':uuid.uuid4().hex,'outcome':''};action('P09_FollowupAction',invalid,success=False)
@@ -64,5 +64,5 @@ def run(org):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--org',required=True);parser.add_argument('--target-config');args=parser.parse_args()
-    from p09 import select_target_config
+    from leads import select_target_config
     select_target_config(args.target_config);run(args.org)

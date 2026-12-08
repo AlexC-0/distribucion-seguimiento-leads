@@ -3,6 +3,6 @@
     <fullName>P09_AssignmentDataChanged__c</fullName>
     <formula>AND(NOT(ISBLANK(P09_AssignedAt__c)), OR(TEXT(P09_Territory__c) &lt;&gt; BLANKVALUE(P09_AssignmentTerritory__c,P09_EvaluatedTerritory__c), TEXT(P09_Specialty__c) &lt;&gt; BLANKVALUE(P09_AssignmentSpecialty__c,P09_EvaluatedSpecialty__c)))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Criterios cambiados en asignación P09</label>
+    <label>Criterios cambiados en asignación</label>
     <type>Checkbox</type>
 </CustomField>

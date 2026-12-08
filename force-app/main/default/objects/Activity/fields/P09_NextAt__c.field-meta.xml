@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_NextAt__c</fullName>
-    <label>Fecha comprometida P09</label>
+    <label>Fecha comprometida</label>
     <type>DateTime</type>
 </CustomField>

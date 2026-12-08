@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_EvaluatedSpecialty__c</fullName>
-    <label>Especialidad evaluada P09</label>
+    <label>Especialidad evaluada</label>
     <length>255</length>
     <type>Text</type>
 </CustomField>

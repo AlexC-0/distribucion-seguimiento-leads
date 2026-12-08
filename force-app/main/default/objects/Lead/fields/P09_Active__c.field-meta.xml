@@ -3,6 +3,6 @@
     <fullName>P09_Active__c</fullName>
     <formula>AND(NOT(ISBLANK(P09_Key__c)), NOT(P09_Closed__c), NOT(IsConverted), NOT(CONTAINS(";" &amp; BLANKVALUE($CustomMetadata.P09_Policy__mdt.Default.ClosedStatuses__c, "") &amp; ";", ";" &amp; TEXT(Status) &amp; ";")))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Circuito activo P09</label>
+    <label>Circuito activo</label>
     <type>Checkbox</type>
 </CustomField>

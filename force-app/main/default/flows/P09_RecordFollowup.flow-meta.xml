@@ -137,13 +137,13 @@
             <stringValue>CERRADO</stringValue>
         </value>
     </choices>
-    <interviewLabel>Resultado {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Resultado</label>
+    <interviewLabel>Registrar seguimiento {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Registrar seguimiento</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>Input</name>
-        <label>Resultado</label>
+        <label>Registrar seguimiento</label>
         <locationX>176</locationX>
         <locationY>220</locationY>
         <allowBack>false</allowBack>

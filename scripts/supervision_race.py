@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timezone,timedelta
 from threading import Barrier
 from engagement_race import session,http,invoke,state,response_kind
-from p09 import evidence_dir, query,records_without_transport,LOCAL
+from leads import evidence_dir, query,records_without_transport,LOCAL
 
 MODES=['reassign','reassign-repeat','reassign-accept','followup-reassign','review-followup','review-accept']
 
@@ -31,8 +31,8 @@ def run(mode,org_a,org_b,lead_id):
     if mode in ['followup-reassign','review-followup'] and (before['OwnerId']!=actors[0 if mode=='followup-reassign' else 1] or not before['P09_AcceptanceValid__c']):raise RuntimeError('La sesión de seguimiento debe ser el propietario aceptante.')
     baseline={'leadId':lead_id,'expectedOwnerId':before['OwnerId'],'expectedRevision':before['P09_Revision__c']}
     target='P09_Team_B' if (before.get('P09_EffectiveTeam__c') or before.get('P09_Candidate__c'))=='P09_Team_A' else 'P09_Team_A'
-    move={**baseline,'requestKey':uuid.uuid4().hex,'destinationTeam':target,'reason':'Ensayo ficticio de reasignación supervisada P09.'}
-    follow={**baseline,'requestKey':uuid.uuid4().hex,'actionType':'OTRA','outcome':'CONTACTADO','nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Ensayo concurrente ficticio P09.'}
+    move={**baseline,'requestKey':uuid.uuid4().hex,'destinationTeam':target,'reason':'Ensayo ficticio de reasignación supervisada de leads.'}
+    follow={**baseline,'requestKey':uuid.uuid4().hex,'actionType':'OTRA','outcome':'CONTACTADO','nextAt':(datetime.now(timezone.utc)+timedelta(hours=24)).replace(microsecond=0).isoformat(),'notes':'Ensayo concurrente de leads ficticios.'}
     if mode in ['reassign','reassign-repeat']:
         second=move if mode=='reassign-repeat' else {**move,'requestKey':uuid.uuid4().hex}
         operations=[lambda:invoke(contexts[0],'P09_ReassignAction',move),lambda:invoke(contexts[1],'P09_ReassignAction',second)]
@@ -58,7 +58,7 @@ def run(mode,org_a,org_b,lead_id):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=MODES,required=True);parser.add_argument('--org-a',required=True);parser.add_argument('--org-b',required=True);parser.add_argument('--lead-id',required=True);parser.add_argument('--target-config');a=parser.parse_args()
-    from p09 import select_target_config
+    from leads import select_target_config
     select_target_config(a.target_config)
     import re
     if not re.fullmatch(r'00Q[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?',a.lead_id):parser.error('Identificador de Lead no válido.')

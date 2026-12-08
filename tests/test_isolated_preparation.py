@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import isolated_env
-import p09
+import leads
 
 
 class PreparationChecks(unittest.TestCase):
@@ -34,7 +34,7 @@ class PreparationChecks(unittest.TestCase):
                 self.assertTrue(manifest.tag.endswith('Package'))
 
     def test_scratch_definition_has_no_data_source_or_extra_features(self):
-        definition=json.loads((ROOT/'config/p09-validation-scratch-def.json').read_text(encoding='utf-8'))
+        definition=json.loads((ROOT/'config/leads-validation-scratch-def.json').read_text(encoding='utf-8'))
         self.assertEqual('Enterprise',definition['edition'])
         self.assertFalse(definition['hasSampleData'])
         self.assertEqual('private',definition['objectSettings']['lead']['sharingModel'])
@@ -52,7 +52,7 @@ class PreparationChecks(unittest.TestCase):
             self.assertNotIn('UserLicenseId',value)
 
     def test_access_command_cannot_write_to_a_shared_target(self):
-        with patch.object(p09,'target',return_value={'alias':'p09-dev','sharedDevelopment':True}),patch.object(p09,'sf') as cli:
+        with patch.object(leads,'target',return_value={'alias':'p09-dev','sharedDevelopment':True}),patch.object(leads,'sf') as cli:
             with self.assertRaisesRegex(RuntimeError,'aislado'):
                 isolated_env.access('p09-dev')
             cli.assert_not_called()

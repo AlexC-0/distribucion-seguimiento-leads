@@ -8,9 +8,9 @@ public with sharing class P09_DistributeAction {
         @InvocableVariable public String summary;
         public Result(Id idValue,String value) { leadId=idValue;summary=value;status=value.substringBefore(':'); }
     }
-    @InvocableMethod(label='Procesar leads P09' description='Distribuye o revisa sin reasignar asignaciones existentes.')
+    @InvocableMethod(label='Procesar leads' description='Distribuye o revisa sin reasignar asignaciones existentes.')
     public static List<Result> execute(List<Request> requests) {
-        if (requests == null) { throw new P09_Distribution.P09Exception('P09: indique leads.'); }
+        if (requests == null) { throw new P09_Distribution.P09Exception('Operación de leads: indique leads.'); }
         List<Id> ids = new List<Id>();
         for (Request item : requests) { ids.add(item == null ? null : item.leadId); }
         Map<Id, String> summaries = P09_Distribution.process(ids);

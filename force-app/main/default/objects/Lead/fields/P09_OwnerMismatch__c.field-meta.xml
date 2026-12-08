@@ -3,6 +3,6 @@
     <fullName>P09_OwnerMismatch__c</fullName>
     <formula>AND(NOT(ISBLANK(P09_ControlledOwner__c)), OR(CASESAFEID(OwnerId) &lt;&gt; P09_ControlledOwner__c, P09_ExternalMismatch__c))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Discrepancia de propietario P09</label>
+    <label>Discrepancia de propietario</label>
     <type>Checkbox</type>
 </CustomField>

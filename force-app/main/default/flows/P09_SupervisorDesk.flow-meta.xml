@@ -39,7 +39,7 @@
             <connector>
                 <targetReference>Accept</targetReference>
             </connector>
-            <label>Aceptar</label>
+            <label>Revisar incidencias</label>
         </rules>
     </decisions>
     <dynamicChoiceSets>
@@ -59,13 +59,13 @@
         <sortOrder>Asc</sortOrder>
         <valueField>Id</valueField>
     </dynamicChoiceSets>
-    <interviewLabel>P09 Supervisión {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Supervisión</label>
+    <interviewLabel>Supervisión de leads {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Supervisión de leads</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>SelectLead</name>
-        <label>Gestión comercial de leads</label>
+        <label>Supervisión de leads</label>
         <locationX>176</locationX>
         <locationY>100</locationY>
         <allowBack>false</allowBack>
@@ -83,7 +83,7 @@
             <name>SelectedLead</name>
             <choiceReferences>AvailableLeads</choiceReferences>
             <dataType>String</dataType>
-            <fieldText>Lead P09</fieldText>
+            <fieldText>Lead</fieldText>
             <fieldType>DropdownBox</fieldType>
             <isRequired>true</isRequired>
         </fields>
@@ -125,7 +125,7 @@
     <status>Active</status>
     <subflows>
         <name>Accept</name>
-        <label>Aceptar gestión</label>
+        <label>Revisar incidencias</label>
         <locationX>50</locationX>
         <locationY>350</locationY>
         <connector>
@@ -141,7 +141,7 @@
     </subflows>
     <subflows>
         <name>Follow</name>
-        <label>Registrar seguimiento</label>
+        <label>Reasignar con motivo</label>
         <locationX>300</locationX>
         <locationY>350</locationY>
         <connector>

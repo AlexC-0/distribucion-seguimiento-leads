@@ -30,5 +30,5 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
-    <label>P09 Pendientes de aceptar</label>
+    <label>Pendientes de aceptar</label>
 </ListView>

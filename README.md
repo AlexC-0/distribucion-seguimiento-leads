@@ -8,11 +8,13 @@ Circuito Salesforce para clasificar leads ficticios, enviarlos a una cola elegib
 
 Operación distribuye; el comercial acepta y registra seguimientos; el responsable revisa incidencias y reasigna; administración configura habilitaciones y planificación. Los permisos son aditivos y las acciones comprueban los derechos efectivos al guardar.
 
-1. Un Lead con territorio y especialidad válidos se distribuye a equipo A o B mediante una regla estándar propia e inactiva, invocada expresamente.
+1. Operación abre **Distribución y seguimiento de leads → Candidatos**, selecciona el Lead y ejecuta **Procesar lead** mediante `/flow/P09_ProcessLead?recordId=ID_LEAD`. Un Lead con territorio y especialidad válidos se distribuye a equipo A o B mediante una regla estándar propia e inactiva, invocada expresamente.
 2. Sin coincidencia o sin destinatario elegible queda en incidencias. Corregir la causa permite resolverlo; repetir conserva la asignación existente.
-3. El comercial acepta expresamente desde **Gestión comercial P09**. Cada seguimiento válido crea una Task completada con actor, resultado y compromiso siguiente.
-4. Las listas y **Supervisión P09** explican estado, causas, plazos y última decisión. La revisión diaria detecta incidencias sin transferir ni crear comunicaciones.
-5. Reasignar exige destino elegible y motivo. Inicia otra asignación pendiente de aceptación, conserva las Tasks anteriores y exige una nueva actuación del destinatario.
+3. El comercial acepta expresamente desde **Gestión comercial**. Cada seguimiento válido crea una Task completada con actor, resultado y compromiso siguiente.
+4. Las listas y **Supervisión de leads** explican estado, causas, plazos y última decisión. La revisión diaria detecta incidencias sin transferir ni crear comunicaciones.
+5. En **Supervisión de leads**, el responsable selecciona **Reasignar con motivo**. Reasignar exige destino elegible y motivo. Inicia otra asignación pendiente de aceptación, conserva las Tasks anteriores y exige una nueva actuación del destinatario.
+
+6. Administración configura la disponibilidad desde **Habilitaciones comerciales**, asigna permisos y membresías propios e instala la revisión diaria conforme a [instalación](docs/INSTALLATION.md#configurar-identidades-y-acceso).
 
 ## Arquitectura real
 
@@ -47,7 +49,7 @@ La [guía aislada](docs/ISOLATED_VALIDATION.md) reproduce las pruebas con siete 
 
 Las evidencias distinguen comprobaciones locales, validación de despliegue, actualización sobre el destino existente y primera instalación. Una conversión local o una actualización correcta no acreditan una primera instalación en una organización vacía. La demostración administrativa tampoco acredita permisos restringidos.
 
-Los resultados actuales —162 componentes, 46 métodos Apex, 56 pruebas locales, carrera A/B, interfaz por función y 31 denegaciones persistentes— y sus límites figuran en [validación aislada](docs/evidence/isolated-validation-results.md). Las evidencias históricas conservan sus fechas. La [ficha técnica](docs/PROJECT_EVIDENCE.md) reúne decisiones, resultados y material de presentación.
+Los resultados históricos de cierre —162 componentes, 46 métodos Apex, 56 pruebas locales, carrera A/B, interfaz por función y 31 denegaciones persistentes— y sus límites figuran en [validación aislada](docs/evidence/isolated-validation-results.md). Las evidencias históricas conservan sus fechas. La [ficha técnica](docs/PROJECT_EVIDENCE.md) reúne decisiones, resultados y material de presentación.
 
 ## Mapa
 
@@ -59,3 +61,5 @@ Los resultados actuales —162 componentes, 46 métodos Apex, 56 pruebas locales
 
 
 La [guía de scratch org](docs/ISOLATED_VALIDATION.md) permite recrear el entorno Enterprise e identidades mínimas. Sus resultados se mantienen separados de la Developer Edition compartida `p09-leads-dev`, que conserva 17 Leads, 12 Tasks y su planificación. Los metadatos Private exclusivos de validación no forman parte del manifiesto habitual.
+
+Revisión local del 08/12/2026: 65 pruebas Python, 27 archivos Apex sin errores de sintaxis y conversión de 85 archivos/162 miembros. No incluye una nueva compilación, ejecución Apex, instalación ni sesión de interfaz en Salesforce. El [estado detallado](docs/STATUS.md#revisión-local-del-8-de-diciembre-de-2026) separa estos resultados del cierre histórico.

@@ -18,9 +18,9 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <description>Diseño diario inactivo: requiere un Default Workflow User autorizado para P09 y acceso efectivo a la acción. No cambiar el ejecutor global para activarlo.</description>
-    <interviewLabel>Revisión diaria P09 {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Revisión diaria evaluada</label>
+    <description>Diseño diario inactivo: requiere un Default Workflow User autorizado para el circuito y acceso efectivo a la acción. No cambiar el ejecutor global para activarlo.</description>
+    <interviewLabel>Revisión diaria {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Revisión diaria evaluada</label>
     <processType>AutoLaunchedFlow</processType>
     <start>
         <locationX>50</locationX>

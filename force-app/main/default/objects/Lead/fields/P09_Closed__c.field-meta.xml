@@ -2,6 +2,6 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_Closed__c</fullName>
     <defaultValue>false</defaultValue>
-    <label>Cerrado comercialmente P09</label>
+    <label>Cerrado comercialmente</label>
     <type>Checkbox</type>
 </CustomField>

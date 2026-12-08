@@ -3,6 +3,6 @@
     <fullName>P09_RequiresReview__c</fullName>
     <formula>OR(NOT(ISBLANK(P09_Incident__c)), NOT(ISBLANK(P09_ReviewCauses__c)), P09_AssignmentDataChanged__c, AND(ISBLANK(P09_AssignmentKey__c),P09_DataChanged__c), AND(NOT(ISBLANK(P09_ControlledOwner__c)), CASESAFEID(OwnerId) &lt;&gt; P09_ControlledOwner__c), P09_ExternalMismatch__c, P09_AcceptanceOverdue__c, P09_FollowupOverdue__c)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Requiere revisión P09</label>
+    <label>Requiere revisión</label>
     <type>Checkbox</type>
 </CustomField>

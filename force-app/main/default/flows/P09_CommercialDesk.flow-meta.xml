@@ -59,13 +59,13 @@
         <sortOrder>Asc</sortOrder>
         <valueField>Id</valueField>
     </dynamicChoiceSets>
-    <interviewLabel>Gestión comercial P09 {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Gestión comercial</label>
+    <interviewLabel>Gestión comercial {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Gestión comercial</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>SelectLead</name>
-        <label>Gestión comercial de leads</label>
+        <label>Gestión comercial</label>
         <locationX>176</locationX>
         <locationY>100</locationY>
         <allowBack>false</allowBack>
@@ -83,7 +83,7 @@
             <name>SelectedLead</name>
             <choiceReferences>AvailableLeads</choiceReferences>
             <dataType>String</dataType>
-            <fieldText>Lead P09</fieldText>
+            <fieldText>Lead</fieldText>
             <fieldType>DropdownBox</fieldType>
             <isRequired>true</isRequired>
         </fields>

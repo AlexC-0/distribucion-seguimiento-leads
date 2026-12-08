@@ -2,7 +2,7 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Prepare</name>
-        <label>Prepare</label>
+        <label>Consultar estado actual</label>
         <locationX>176</locationX>
         <locationY>0</locationY>
         <actionName>P09_PrepareSupervisionAction</actionName>
@@ -25,7 +25,7 @@
     </actionCalls>
     <actionCalls>
         <name>Eligible</name>
-        <label>Eligible</label>
+        <label>Consultar destinatarios elegibles</label>
         <locationX>176</locationX>
         <locationY>0</locationY>
         <actionName>P09_DestinationsAction</actionName>
@@ -48,7 +48,7 @@
     </actionCalls>
     <actionCalls>
         <name>Save</name>
-        <label>Save</label>
+        <label>Guardar reasignación</label>
         <locationX>176</locationX>
         <locationY>0</locationY>
         <actionName>P09_ReassignAction</actionName>
@@ -130,13 +130,13 @@
         <object>User</object>
         <valueField>Id</valueField>
     </dynamicChoiceSets>
-    <interviewLabel>P09 Reasignación supervisada {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Reasignación supervisada</label>
+    <interviewLabel>Reasignación supervisada {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Reasignación supervisada</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>TeamScreen</name>
-        <label>P09 Reasignación supervisada</label>
+        <label>Reasignación supervisada</label>
         <locationX>176</locationX>
         <locationY>220</locationY>
         <allowBack>false</allowBack>

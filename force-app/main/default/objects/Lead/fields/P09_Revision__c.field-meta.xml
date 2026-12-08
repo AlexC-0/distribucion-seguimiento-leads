@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>P09_Revision__c</fullName>
-    <label>Revisión de decisión P09</label>
+    <label>Revisión de decisión</label>
     <precision>9</precision>
     <scale>0</scale>
     <type>Number</type>

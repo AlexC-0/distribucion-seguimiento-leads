@@ -435,7 +435,7 @@
         <enabled>true</enabled>
         <flow>P09_ProcessLead</flow>
     </flowAccesses>
-    <label>P09 Administración</label>
+    <label>Administración de leads</label>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>

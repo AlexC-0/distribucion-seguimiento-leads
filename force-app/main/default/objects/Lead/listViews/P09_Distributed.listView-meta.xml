@@ -19,5 +19,5 @@
         <operation>equals</operation>
         <value>QUEUED</value>
     </filters>
-    <label>P09 Distribuidos</label>
+    <label>Distribuidos</label>
 </ListView>

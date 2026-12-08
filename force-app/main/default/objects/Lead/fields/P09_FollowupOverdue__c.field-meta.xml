@@ -3,6 +3,6 @@
     <fullName>P09_FollowupOverdue__c</fullName>
     <formula>AND(P09_AcceptanceValid__c, P09_Active__c, NOT(ISBLANK(P09_NextFollowupAt__c)), P09_NextFollowupAt__c &lt; NOW())</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Seguimiento vencido P09</label>
+    <label>Seguimiento vencido</label>
     <type>Checkbox</type>
 </CustomField>

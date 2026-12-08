@@ -47,13 +47,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <interviewLabel>P09 Revisar incidencias {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>P09 Revisar incidencias</label>
+    <interviewLabel>Revisar incidencias {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Revisar incidencias</label>
     <processType>Flow</processType>
     <runInMode>DefaultMode</runInMode>
     <screens>
         <name>Input</name>
-        <label>P09 Revisar incidencias</label>
+        <label>Revisar incidencias</label>
         <locationX>176</locationX>
         <locationY>220</locationY>
         <allowBack>false</allowBack>

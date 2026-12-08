@@ -30,5 +30,5 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
-    <label>P09 Mis leads aceptados</label>
+    <label>Mis leads aceptados</label>
 </ListView>

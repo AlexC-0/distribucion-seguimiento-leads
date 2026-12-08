@@ -2,7 +2,7 @@
 
 ## Alcance e identidades
 
-El destino previsto es Enterprise, 30 días, sin datos de ejemplo, snapshot ni copia de otro entorno. La definición `config/p09-validation-scratch-def.json` fija Lead privado. No se presupone el número de plazas: antes de instalar se exige capacidad real para administración y tres identidades Salesforce adicionales.
+El destino previsto es Enterprise, 30 días, sin datos de ejemplo, snapshot ni copia de otro entorno. La definición `config/leads-validation-scratch-def.json` fija Lead privado. No se presupone el número de plazas: antes de instalar se exige capacidad real para administración y tres identidades Salesforce adicionales.
 
 | Función | Alias previsto | Permisos |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ La definición no añade features de licencias por suposición. Si las plazas re
 `.local/target.json` continúa identificando el entorno compartido. La nueva configuración se registra en `.local/isolated/target.json`. Cada comando destinado a la scratch org selecciona ese archivo explícitamente:
 
 ```powershell
-python scripts/p09.py inspect --org p09-validation --target-config .local/isolated/target.json
+python scripts/leads.py inspect --org p09-validation --target-config .local/isolated/target.json
 ```
 
 No se admite un destino porque su alias incluya validation. Antes de escribir se contrasta Organization.Id, ID compartido diferente, identidad del Dev Hub y su registro vivo ScratchOrgInfo: organización, nombre P09, Enterprise, estado Active, duración 30 y caducidad. La operación de acceso exige además la identidad administrativa registrada. Los informes se guardan junto a la configuración seleccionada. Sin la opción se conserva el comportamiento compartido anterior.
@@ -132,7 +132,7 @@ Después del traslado, B debe consultar el historial anterior sin cambiar propie
 ## Planificación y vigencia
 
 ```powershell
-python scripts/p09.py install-review --org p09-validation --target-config .local/isolated/target.json
+python scripts/leads.py install-review --org p09-validation --target-config .local/isolated/target.json
 ```
 
 Solo se instala el horario del nuevo destino. Comprobar actor, lectura/edición del ámbito P09 y repetición que mantiene un único trabajo correcto. Reutilizar la sonda propia disponible después de comprobar que no exista una pendiente. Observar CronTrigger y ScheduledApex por separado del Batch terminado, errores y efectos; una llamada manual no acredita el disparo. El horario compartido no se modifica.
@@ -148,13 +148,19 @@ Al cambiar de actor, org open puede abrir una pestaña fuera del grupo controlad
 La extensión observada no permite escribir cookies ni crear contextos aislados. El cambio entre A, responsable y B se completó mediante ajustes nativos por sitio, apertura oficial y recarga. Una solicitud bloqueada por identidad no acredita una acción de ese actor; solo cuentan las interacciones con identidad comprobada.
 
 ```powershell
-python scripts/p09.py test --org p09-validation --target-config .local/isolated/target.json
+python scripts/leads.py test --org p09-validation --target-config .local/isolated/target.json
 ```
 
 La regresión final ejecuta las cuatro clases de forma síncrona y secuencial. Evita la colisión observada de GroupMember en testSetup sin desactivar pruebas paralelas globalmente. Exige resultado Passed, todos los métodos correctos y sin omitidos. Los informes mantienen la separación entre análisis local, instalación y ejecución nativa.
 
-Para observar la sonda, reutilizar el procedimiento de [instalación y observación programada](INSTALLATION.md#actualización-a-la-entrega-3): guardar un archivo Apex privado que invoque P09_ReviewSchedule.scheduleProbe(), ejecutarlo con el alias aislado verificado y observar sus trabajos nativos. Conservar antes el checkpoint schedule-before-probe. `schedule-verdict` contrasta el disparo nativo, lote terminado, errores y revisión persistida; las marcas Cron en milisegundos se comparan por segundo con CreatedDate Apex, sin aceptar un lote anterior en otro segundo. No volver a preparar una sonda si hay una pendiente. La fecha del trabajo diario se interpreta en la zona comprobada del ejecutor.
+Para observar la sonda, reutilizar el procedimiento de [instalación y observación programada](INSTALLATION.md#actualización-de-supervisión-y-planificación): guardar un archivo Apex privado que invoque P09_ReviewSchedule.scheduleProbe(), ejecutarlo con el alias aislado verificado y observar sus trabajos nativos. Conservar antes el checkpoint schedule-before-probe. `schedule-verdict` contrasta el disparo nativo, lote terminado, errores y revisión persistida; las marcas Cron en milisegundos se comparan por segundo con CreatedDate Apex, sin aceptar un lote anterior en otro segundo. No volver a preparar una sonda si hay una pendiente. La fecha del trabajo diario se interpreta en la zona comprobada del ejecutor.
 
 ## Resultado actual
 
 [Validación completada y matriz C1–C9](evidence/isolated-validation-results.md): V1 candidata al cierre; scratch org disponible hasta el 2 de enero de 2027. El [resumen público estructurado](evidence/isolated-validation-summary.json) conserva resultados verificables después de la caducidad, sin prometer la persistencia de los registros del entorno.
+
+## Nombres visibles e identidad conservada
+
+La revisión local del 08/12/2026 no crea, renueva ni abre organizaciones. El cierre V1 del 03/12/2026 y la caducidad registrada del 02/01/2027 corresponden a la ejecución histórica aislada; no se ha consultado su estado vivo en esta revisión.
+
+Las muestras nuevas tienen nombres ficticios comprensibles. Los siete sufijos y el prefijo persistido `P09-RACE-ISO-` siguen identificando los mismos casos; repetir o recuperar consulta `P09_Key__c`, sin depender de LastName. Las muestras anteriores conservan sus nombres e historial. En `config/validation-users`, FirstName y LastName son presentación; Username, Email ficticio y Alias conservan los valores históricos utilizados para reconocer creaciones existentes y sesiones retenidas. `P09 Validation V1` sigue siendo el nombre técnico contrastado con el registro del Dev Hub.

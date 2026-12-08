@@ -19,5 +19,5 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
-    <label>P09 Incidencias</label>
+    <label>Incidencias</label>
 </ListView>

@@ -23,9 +23,9 @@ Salesforce Lead, Task, colas, AssignmentRule, Screen Flow, listas y pestañas Li
 
 ## Pruebas y resultados
 
-Las evidencias históricas de entrega 3 registran 162 componentes, 46 métodos Apex, 27 pruebas locales y siete ensayos REST con solicitudes independientes del mismo actor. La entrega 4 amplía las regresiones locales a 35 y la verificación de todo el contenido convertido. La matriz final registra por separado la validación desde copia limpia, la actualización, la demo final y sus resultados efectivos.
+Las evidencias históricas de supervisión registran 162 componentes, 46 métodos Apex, 27 pruebas locales y siete ensayos REST con solicitudes independientes del mismo actor. La validación de instalación amplía las regresiones locales a 35 y la verificación de todo el contenido convertido. La matriz final registra por separado la validación desde copia limpia, la actualización, la demo final y sus resultados efectivos.
 
-El 3 de diciembre el trabajo diario disparó a las 07:05:53 Europe/Paris y el lote terminó a las 07:06:00, un fragmento y cero errores. Se contrastaron 12 P09 abiertos visibles/editables y la instalación repetida conservó un único trabajo correcto. El conjunto final añade una demostración independiente con cinco Leads ficticios; el detalle y la repetición constan en la evidencia final.
+En la Developer Edition compartida, el 3 de diciembre el trabajo diario disparó a las 07:05:53 Europe/Paris y el lote terminó a las 07:06:00, un fragmento y cero errores. Se contrastaron 12 P09 abiertos visibles/editables y la instalación repetida conservó un único trabajo correcto. El conjunto final añade una demostración independiente con cinco Leads ficticios; el detalle y la repetición constan en la evidencia final.
 
 La validación aislada posterior verifica 162 componentes, 46 métodos Apex y 56 pruebas locales; cobertura propia 673/686. Cuatro identidades API y tres actores por interfaz completan recorrido e historial, con 31 denegaciones y aceptación concurrente A/B. El lote diario real del nuevo destino terminó con un fragmento y cero errores. La Developer Edition compartida conserva 17 Leads, 12 Tasks y su horario.
 
@@ -64,3 +64,7 @@ Circuito Salesforce de distribución y seguimiento de leads con aceptación expr
 6. ¿Por qué Batch Apex en lugar de activar el Flow diario? Permite designar el ejecutor propio sin cambiar el usuario global compartido.
 7. ¿Qué acredita una carrera REST? Las respuestas y efectos persistidos de transacciones independientes; no todos los intercalados ni contención interna medida.
 8. ¿Qué sostiene el cierre técnico de V1? La referencia publicada `84d71a4` reúne primera instalación 162/46, 56 regresiones locales, actores persistentes separados, recorrido por interfaz/API, 31 denegaciones, carrera A/B y planificación observada en la scratch org. La matriz C1–C9 no mantiene pendientes materiales dentro del alcance V1; se conservan las limitaciones declaradas.
+
+## Revisión editorial local
+
+El 08/12/2026 se comprobaron las etiquetas del paquete local, la compatibilidad de claves y nombres de acceso, los enlaces y los contratos de metadatos: 65 pruebas Python, 27 archivos Apex sin errores de sintaxis y conversión de 85 archivos/162 miembros. No se ejecutaron pruebas nativas ni acciones en Salesforce. Las etiquetas nuevas no se atribuyen a las sesiones históricas; `docs/evidence` conserva sus fuentes originales. La cobertura 673/686 y las 46/46 pruebas Apex corresponden exclusivamente al cierre aislado del 03/12/2026. [Resultados y pendientes locales](STATUS.md#revisión-local-del-8-de-diciembre-de-2026).

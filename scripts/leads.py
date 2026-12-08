@@ -94,7 +94,7 @@ def inspect(org):
 def target(org, operation):
     config=json.loads(target_config_path().read_text(encoding='utf-8'))
     if org not in [config.get('alias'), *config.get('commercialAliases', [])] or config.get('purpose') != 'P09 development':
-        raise RuntimeError('Falta identificar expresamente el destino de desarrollo P09.')
+        raise RuntimeError('Falta identificar expresamente el destino de desarrollo del circuito de leads.')
     if config.get('environment') == 'scratch-validation' and org != config['alias']:
         # Minimum-access actors need no permission to inspect organization setup.
         identity=sf('api','request','rest','/services/oauth2/userinfo','--target-org',org,'--method','GET')['body']
@@ -119,7 +119,7 @@ def target(org, operation):
     return config
 
 def main():
-    parser=argparse.ArgumentParser(description='Operaciones delimitadas P09')
+    parser=argparse.ArgumentParser(description='Operaciones delimitadas de distribución y seguimiento de leads')
     parser.add_argument('operation',choices=['inspect','validate','deploy','seed','process','cleanup','test','snapshot','pause-review','install-review'])
     parser.add_argument('--org',required=True)
     parser.add_argument('--target-config',help='Archivo privado explícito; por defecto .local/target.json.')

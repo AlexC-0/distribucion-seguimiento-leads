@@ -9,7 +9,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import isolated_env
-import p09
+import leads
 
 
 class PersistentUserRecovery(unittest.TestCase):
@@ -18,7 +18,7 @@ class PersistentUserRecovery(unittest.TestCase):
         people={};fixtures={}
         for number,role in enumerate(['commercial-a','commercial-b','supervisor'],2):
             fixture=json.loads((ROOT/'config/validation-users'/(role+'.json')).read_text(encoding='utf-8'));fixtures[role]=fixture
-            people[role]={'Id':f'005{number:012d}AAA','Username':fixture['Username']+'.'+config['organizationId'].lower(),'CreatedById':config['administratorUserId'],'ProfileId':'00e000000000001AAA','Profile':{'Name':'Minimum Access - Salesforce','UserLicense':{'Name':'Salesforce'}},'UserRoleId':None,'IsActive':True}
+            people[role]={'Id':f'005{number:012d}AAA','Username':fixture['Username']+'.'+config['organizationId'].lower(),'FirstName':'P09','LastName':{'commercial-a':'Commercial A','commercial-b':'Commercial B','supervisor':'Supervisor'}[role],'CreatedById':config['administratorUserId'],'ProfileId':'00e000000000001AAA','Profile':{'Name':'Minimum Access - Salesforce','UserLicense':{'Name':'Salesforce'}},'UserRoleId':None,'IsActive':True}
         created=set() if create_first else set(people)
         calls=[]
         def query(org,soql,*args):
@@ -43,7 +43,7 @@ class PersistentUserRecovery(unittest.TestCase):
             self.fail('Unexpected command')
         with tempfile.TemporaryDirectory() as folder:
             private=Path(folder);target=private/'target.json';target.write_text(json.dumps(config))
-            with patch.object(isolated_env,'isolated_admin',return_value=config),patch.object(p09,'query',side_effect=query),patch.object(p09,'sf',side_effect=sf),patch.object(p09,'evidence_dir',return_value=private),patch.object(p09,'target_config_path',return_value=target):
+            with patch.object(isolated_env,'isolated_admin',return_value=config),patch.object(leads,'query',side_effect=query),patch.object(leads,'sf',side_effect=sf),patch.object(leads,'evidence_dir',return_value=private),patch.object(leads,'target_config_path',return_value=target):
                 if not retained:
                     with self.assertRaisesRegex(RuntimeError,'autenticación nativa'):
                         isolated_env.users(config['alias'])

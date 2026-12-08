@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import tempfile
 import xml.etree.ElementTree as ET
-from p09 import sf, LOCAL, ROOT
+from leads import sf, LOCAL, ROOT
 
 NS = {'m': 'http://soap.sforce.com/2006/04/metadata'}
 FILES = {

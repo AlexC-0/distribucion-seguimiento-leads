@@ -3,6 +3,6 @@
     <fullName>P09_DataChanged__c</fullName>
     <formula>AND(NOT(ISBLANK(P09_ControlledOwner__c)), OR(TEXT(P09_Territory__c) &lt;&gt; P09_EvaluatedTerritory__c, TEXT(P09_Specialty__c) &lt;&gt; P09_EvaluatedSpecialty__c))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Datos distintos de los evaluados P09</label>
+    <label>Datos distintos de los evaluados</label>
     <type>Checkbox</type>
 </CustomField>

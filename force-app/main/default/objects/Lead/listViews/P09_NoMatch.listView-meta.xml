@@ -25,5 +25,5 @@
         <operation>equals</operation>
         <value>NO_MATCH</value>
     </filters>
-    <label>P09 Sin coincidencia</label>
+    <label>Sin coincidencia</label>
 </ListView>

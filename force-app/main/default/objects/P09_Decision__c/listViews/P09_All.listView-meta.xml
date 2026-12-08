@@ -7,5 +7,5 @@
     <columns>FinalOwner__c</columns>
     <columns>Reason__c</columns>
     <filterScope>Everything</filterScope>
-    <label>Decisiones P09</label>
+    <label>Decisiones</label>
 </ListView>
