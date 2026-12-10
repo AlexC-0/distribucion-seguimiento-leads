@@ -3,7 +3,7 @@
     <sharingCriteriaRules>
         <fullName>P09_ValidationSupervisors</fullName>
         <accessLevel>Edit</accessLevel>
-        <label>P09 Validation Supervisors</label>
+        <label>Supervisión de leads en validación aislada</label>
         <sharedTo><group>P09_Supervisors</group></sharedTo>
         <criteriaItems>
             <field>P09_Key__c</field>

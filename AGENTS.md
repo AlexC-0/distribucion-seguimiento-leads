@@ -1,8 +1,8 @@
 # Instrucciones del proyecto
 
-- Este directorio corresponde exclusivamente a P09. No modificar proyectos vecinos ni reutilizar sus configuraciones, identidades o datos por suposición.
+- Este directorio corresponde exclusivamente a P09 (distribución y seguimiento de leads). No modificar proyectos vecinos ni reutilizar sus configuraciones, identidades o datos por suposición.
 - Mantener los nombres API y las claves persistidas propios identificados con P09; usar nombres funcionales en la interfaz, las muestras y las guías. Lead es el objeto comercial; no sustituirlo por un objeto propio.
-- Antes de actuar sobre Salesforce, identificar expresamente un entorno de desarrollo P09 y consultar `docs/INSTALLATION.md`. No usar el destino predeterminado como autorización.
+- Antes de actuar sobre Salesforce, identificar expresamente un entorno de desarrollo para distribución y seguimiento de leads y consultar `docs/INSTALLATION.md`. No usar el destino predeterminado como autorización.
 - Usar únicamente `manifest/package.xml` para el despliegue habitual. El paquete MDAPI `validation-access/mdapi` se aplica por separado solo después de comprobar en vivo el ID de scratch org contra su registro del Dev Hub; nunca al destino compartido ni desde el manifiesto habitual. La recuperación de inspección se conserva en `.local`, separada del código desplegable.
 - No reemplazar reglas globales activas, perfiles, jerarquías ni políticas de acceso compartidas. No modificar valores globales de Lead.Status.
 - No enviar comunicaciones reales ni crear o desactivar usuarios ajenos. Comprobar automatizaciones antes de cargar datos.

@@ -17,5 +17,5 @@ public with sharing class P09_ReviewSchedule implements Schedulable {
   configure();Datetime timeValue=System.now().addMinutes(2);
   return System.schedule('P09_ReviewProbe_'+String.valueOf(System.now().getTime()),timeValue.format('s m H d M ? yyyy'),new P09_ReviewSchedule());
  }
- private static void configure(){if(!FeatureManagement.checkPermission('P09_Admin')){throw new P09_Distribution.P09Exception('Operación de leads: configurar planificación requiere administración P09.');}P09_Distribution.automationPermission();}
+ private static void configure(){if(!FeatureManagement.checkPermission('P09_Admin')){throw new P09_Distribution.P09Exception('Configurar la revisión diaria requiere permiso de administración.');}P09_Distribution.automationPermission();}
 } 

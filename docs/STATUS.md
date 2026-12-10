@@ -1,6 +1,6 @@
 # Estado V1
 
-Cierre técnico de V1: 3 de diciembre de 2026. Revisión editorial y local: 8 de diciembre de 2026. La revisión de la referencia publicada `84d71a4` contrasta la validación aislada y la matriz C1–C9, sin pendientes materiales dentro del alcance V1. Quedan acreditadas primera instalación, actores persistentes separados, interfaz restringida, carrera A/B y Lead realmente privado. [Resultados y matriz C1–C9](evidence/isolated-validation-results.md).
+Cierre técnico de V1: 3 de diciembre de 2026. Revisión editorial y local más reciente: 10 de diciembre de 2026. La revisión de la referencia publicada `84d71a4` contrasta la validación aislada y la matriz C1–C9, sin pendientes materiales dentro del alcance V1. Quedan acreditadas primera instalación, actores persistentes separados, interfaz restringida, carrera A/B y Lead realmente privado. [Resultados y matriz C1–C9](evidence/isolated-validation-results.md).
 
 ## Referencia y destinos
 
@@ -26,7 +26,7 @@ Distribución por regla propia inactiva, incidencias sin coincidencia/elegibles,
 
 En la scratch org hay un único `P09_DailyReview`, a las 07:00 **America/Los_Angeles**, zona comprobada de su ejecutor; equivalía a las 16:00 de Madrid en aquella sesión. La instalación repetida conserva su ID. La sonda nativa disparó a las 14:26:29 UTC y terminó su lote a las 14:26:30. El horario diario disparó también por sí mismo el 3 de diciembre a las 15:00:01,978 UTC; su lote terminó a las 15:00:04, un fragmento de uno y cero errores. Siguiente fecha observada: 4 de diciembre a las 15:00 UTC. No son llamadas manuales presentadas como programación.
 
-La observación histórica de la Developer Edition compartida acreditó **17 Leads y 12 Tasks**, política, membresías, habilitaciones, permisos asignados, reglas, estados, OWD y licencias. Su horario P09 permanece exactamente igual. Las definiciones de todos los trabajos ajenos permanecen iguales; dos trabajos de plataforma avanzaron naturalmente sus contadores y fechas durante la observación. Esa evolución se distingue de una modificación de configuración.
+La observación histórica de la Developer Edition compartida acreditó **17 Leads y 12 Tasks**, política, membresías, habilitaciones, permisos asignados, reglas, estados, OWD y licencias. En esa observación, el horario de revisión diaria permaneció exactamente igual. Las definiciones de todos los trabajos ajenos permanecen iguales; dos trabajos de plataforma avanzaron naturalmente sus contadores y fechas durante la observación. Esa evolución se distingue de una modificación de configuración.
 
 ## Límites y revisión
 
@@ -51,4 +51,20 @@ Comprobaciones ejecutadas con Node.js 24.13.0 y Python 3.12.10:
 
 La CLI intentó inicialmente abrir su log fuera del espacio permitido. La conversión se completó con `SF_DISABLE_LOG_FILE=true`, telemetría y actualización automática deshabilitadas; no requirió acceso a una organización. No hubo bloqueos de validación local pendientes.
 
-Pendiente para publicar las nuevas etiquetas: compilación, despliegue, pruebas Apex nativas y comprobación de interfaz en un desarrollo expresamente identificado, fuera de esta revisión local. No se ejecutaron cargas, limpiezas, creación, renovación o apertura de organizaciones. Las 46/46 pruebas Apex y la cobertura 673/686 son históricas, del cierre aislado del 03/12/2026; no acreditan una ejecución de estas fuentes modificadas. El staging, commit y push quedan a cargo de la operación manual solicitada.
+Pendiente para publicar las nuevas etiquetas: compilación, despliegue, pruebas Apex nativas y comprobación de interfaz en un desarrollo expresamente identificado, fuera de esta revisión local. No se ejecutaron cargas, limpiezas, creación, renovación o apertura de organizaciones. Las 46/46 pruebas Apex y la cobertura 673/686 son históricas, del cierre aislado del 03/12/2026; no acreditan una ejecución de estas fuentes modificadas.
+
+## Revisión local del 10 de diciembre de 2026
+
+Base publicada revisada: `67a45248d385a2d066d2d9ba834821aa8aa0df42`. El árbol inicial estaba limpio. Esta revisión completa las cuatro etiquetas de relación, el rótulo de la regla de acceso aislado y los mensajes de rechazo, habilitación, limpieza delimitada y programación de revisión diaria. Las guías identifican roles y operaciones concretos y mantienen un único dictamen de cierre técnico aislado, sin afirmar disponibilidad actual del entorno.
+
+Las comparaciones con la base conservan `relationshipName`, nombres API, referencias, grupo destinatario, criterios de compartición, condiciones de error y marcadores diagnósticos. El prefijo persistido `P09-`, las cuatro claves permitidas y Company = `P09 FICTICIO` permanecen. La comprobación editorial diferencia rótulos y mensajes libres de identificadores instalados, consultas y claves procesadas.
+
+Resultados ejecutados con Node.js 24.13.0 y Python 3.12.10:
+
+- `npm ci --ignore-scripts --no-audit --no-fund`: correcto.
+- `npm test`: **71 pruebas Python aprobadas**, frente a las 65 de la referencia previa; **27 archivos Apex** sin errores de sintaxis. Las seis comprobaciones añadidas cubren relaciones y acceso aislado, mensajes de triggers, textos de operación, Apex generado con transportes simulados, coherencia documental e integridad histórica.
+- `python scripts/check_package.py`: conversión local correcta, **85 archivos y 162 miembros** del manifiesto verificados. Se deshabilitaron el archivo de log de la CLI, la telemetría y la actualización automática; no se seleccionó ni consultó una organización.
+- Enlaces y anclas locales afectados: correctos. Las seis fuentes originales de `docs/evidence` conservan su contenido frente a la base; sus huellas SHA-256 de texto UTF-8 con saltos normalizados quedan verificadas en la comprobación editorial.
+- `git diff --check`: correcto. Índice e historial Git sin modificaciones.
+
+No se ejecutaron despliegues, cargas, limpiezas ni accesos a Salesforce. No hay verificaciones locales pendientes. La compilación, las pruebas Apex nativas y la observación de estas etiquetas en una interfaz desplegada quedan fuera de esta revisión local. Las 46/46 pruebas Apex, la cobertura 673/686, C1–C9 y la caducidad registrada del 02/01/2027 conservan su procedencia histórica; la disponibilidad actual de la scratch org no se comprobó.

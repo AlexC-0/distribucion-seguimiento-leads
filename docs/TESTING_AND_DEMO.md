@@ -24,7 +24,7 @@ La ejecución histórica de aceptación y seguimiento verificó tres clases y 28
 | Seguimiento | Task completada, actor real, fecha y resultado, reenvío, contenido modificado con misma clave y nueva actuación similar |
 | Plazos y cierre | Fechas inválidas, vencimientos, cierre comercial, estado nativo cerrado configurado y conversión real aislada de Lead |
 | Seguridad | Permiso de negocio, CRUD Task separado, Describe y USER_MODE para FLS, invocables directos y escritura externa protegida |
-| Integridad | Inmutabilidad de decisiones y Tasks P09, autoridad de borrado limitada y reversión tras fallo intermedio |
+| Integridad | Inmutabilidad de decisiones y Tasks de seguimiento, autoridad de borrado limitada y reversión tras fallo intermedio |
 | Disponibilidad | Deshabilitar recepción no elimina la gestión existente ni altera el historial |
 
 Los fixtures utilizan Minimum Access - Salesforce, no un perfil administrativo como sustituto de restricciones. Los usuarios y datos son transaccionales y desaparecen al terminar. Las pruebas de rutas simuladas se distinguen expresamente de la prueba de regla real. El caso de falta de acceso por registro no pudo acreditarse en el entorno compartido por su OWD ReadWriteTransfer; posteriormente se verificó en la scratch org aislada con Lead privado y actores restringidos; runAs por sí solo no se presenta como prueba de CRUD/FLS.
@@ -48,8 +48,8 @@ En datos inicialmente nuevos:
 
 1. Procesar A (NORTE/SOFTWARE) y B (SUR/SERVICIOS) mediante `/flow/P09_ProcessLead?recordId=ID_LEAD`; verificar cola A/B, QUEUED, fecha e historial.
 2. Procesar NONE (NORTE/SERVICIOS): PENDING, NO_MATCH y cola de incidencias.
-3. Deshabilitar temporalmente solo las habilitaciones P09 propias del equipo A, conservando su valor previo. Procesar EMPTY: PENDING, NO_ELIGIBLE, candidato A y propietario incidencias. Repetir y comparar revisión/historial.
-4. Restaurar las habilitaciones P09 propias y procesar EMPTY: cola A, una nueva decisión de resolución, sin duplicados al repetir.
+3. Deshabilitar temporalmente solo las habilitaciones comerciales propias del equipo A, conservando su valor previo. Procesar EMPTY: PENDING, NO_ELIGIBLE, candidato A y propietario incidencias. Repetir y comparar revisión/historial.
+4. Restaurar las habilitaciones comerciales propias y procesar EMPTY: cola A, una nueva decisión de resolución, sin duplicados al repetir.
 5. Repetir distribuidos: propietario, fechas e historial permanecen. Revisar cambios de datos/elegibilidad sin reasignación automática.
 
 En esta ejecución se verificaron esas rutas y la recuperación conservando datos. Después, NONE se corrigió a SOFTWARE para resolver NO_MATCH y ensayar distribución frente a aceptación; su historial anterior sigue disponible. El estado actual de las cuatro demos refleja su recorrido, no una carga vacía.
@@ -95,7 +95,7 @@ Los resultados históricos figuran por modo en las evidencias. La carrera histó
 
 ## Conservación de la organización
 
-Se compararon antes/después los registros no P09 de Lead/Task, regla nativa Standard, estados Lead, OWD y licencias Salesforce. Permanecen iguales. Se revisaron automatizaciones antes de cargar, con Flow nativo previo inactivo, sin triggers/workflows Lead/Task aplicables anteriores. Los datos no tienen destinatarios reales y las colas no envían notificaciones. No se ejecutó retirada de demos; las opciones de limpieza requieren una decisión expresa de retirada en el entorno compartido.
+Se compararon antes/después los registros Lead/Task ajenos al circuito, regla nativa Standard, estados Lead, OWD y licencias Salesforce. Permanecen iguales. Se revisaron automatizaciones antes de cargar, con Flow nativo previo inactivo, sin triggers/workflows Lead/Task aplicables anteriores. Los datos no tienen destinatarios reales y las colas no envían notificaciones. No se ejecutó retirada de demos; las opciones de limpieza requieren una decisión expresa de retirada en el entorno compartido.
 
 
 ## Recorrido supervisado
@@ -159,7 +159,7 @@ python scripts/demo_final.py --org ALIAS_P09
 python scripts/demo_final.py --org ALIAS_P09 --observe
 ```
 
-La primera ejecución necesita una identidad P09 explícita con los roles técnicos de operación, recepción, supervisión y configuración; no demuestra separación restringida. Debe ser el único elegible de la cola A de demostración. La opción permite deshabilitar temporalmente **solo su propia habilitación P09**, comprobar el caso sin elegibles y restaurarla en finally. Si hay otros elegibles, el procedimiento se detiene y no los modifica. No usarlo para deshabilitar comerciales ajenos ni durante una operación comercial real.
+La primera ejecución necesita una cuenta técnica expresamente designada para la demostración, con permisos de operación, recepción, supervisión y configuración; no demuestra separación restringida. Debe ser el único elegible de la cola A de demostración. La opción permite deshabilitar temporalmente **solo su propia habilitación comercial**, comprobar el caso sin elegibles y restaurarla en finally. Si hay otros elegibles, el procedimiento se detiene y no los modifica. No usarlo para deshabilitar comerciales ajenos ni durante una operación comercial real.
 
 | Paso | Registro y resultado que consultar |
 | --- | --- |

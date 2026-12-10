@@ -7,6 +7,6 @@ trigger P09_TaskGuard on Task (before insert, before update, before delete, afte
         if(!marked){continue;}
         if(Trigger.isInsert && P09_Distribution.permitsTaskInsert(item)){continue;}
         if(Trigger.isDelete && P09_Distribution.permitsTaskDelete(item.Id)){continue;}
-        item.addError('P09: el seguimiento completado se registra mediante la acción y su historial es inmutable. ['+String.valueOf(Trigger.operationType)+':'+(Trigger.isInsert?P09_Distribution.taskInsertMismatch(item):'IMMUTABLE')+']');
+        item.addError('El seguimiento completado se registra mediante la acción autorizada y su historial es inmutable. ['+String.valueOf(Trigger.operationType)+':'+(Trigger.isInsert?P09_Distribution.taskInsertMismatch(item):'IMMUTABLE')+']');
     }
 }

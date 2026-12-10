@@ -4,7 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <label>Aceptado por</label>
     <referenceTo>User</referenceTo>
-    <relationshipLabel>Aceptaciones P09</relationshipLabel>
+    <relationshipLabel>Aceptaciones de leads</relationshipLabel>
     <relationshipName>P09_Acceptances</relationshipName>
     <type>Lookup</type>
 </CustomField>

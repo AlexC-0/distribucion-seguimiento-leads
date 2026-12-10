@@ -18,20 +18,20 @@ Salesforce Lead, Task, colas, AssignmentRule, Screen Flow, listas y pestañas Li
 - Bloqueo del Lead y lectura USER_MODE posterior evitan decidir con una pantalla obsoleta; historial y resumen se confirman juntos.
 - Clave de solicitud y huella de contenido permiten reenviar sin duplicar; una asignación nueva tiene otra generación y exige aceptación.
 - Task constituye el historial de seguimiento; no se duplica como decisión comercial ni se cambia su autor al reasignar.
-- La planificación Apex usa una identidad P09 explícita. El Flow diario permanece Draft porque el ejecutor global pertenece a otro ámbito; no se cambia ese ajuste compartido.
+- La revisión diaria Apex usa una cuenta ejecutora expresamente designada. El Flow diario permanece Draft porque el ejecutor global pertenece a otro ámbito; no se cambia ese ajuste compartido.
 - El manifiesto habitual no amplía OWD ni sustituye perfiles; el acceso Private se instala por separado únicamente en la scratch org comprobada. Las restricciones se acreditan con actores mínimos reales.
 
 ## Pruebas y resultados
 
 Las evidencias históricas de supervisión registran 162 componentes, 46 métodos Apex, 27 pruebas locales y siete ensayos REST con solicitudes independientes del mismo actor. La validación de instalación amplía las regresiones locales a 35 y la verificación de todo el contenido convertido. La matriz final registra por separado la validación desde copia limpia, la actualización, la demo final y sus resultados efectivos.
 
-En la Developer Edition compartida, el 3 de diciembre el trabajo diario disparó a las 07:05:53 Europe/Paris y el lote terminó a las 07:06:00, un fragmento y cero errores. Se contrastaron 12 P09 abiertos visibles/editables y la instalación repetida conservó un único trabajo correcto. El conjunto final añade una demostración independiente con cinco Leads ficticios; el detalle y la repetición constan en la evidencia final.
+En la Developer Edition compartida, el 3 de diciembre el trabajo diario disparó a las 07:05:53 Europe/Paris y el lote terminó a las 07:06:00, un fragmento y cero errores. Se contrastaron 12 leads abiertos del circuito visibles/editables y la instalación repetida conservó un único trabajo correcto. El conjunto final añade una demostración independiente con cinco Leads ficticios; el detalle y la repetición constan en la evidencia final.
 
 La validación aislada posterior verifica 162 componentes, 46 métodos Apex y 56 pruebas locales; cobertura propia 673/686. Cuatro identidades API y tres actores por interfaz completan recorrido e historial, con 31 denegaciones y aceptación concurrente A/B. El lote diario real del nuevo destino terminó con un fragmento y cero errores. La Developer Edition compartida conserva 17 Leads, 12 Tasks y su horario.
 
 ## Limitaciones
 
-No es una implantación de producción ni representa clientes o actividad comercial real. El entorno compartido conserva sus límites de licencias/ReadWriteTransfer. Una scratch org Enterprise independiente permitió completar primera instalación, interfaz A/responsable/B, carrera entre comerciales y denegación sobre un Lead realmente privado, con sesiones persistentes diferentes. No se afirma contención interna por el solapamiento cliente, todos los intercalados ni vencimientos naturales aún no observados. La scratch org caduca el 2 de enero de 2027; se conservan fuentes y evidencia pública para recrear la validación.
+No es una implantación de producción ni representa clientes o actividad comercial real. El entorno compartido conserva sus límites de licencias/ReadWriteTransfer. Una scratch org Enterprise independiente permitió completar primera instalación, interfaz A/responsable/B, carrera entre comerciales y denegación sobre un Lead realmente privado, con sesiones persistentes diferentes. No se afirma contención interna por el solapamiento cliente, todos los intercalados ni vencimientos naturales aún no observados. La caducidad registrada de la scratch org es el 02/01/2027; su disponibilidad actual no se comprobó en esta revisión y se conservan fuentes y evidencia pública para recrear la validación.
 
 ## Referencias
 
@@ -68,3 +68,5 @@ Circuito Salesforce de distribución y seguimiento de leads con aceptación expr
 ## Revisión editorial local
 
 El 08/12/2026 se comprobaron las etiquetas del paquete local, la compatibilidad de claves y nombres de acceso, los enlaces y los contratos de metadatos: 65 pruebas Python, 27 archivos Apex sin errores de sintaxis y conversión de 85 archivos/162 miembros. No se ejecutaron pruebas nativas ni acciones en Salesforce. Las etiquetas nuevas no se atribuyen a las sesiones históricas; `docs/evidence` conserva sus fuentes originales. La cobertura 673/686 y las 46/46 pruebas Apex corresponden exclusivamente al cierre aislado del 03/12/2026. [Resultados y pendientes locales](STATUS.md#revisión-local-del-8-de-diciembre-de-2026).
+
+La revisión local del 10/12/2026 completa las etiquetas de relación y los mensajes de interfaz y operación: 71 pruebas Python aprobadas, 27 archivos Apex sin errores de sintaxis y conversión de 85 archivos/162 miembros. Conserva condiciones, identificadores y las seis fuentes históricas de evidencia. No incluye una nueva ejecución nativa ni consulta la disponibilidad del entorno. [Resultados de esta revisión](STATUS.md#revisión-local-del-10-de-diciembre-de-2026).

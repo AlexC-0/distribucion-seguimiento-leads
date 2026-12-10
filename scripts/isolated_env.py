@@ -264,16 +264,16 @@ def configure(alias):
     payload = json.dumps(wanted)
     source = "Map<String,Object> wanted=(Map<String,Object>)JSON.deserializeUntyped('" + payload + "');\n"
     source += """Map<String,Id> groups=new Map<String,Id>();for(Group g:[SELECT Id,DeveloperName FROM Group WHERE DeveloperName IN :wanted.keySet()]){groups.put(g.DeveloperName,g.Id);}
-System.assertEquals(wanted.size(),groups.size(),'Faltan grupos P09.');Set<Id> groupIds=new Set<Id>(groups.values());Set<String> existing=new Set<String>();
+System.assertEquals(wanted.size(),groups.size(),'Faltan colas o el grupo de supervisión de leads.');Set<Id> groupIds=new Set<Id>(groups.values());Set<String> existing=new Set<String>();
 for(GroupMember m:[SELECT GroupId,UserOrGroupId FROM GroupMember WHERE GroupId IN :groupIds]){existing.add(String.valueOf(m.GroupId)+'|'+String.valueOf(m.UserOrGroupId));}
 List<GroupMember> fresh=new List<GroupMember>();for(String name:wanted.keySet()){for(Object raw:(List<Object>)wanted.get(name)){Id person=(Id)(String)raw;String key=String.valueOf(groups.get(name))+'|'+String.valueOf(person);if(!existing.contains(key)){fresh.add(new GroupMember(GroupId=groups.get(name),UserOrGroupId=person));}}}
-insert fresh;System.debug('P09: membresías nuevas '+fresh.size());"""
+insert fresh;System.debug('Membresías nuevas en colas y grupo de supervisión '+fresh.size());"""
     run_apex(alias,'configure-members',source)
     # Setup and commercial configuration use separate transactions.
     source = "Set<Id> users=new Set<Id>{'" + a + "','" + b + "'};\n"
     source += """Map<Id,P09_Commercial__c> existing=new Map<Id,P09_Commercial__c>();for(P09_Commercial__c c:[SELECT Id,User__c,UserKey__c,Enabled__c FROM P09_Commercial__c WHERE User__c IN :users]){existing.put(c.User__c,c);System.assertEquals(String.valueOf(c.User__c),c.UserKey__c);}
 List<P09_Commercial__c> fresh=new List<P09_Commercial__c>();for(Id person:users){if(!existing.containsKey(person)){fresh.add(new P09_Commercial__c(User__c=person,UserKey__c=String.valueOf(person),Enabled__c=true));}}
-insert fresh;System.debug('P09: habilitaciones nuevas '+fresh.size());"""
+insert fresh;System.debug('Habilitaciones comerciales nuevas '+fresh.size());"""
     run_apex(alias,'configure-commercials',source)
     print('Membresías y habilitaciones configuradas sin reiniciar disponibilidades existentes.')
 

@@ -1,9 +1,11 @@
 """Local compatibility checks for display names, persisted scope and navigation."""
+import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.parse import unquote
@@ -15,9 +17,112 @@ NS = {'m': 'http://soap.sforce.com/2006/04/metadata'}
 DEMO_KEYS = {'P09-DEMO-A', 'P09-DEMO-B', 'P09-DEMO-NONE', 'P09-DEMO-EMPTY'}
 sys.path.insert(0, str(ROOT / 'scripts'))
 import demo_final
+import isolated_env
+import leads
 
 
 class EditorialContracts(unittest.TestCase):
+    def test_relationship_labels_preserve_installed_names_and_targets(self):
+        relationships = {
+            'Lead/fields/P09_AcceptedBy__c': ('Aceptaciones de leads', 'P09_Acceptances', 'User'),
+            'Lead/fields/P09_LastDecision__c': ('Detalle de última decisión', 'P09_LastDecisionLeads', 'P09_Decision__c'),
+            'P09_Commercial__c/fields/User__c': ('Habilitaciones comerciales', 'P09_Commercials', 'User'),
+            'P09_Decision__c/fields/Lead__c': ('Decisiones de distribución', 'P09_Decisions', 'Lead'),
+        }
+        for path, (label, name, target) in relationships.items():
+            tree = ET.parse(BASE / f'objects/{path}.field-meta.xml').getroot()
+            with self.subTest(path=path):
+                self.assertEqual(label, tree.findtext('m:relationshipLabel', namespaces=NS))
+                self.assertEqual(name, tree.findtext('m:relationshipName', namespaces=NS))
+                self.assertEqual(path.split('/')[-1], tree.findtext('m:fullName', namespaces=NS))
+                self.assertEqual(target, tree.findtext('m:referenceTo', namespaces=NS))
+        rule = ET.parse(ROOT / 'validation-access/mdapi/sharingRules/Lead.sharingRules').getroot().find('m:sharingCriteriaRules', NS)
+        self.assertEqual('Supervisión de leads en validación aislada', rule.findtext('m:label', namespaces=NS))
+        self.assertEqual('P09_ValidationSupervisors', rule.findtext('m:fullName', namespaces=NS))
+        self.assertEqual('Edit', rule.findtext('m:accessLevel', namespaces=NS))
+        self.assertEqual('P09_Supervisors', rule.findtext('m:sharedTo/m:group', namespaces=NS))
+        criteria = rule.findall('m:criteriaItems', NS)
+        self.assertEqual(1, len(criteria))
+        self.assertEqual(['P09_Key__c', 'startsWith', 'P09-'], [criteria[0].findtext('m:' + tag, namespaces=NS) for tag in ['field', 'operation', 'value']])
+
+    def test_trigger_errors_describe_effects_and_keep_diagnostic_markers(self):
+        expected = {
+            'P09_CommercialGuard': ['Eliminar habilitaciones comerciales requiere permiso de administración.'],
+            'P09_DecisionGuard': ['Las decisiones se registran únicamente mediante las acciones autorizadas.',
+                                  'El historial de decisiones es inmutable.', 'El historial de decisiones es inmutable.'],
+            'P09_LeadGuard': ['La eliminación del lead requiere una limpieza delimitada que proteja su historial.'],
+            'P09_TaskGuard': ['El seguimiento completado se registra mediante la acción autorizada y su historial es inmutable. ['],
+        }
+        for name, messages in expected.items():
+            source = (BASE / f'triggers/{name}.trigger').read_text(encoding='utf-8')
+            self.assertEqual(messages, re.findall(r"\.addError\('([^']*)'", source), name)
+            self.assertTrue(all('P09' not in message for message in messages))
+        task = (BASE / 'triggers/P09_TaskGuard.trigger').read_text(encoding='utf-8')
+        self.assertIn("String.valueOf(Trigger.operationType)+':'+(Trigger.isInsert?P09_Distribution.taskInsertMismatch(item):'IMMUTABLE')+']'", task)
+        distribution = (BASE / 'classes/P09_Distribution.cls').read_text(encoding='utf-8')
+        self.assertIn("if(wanted==null){return 'NO_REQUEST';}", distribution)
+
+    def test_operation_messages_distinguish_prose_from_api_identifiers(self):
+        for filename in ['demo-cleanup.apex', 'enable-commercial.apex', 'install-review.apex', 'pause-review.apex']:
+            source = (ROOT / 'scripts/apex' / filename).read_text(encoding='utf-8')
+            # Queries and API names are not prose; inspect human-facing literals only.
+            for literal in re.findall(r"'([^']*)'", source):
+                if ' ' in literal and not literal.startswith('SELECT '):
+                    self.assertNotRegex(literal, r'\bP09\b', filename)
+        schedule = (BASE / 'classes/P09_ReviewSchedule.cls').read_text(encoding='utf-8')
+        self.assertIn("checkPermission('P09_Admin')", schedule)
+        self.assertIn('Configurar la revisión diaria requiere permiso de administración.', schedule)
+        self.assertIn("System.schedule('P09_DailyReview'", schedule)
+
+    def test_generated_apex_keeps_roles_and_uses_functional_messages(self):
+        registry = {role: {'id': '005' + str(number).zfill(12) + 'AAA'}
+                    for number, role in enumerate(['commercial-a', 'commercial-b', 'supervisor'], 1)}
+        config = {'administratorUserId': '005000000000004AAA'}
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder)
+            (local / 'users.json').write_text(json.dumps(registry), encoding='utf-8')
+            with patch.object(isolated_env, 'isolated_admin', return_value=config), \
+                    patch.object(leads, 'evidence_dir', return_value=local), \
+                    patch.object(leads, 'query', return_value=[{'PermissionSet': {'Name': name}} for name in ['P09_Administrator', 'P09_Automation']]), \
+                    patch.object(leads, 'sf') as cli, patch.object(isolated_env, 'run_apex') as runner:
+                isolated_env.configure('explicit-isolated')
+                cli.assert_not_called()
+                self.assertEqual(2, runner.call_count)
+                members, commercials = [call.args[2] for call in runner.call_args_list]
+        for name in ['P09_Team_A', 'P09_Team_B', 'P09_Incidents', 'P09_Supervisors']:
+            self.assertIn(name, members)
+        self.assertIn('Faltan colas o el grupo de supervisión de leads.', members)
+        self.assertIn('Membresías nuevas en colas y grupo de supervisión ', members)
+        self.assertIn('Habilitaciones comerciales nuevas ', commercials)
+        self.assertIn('P09_Commercial__c', commercials)
+        for source in [members, commercials]:
+            self.assertNotIn('P09:', source)
+
+    def test_isolated_verdict_and_current_guides_are_consistent(self):
+        guide = (ROOT / 'docs/ISOLATED_VALIDATION.md').read_text(encoding='utf-8')
+        self.assertIn('V1 cerrada técnicamente el **03/12/2026**, con **C1–C9 acreditados**.', guide)
+        self.assertIn('caducidad registrada de la scratch org es el **02/01/2027**', guide)
+        self.assertIn('Su disponibilidad actual no se comprobó en esta revisión', guide)
+        self.assertNotIn('V1 candidata', guide)
+        self.assertNotIn('scratch org disponible hasta', guide)
+        for path in ['AGENTS.md', 'docs/INSTALLATION.md', 'docs/TESTING_AND_DEMO.md', 'docs/PROJECT_EVIDENCE.md', 'docs/ISOLATED_VALIDATION.md', 'docs/STATUS.md']:
+            self.assertNotRegex((ROOT / path).read_text(encoding='utf-8'), r'(?i)\b(?:identidad|identidades|planificación|habilitación|habilitaciones|administración) P09\b', path)
+        self.assertNotIn('El staging, commit y push quedan a cargo', (ROOT / 'docs/STATUS.md').read_text(encoding='utf-8'))
+
+    def test_six_original_evidence_sources_remain_intact(self):
+        # SHA-256 over UTF-8 text with normalized newlines, from the reviewed base.
+        expected = {
+            'isolated-validation-results.md': 'c60528b38a9b5a32f2439e48904f857b2cb7015ad6032ad0acf52227e07fd396',
+            'isolated-validation-summary.json': '23903e28e9ea61f1da8677162c2579acc90819d124b631a0312f00866b6f4192',
+            'local-checks.txt': 'e400b0bee624fdefb27e346c3f63201498a0ec443e2bebcb45136d97bf3cd02e',
+            'phase2-results.md': '8caa92ca264e669d63f82c157b0f43e86aa44bbba8f495585bfafceb56a0f63d',
+            'phase3-results.md': '3581c8cd768863f4a6a509966b0a9ecdd4a58788c52c34d7d24cebf93ff91351',
+            'phase4-results.md': '8a470b0fd8e60f3f9ed5948f638081888cf6645e5b1feb0040ed300c0e87e05e',
+        }
+        for name, digest in expected.items():
+            text = (ROOT / 'docs/evidence' / name).read_text(encoding='utf-8')
+            self.assertEqual(digest, hashlib.sha256(text.encode('utf-8')).hexdigest(), name)
+
     def test_demo_loader_preserves_keys_and_uses_names_only_on_insert(self):
         source = (ROOT / 'scripts/apex/demo-load.apex').read_text(encoding='utf-8')
         keys = re.search(r'Set<String> keys = new Set<String>\{([^}]+)', source)[1]

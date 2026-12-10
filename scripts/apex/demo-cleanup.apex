@@ -1,1 +1,1 @@
-System.debug(LoggingLevel.INFO, 'P09: registros ficticios eliminados = ' + P09_Distribution.cleanupDemo());
+System.debug(LoggingLevel.INFO, 'Leads ficticios eliminados = ' + P09_Distribution.cleanupDemo());

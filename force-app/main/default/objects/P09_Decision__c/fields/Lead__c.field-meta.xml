@@ -4,7 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <label>Lead</label>
     <referenceTo>Lead</referenceTo>
-    <relationshipLabel>Decisiones P09</relationshipLabel>
+    <relationshipLabel>Decisiones de distribución</relationshipLabel>
     <relationshipName>P09_Decisions</relationshipName>
     <type>Lookup</type>
 </CustomField>

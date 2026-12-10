@@ -1,5 +1,7 @@
 # Validación en scratch org aislada
 
+V1 cerrada técnicamente el **03/12/2026**, con **C1–C9 acreditados**. La caducidad registrada de la scratch org es el **02/01/2027**. Su disponibilidad actual no se comprobó en esta revisión local del 10/12/2026. La [matriz histórica](evidence/isolated-validation-results.md) y el [resumen público estructurado](evidence/isolated-validation-summary.json) conservan los resultados del cierre. Los comandos siguientes documentan la reproducción en un entorno expresamente identificado; no se ejecutaron en esta revisión.
+
 ## Alcance e identidades
 
 El destino previsto es Enterprise, 30 días, sin datos de ejemplo, snapshot ni copia de otro entorno. La definición `config/leads-validation-scratch-def.json` fija Lead privado. No se presupone el número de plazas: antes de instalar se exige capacidad real para administración y tres identidades Salesforce adicionales.
@@ -15,7 +17,7 @@ Los tres usuarios restringidos se crean sin rol jerárquico, al mismo nivel, sin
 
 ## Dev Hub y creación
 
-El Dev Hub previsto es la Developer Edition expresamente identificada por la configuración compartida P09. No se selecciona una organización predeterminada. Se comprueba su ID real antes de consultar capacidad o crear.
+El Dev Hub previsto es la Developer Edition expresamente identificada por la configuración de desarrollo compartido del circuito. No se selecciona una organización predeterminada. Se comprueba su ID real antes de consultar capacidad o crear.
 
 ```powershell
 python scripts/isolated_env.py preflight --dev-hub p09-leads-dev
@@ -24,7 +26,7 @@ python scripts/isolated_env.py create --dev-hub p09-leads-dev --org p09-validati
 
 Si Dev Hub está desactivado, la preparación se conserva y no se solicita ninguna creación. La activación se realiza únicamente en Setup → Dev Hub → Enable. Salesforce indica que después no puede desactivarse. No se habilitan empaquetado, namespaces ni capacidades adicionales. [Guía oficial de Dev Hub](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-setup-enable-devhub.html).
 
-El comando de creación usa el Dev Hub explícito, `--definition-file`, `--alias`, `--duration-days 30` y `--wait 30`, sin cambiar destinos predeterminados. Comprueba alias existentes, solicitudes P09 activas/pendientes y cuota activa/diaria. Un intento queda registrado antes de pedir la creación para impedir duplicados si se interrumpe el proceso. No se borran organizaciones para liberar cuota.
+El comando de creación usa el Dev Hub explícito, `--definition-file`, `--alias`, `--duration-days 30` y `--wait 30`, sin cambiar destinos predeterminados. Comprueba alias existentes, solicitudes de creación del circuito activas/pendientes y cuota activa/diaria. Un intento queda registrado antes de pedir la creación para impedir duplicados si se interrumpe el proceso. No se borran organizaciones para liberar cuota.
 
 Si una solicitud queda incompleta, identificar su registro ScratchOrgInfo por OrgName, fecha e ID del intento guardado. Reanudar **esa misma** solicitud con `sf org resume scratch --job-id ID_VERIFICADO --wait 30`, después de contrastarla con el Dev Hub explícito. No usar la opción de solicitud más reciente ni encadenar nuevas creaciones. Si ya existe un alias sin configuración local, recuperar su identidad/autenticación antes de adoptar el destino; el procedimiento no lo sobrescribe.
 
@@ -38,7 +40,7 @@ La definición no añade features de licencias por suposición. Si las plazas re
 python scripts/leads.py inspect --org p09-validation --target-config .local/isolated/target.json
 ```
 
-No se admite un destino porque su alias incluya validation. Antes de escribir se contrasta Organization.Id, ID compartido diferente, identidad del Dev Hub y su registro vivo ScratchOrgInfo: organización, nombre P09, Enterprise, estado Active, duración 30 y caducidad. La operación de acceso exige además la identidad administrativa registrada. Los informes se guardan junto a la configuración seleccionada. Sin la opción se conserva el comportamiento compartido anterior.
+No se admite un destino porque su alias incluya validation. Antes de escribir se contrasta Organization.Id, ID compartido diferente, identidad del Dev Hub y su registro vivo ScratchOrgInfo: organización, nombre técnico `P09 Validation V1`, Enterprise, estado Active, duración 30 y caducidad. La operación de acceso exige además la identidad administrativa registrada. Los informes se guardan junto a la configuración seleccionada. Sin la opción se conserva el comportamiento compartido anterior.
 
 La inspección inicial registra ausencia de clases/objetos P09, Lead/Task, licencias, OWD y valores API de Lead.Status y Task.Status. Revisar automatizaciones, workflows y posibles comunicaciones antes de marcar `automationReviewComplete` y `noRealCommunicationsVerified` como true en **el archivo aislado**. Nunca copiar esos indicadores por suposición desde el entorno compartido.
 
@@ -54,7 +56,7 @@ python scripts/isolated_env.py configure --dev-hub p09-leads-dev --org p09-valid
 
 La instalación usa una copia temporal de force-app, manifiesto y configuración fuente; no copia datos, sesiones o configuración del entorno compartido. Conserva el manifiesto explícito. Contrasta los cierres configurados con los valores API del destino. Si alguno no existe, adapta solo la copia: elimina valores no válidos y registra versión 4-isolated; sin estado nativo coincidente utiliza el cierre explícito P09_Closed__c. No altera Lead.Status global ni la política fuente habitual. La compilación y cuatro clases Apex se ejecutan contra esa copia final. Un resultado fallido bloquea los pasos posteriores.
 
-`validation-access/mdapi` queda fuera de las packageDirectories y del manifiesto habitual. Su despliegue separado mantiene Lead privado y comparte los P09 en lectura/escritura con P09_Supervisors mediante una regla de criterios. Nunca se aplica al entorno compartido. Se empaquetan únicamente sus tres archivos en un ZIP con package.xml en la raíz y singlePackage explícito. El valor API de lectura/escritura de SharingCriteriaRule es Edit; no es el literal OWD ReadWrite. [Metadata API SharingRules](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-sharingrules.html).
+`validation-access/mdapi` queda fuera de las packageDirectories y del manifiesto habitual. Su despliegue separado mantiene Lead privado y comparte los leads del circuito en lectura/escritura con P09_Supervisors mediante una regla de criterios. Nunca se aplica al entorno compartido. Se empaquetan únicamente sus tres archivos en un ZIP con package.xml en la raíz y singlePackage explícito. El valor API de lectura/escritura de SharingCriteriaRule es Edit; no es el literal OWD ReadWrite. [Metadata API SharingRules](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-sharingrules.html).
 
 Los usuarios se crean después de comprobar plazas y perfil mínimo. A y B pertenecen directamente a la cola A; B también a B. El responsable pertenece a las colas necesarias y al grupo P09_Supervisors. Solo A/B reciben habilitación comercial. Las membresías y habilitaciones se insertan si faltan, sin reiniciar disponibilidades; las escrituras de Setup y de datos comerciales utilizan transacciones diferentes. La administración no recibe P09_Receiver ni P09_Supervisor.
 
@@ -73,7 +75,7 @@ Usar solo ficticios nuevos con Company P09 FICTICIO y claves P09-RACE-ISO-, sepa
 - ACCEPT: cola A, disponible inicialmente para A/B; aceptación concurrente.
 - JOURNEY: distribución → aceptación A → seguimiento A → supervisión → reasignación motivada → aceptación B → seguimiento B.
 - OTHER-QUEUE: cola B; intento de A que no pertenece a ella.
-- INELIGIBLE: accesible en cola A; deshabilitación P09 temporal de A, rechazo y restauración propia del destino aislado.
+- INELIGIBLE: accesible en cola A; deshabilitación comercial temporal de A, rechazo y restauración propia del destino aislado.
 - HIDDEN: propiedad de instalación, sin compartir con A/B; objeto real, con existencia acreditada por administración.
 
 Cargar de nuevo inserta solo ausentes. No borrar ni reiniciar asignaciones para repetir pruebas consumidas. Registrar IDs y checkpoints únicamente en la configuración/evidencia privada del destino.
@@ -90,7 +92,7 @@ node scripts/isolated_validation.cjs checkpoint --lead JOURNEY --label journey-i
 
 La carga incorpora también NO-MATCH, para la incidencia de combinación sin ruta, y SCHEDULE, reservado a la observación del horario. No escribe fechas protegidas ni reinicia datos existentes. `audit` comprueba perfil, licencia, permisos globales y de objetos, asignaciones adicionales, membresías exactas y habilitaciones.
 
-Completar aceptación y seguimiento A desde Chrome con su sesión real y contrastar el checkpoint. Después ejecutar `negative`. Después de la matriz negativa, api-positive consume el ficticio INELIGIBLE con aceptación y seguimiento A, reasignación supervisada, aceptación y seguimiento B, y repetición de cada solicitud sin duplicaciones. La matriz negativa solo usa ficticios reservados; deshabilita temporalmente la habilitación P09 de A para un rechazo y la restaura en finally. No desactiva el usuario ni modifica licencias. Contrasta cada rechazo con Lead, Tasks y decisiones antes/después.
+Completar aceptación y seguimiento A desde Chrome con su sesión real y contrastar el checkpoint. Después ejecutar `negative`. Después de la matriz negativa, api-positive consume el ficticio INELIGIBLE con aceptación y seguimiento A, reasignación supervisada, aceptación y seguimiento B, y repetición de cada solicitud sin duplicaciones. La matriz negativa solo usa ficticios reservados; deshabilita temporalmente la habilitación comercial de A para un rechazo y la restaura en finally. No desactiva el usuario ni modifica licencias. Contrasta cada rechazo con Lead, Tasks y decisiones antes/después.
 
 ```powershell
 node scripts/isolated_validation.cjs negative
@@ -135,7 +137,7 @@ Después del traslado, B debe consultar el historial anterior sin cambiar propie
 python scripts/leads.py install-review --org p09-validation --target-config .local/isolated/target.json
 ```
 
-Solo se instala el horario del nuevo destino. Comprobar actor, lectura/edición del ámbito P09 y repetición que mantiene un único trabajo correcto. Reutilizar la sonda propia disponible después de comprobar que no exista una pendiente. Observar CronTrigger y ScheduledApex por separado del Batch terminado, errores y efectos; una llamada manual no acredita el disparo. El horario compartido no se modifica.
+Solo se instala el horario del nuevo destino. Comprobar actor, lectura/edición del ámbito de leads del circuito y repetición que mantiene un único trabajo correcto. Reutilizar la sonda propia disponible después de comprobar que no exista una pendiente. Observar CronTrigger y ScheduledApex por separado del Batch terminado, errores y efectos; una llamada manual no acredita el disparo. El horario compartido no se modifica.
 
 La caducidad real se obtiene del registro ScratchOrgInfo, no se calcula como promesa a partir de la fecha local. Al expirar, no se garantiza conservar registros o sesiones. Conservar configuración fuente, resultados públicos suficientes y evidencias privadas. No eliminar la scratch org al terminar.
 
@@ -155,12 +157,8 @@ La regresión final ejecuta las cuatro clases de forma síncrona y secuencial. E
 
 Para observar la sonda, reutilizar el procedimiento de [instalación y observación programada](INSTALLATION.md#actualización-de-supervisión-y-planificación): guardar un archivo Apex privado que invoque P09_ReviewSchedule.scheduleProbe(), ejecutarlo con el alias aislado verificado y observar sus trabajos nativos. Conservar antes el checkpoint schedule-before-probe. `schedule-verdict` contrasta el disparo nativo, lote terminado, errores y revisión persistida; las marcas Cron en milisegundos se comparan por segundo con CreatedDate Apex, sin aceptar un lote anterior en otro segundo. No volver a preparar una sonda si hay una pendiente. La fecha del trabajo diario se interpreta en la zona comprobada del ejecutor.
 
-## Resultado actual
-
-[Validación completada y matriz C1–C9](evidence/isolated-validation-results.md): V1 candidata al cierre; scratch org disponible hasta el 2 de enero de 2027. El [resumen público estructurado](evidence/isolated-validation-summary.json) conserva resultados verificables después de la caducidad, sin prometer la persistencia de los registros del entorno.
-
 ## Nombres visibles e identidad conservada
 
-La revisión local del 08/12/2026 no crea, renueva ni abre organizaciones. El cierre V1 del 03/12/2026 y la caducidad registrada del 02/01/2027 corresponden a la ejecución histórica aislada; no se ha consultado su estado vivo en esta revisión.
+La revisión local del 10/12/2026 completa rótulos de relaciones y mensajes de operación; no crea, renueva ni abre organizaciones. Las etiquetas locales no se presentan como observadas en una nueva sesión de Salesforce.
 
 Las muestras nuevas tienen nombres ficticios comprensibles. Los siete sufijos y el prefijo persistido `P09-RACE-ISO-` siguen identificando los mismos casos; repetir o recuperar consulta `P09_Key__c`, sin depender de LastName. Las muestras anteriores conservan sus nombres e historial. En `config/validation-users`, FirstName y LastName son presentación; Username, Email ficticio y Alias conservan los valores históricos utilizados para reconocer creaciones existentes y sesiones retenidas. `P09 Validation V1` sigue siendo el nombre técnico contrastado con el registro del Dev Hub.

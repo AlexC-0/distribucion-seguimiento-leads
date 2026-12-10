@@ -4,7 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <label>Usuario</label>
     <referenceTo>User</referenceTo>
-    <relationshipLabel>Habilitaciones P09</relationshipLabel>
+    <relationshipLabel>Habilitaciones comerciales</relationshipLabel>
     <relationshipName>P09_Commercials</relationshipName>
     <type>Lookup</type>
 </CustomField>
